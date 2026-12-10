@@ -475,6 +475,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except ValueError:
             return self.send_json({"error": "length required"}, 411)
         if n <= 0 or n > MAX_MB * 1024 * 1024:
+            drain = min(n, 4 * 1024 * 1024)        # read a little of the body (capped) so the client can receive the 413, not a reset
+            while drain > 0:
+                b = self.rfile.read(min(1 << 20, drain))
+                if not b:
+                    break
+                drain -= len(b)
             return self.send_json({"error": "file too large (max %d MB)" % MAX_MB}, 413)
         dst = os.path.join(job_dir(job["id"]), "in_" + kind + ext)
         for old in [f for f in os.listdir(job_dir(job["id"])) if f.startswith("in_" + kind)]:

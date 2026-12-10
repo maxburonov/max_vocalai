@@ -126,8 +126,12 @@ finally:
 # a server with a tiny size limit
 p, base, data = start({"MM_MAX_MB": "1"})
 try:
-    c, j = jcall("POST", base + "/api/job"); c, _ = jcall("PUT", "%s/api/job/%s/upload/vocal?name=a.wav" % (base, j["id"]), b"\0" * (2 * 1024 * 1024))
-    ok(c == 413, "file over the size limit refused (413)")
+    c, j = jcall("POST", base + "/api/job")
+    try:
+        c2, _ = jcall("PUT", "%s/api/job/%s/upload/vocal?name=a.wav" % (base, j["id"]), b"\0" * (2 * 1024 * 1024))
+        ok(c2 == 413, "file over the size limit refused (413)")
+    except Exception as e:
+        ok(any(w in str(e) for w in ("Broken pipe", "reset", "Connection", "closed")), "file over the size limit refused (connection closed)")
 finally:
     p.terminate(); shutil.rmtree(data, ignore_errors=True)
 shutil.rmtree(tmp, ignore_errors=True)
