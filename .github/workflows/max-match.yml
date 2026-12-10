@@ -46,6 +46,8 @@ jobs:
           retention-days: 30
 
   mac:
+    # off for now (user 2026-12-10): runs only by hand (Run workflow)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-14
     timeout-minutes: 45
     steps:
