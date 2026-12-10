@@ -105,26 +105,30 @@ int main (int argc, char** argv)
             for (int k = m.note.firstFrame; k <= m.note.lastFrame && k < (int) e.shiftCents.size(); ++k) if (k >= 0 && a.user.frames[(size_t) k].voiced) { mid += std::abs (e.shiftCents[(size_t) k]); ++c; }
             const int asSung = c > 0 && mid / c < 1.0 ? 1 : 0;
             o << (i ? "," : "") << "[" << m.note.start << "," << m.note.end << ",\"" << decisionName (m.decision) << "\","
-              << (long) std::lround (m.userCents) << "," << (long) std::lround (m.targetCents) << "," << asSung << "]";
+              << (long) std::lround (m.userCents) << "," << (long) std::lround (m.targetCents) << "," << asSung
+              << "," << m.vibrato << "," << (long) std::lround (m.formantShift) << "," << m.gain << "]";
         }
         o << "]"; out = o.str();
     };
 
-    auto rerender = [&] (int index)
+    auto emitSpan = [&] (int index, double a0, double a1)
     {
-        if (index < 0 || index >= (int) a.notes.size()) { fail ("bad note index"); return; }
-        const auto& m = a.notes[(size_t) index];
         double from = 0.0;
-        const auto part = renderMatchRegion (v, chans, a, s, m.note.start, m.note.end, &from);
+        const auto part = renderMatchRegion (v, chans, a, s, a0, a1, &from);
         const size_t s0 = (size_t) std::lround (from * sr);
         for (size_t c = 0; c < cur.size() && c < part.size(); ++c)
             for (size_t i = 0; i < part[c].samples.size() && s0 + i < cur[c].samples.size(); ++i)
                 cur[c].samples[s0 + i] = part[c].samples[i];
         writeOut();
-        const double t1 = part.empty() ? m.note.end : from + (double) part[0].samples.size() / sr;
+        const double t1 = part.empty() ? a1 : from + (double) part[0].samples.size() / sr;
         std::string tn, nn; tunedLine (tn, from, t1); notesJson (nn);
         std::printf ("{\"ok\":true,\"index\":%d,\"t0\":%.3f,\"t1\":%.3f,\"notes\":%s,\"tuned\":%s}\n", index, from, t1, nn.c_str(), tn.c_str());
         std::fflush (stdout);
+    };
+    auto rerender = [&] (int index)
+    {
+        if (index < 0 || index >= (int) a.notes.size()) { fail ("bad note index"); return; }
+        emitSpan (index, a.notes[(size_t) index].note.start, a.notes[(size_t) index].note.end);
     };
 
     // ready: hand the editor the note list and the geometry
@@ -139,7 +143,8 @@ int main (int argc, char** argv)
         if (cmd == "quit") break;
         if (cmd == "reset")
         {
-            for (size_t i = 0; i < a.notes.size(); ++i) { a.notes[i].manualCents = std::numeric_limits<double>::quiet_NaN(); a.notes[i].userChoice = false; }
+            for (size_t i = 0; i < a.notes.size(); ++i) { a.notes[i].manualCents = std::numeric_limits<double>::quiet_NaN(); a.notes[i].userChoice = false; a.notes[i].vibrato = 1.0; a.notes[i].formantShift = 0.0; a.notes[i].gain = 0.0; }
+            a.manualRegions.clear();
             decideMatch (a, s);
             cur = renderMatchChannels (v, chans, a, s); writeOut();
             std::string nn; notesJson (nn);
@@ -149,7 +154,12 @@ int main (int argc, char** argv)
         int index = -1;
         if (cmd == "note")   { double cents = 0; if (! (in >> index >> cents)) { fail ("note <index> <cents>"); continue; } setMatchNoteTarget (a, index, cents, s); rerender (index); }
         else if (cmd == "toggle") { if (! (in >> index)) { fail ("toggle <index>"); continue; } toggleMatchNote (a, index, s); rerender (index); }
-        else if (cmd == "clear")  { if (! (in >> index)) { fail ("clear <index>"); continue; } clearMatchNoteTarget (a, index, s); rerender (index); }
+        else if (cmd == "clear")  { if (! (in >> index)) { fail ("clear <index>"); continue; } if (index >= 0 && index < (int) a.notes.size()) { setMatchNoteVibrato (a, index, 1.0); setMatchNoteFormant (a, index, 0.0); setMatchNoteGain (a, index, 0.0); } clearMatchNoteTarget (a, index, s); rerender (index); }
+        else if (cmd == "vibrato") { double x = 1; if (! (in >> index >> x)) { fail ("vibrato <index> <keep 0..1>"); continue; } setMatchNoteVibrato (a, index, x); rerender (index); }
+        else if (cmd == "formant") { double x = 0; if (! (in >> index >> x)) { fail ("formant <index> <cents>"); continue; } setMatchNoteFormant (a, index, x); rerender (index); }
+        else if (cmd == "gain")    { double x = 0; if (! (in >> index >> x)) { fail ("gain <index> <db>"); continue; } setMatchNoteGain (a, index, x); rerender (index); }
+        else if (cmd == "region")  { double t0 = 0, t1 = 0, cents = 0; if (! (in >> t0 >> t1 >> cents)) { fail ("region <t0> <t1> <cents>"); continue; } setMatchRegion (a, t0, t1, cents, false); emitSpan (-1, t0, t1); }
+        else if (cmd == "regionclear") { double t0 = 0, t1 = 0; if (! (in >> t0 >> t1)) { fail ("regionclear <t0> <t1>"); continue; } setMatchRegion (a, t0, t1, 0.0, true); emitSpan (-1, t0, t1); }
         else fail ("unknown command: " + cmd);
     }
     return 0;

@@ -1548,6 +1548,31 @@ namespace maxdsp::vocal
         decideMatch (a, s);
     }
 
+    void setMatchNoteVibrato (MatchAnalysis& a, int index, double keep)
+    {
+        if (index >= 0 && index < (int) a.notes.size()) a.notes[(size_t) index].vibrato = std::clamp (keep, 0.0, 1.0);
+    }
+    void setMatchNoteFormant (MatchAnalysis& a, int index, double cents)
+    {
+        if (index >= 0 && index < (int) a.notes.size()) a.notes[(size_t) index].formantShift = std::clamp (cents, -1200.0, 1200.0);
+    }
+    void setMatchNoteGain (MatchAnalysis& a, int index, double db)
+    {
+        if (index >= 0 && index < (int) a.notes.size()) a.notes[(size_t) index].gain = std::clamp (db, -24.0, 12.0);
+    }
+    void setMatchRegion (MatchAnalysis& a, double t0, double t1, double cents, bool clear)
+    {
+        if (t1 <= t0) return;
+        for (size_t i = 0; i < a.manualRegions.size(); ++i)
+            if (std::abs (a.manualRegions[i].t0 - t0) < 0.02 && std::abs (a.manualRegions[i].t1 - t1) < 0.02)
+            {
+                if (clear || cents == 0.0) a.manualRegions.erase (a.manualRegions.begin() + (long) i);
+                else a.manualRegions[i].cents = cents;
+                return;
+            }
+        if (! clear && cents != 0.0) a.manualRegions.push_back ({ t0, t1, cents });
+    }
+
     PitchEdit matchEdit (const MatchAnalysis& a, const MatchSettings& s)
     {
         PitchEdit e;
@@ -1993,6 +2018,27 @@ namespace maxdsp::vocal
         // second song - and the frames still over 50 c from the reference's shape fall from 23.9 to 19.6 %; at 60 c:
         // 18.2 %, 6 impulses - 30 taken as the smaller step until it has been heard)
         static const double slewOrn = researchEnv ("VM_SLEW") ? std::atof (researchEnv ("VM_SLEW")) : 30.0;   // (research switch)
+        // Vibrato (the editor): keep only `vibrato` of a note's own wiggle - the deviation from its ~150 ms line. At 1
+        // nothing changes; at 0 the note is held flat on its line (the sung vibrato taken out). Ramped 30 ms at the edges.
+        {
+            const int win = std::max (1, (int) std::lround (0.075 / e.hopSeconds)), rmp = std::max (1, (int) std::lround (0.03 / e.hopSeconds));
+            for (const auto& m : a.notes)
+            {
+                if (m.vibrato >= 0.999) continue;
+                const int k0 = std::max (0, m.note.firstFrame), k1 = std::min (m.note.lastFrame, (int) n - 1);
+                for (int k = k0; k <= k1; ++k)
+                {
+                    if (! a.user.frames[(size_t) k].voiced) continue;
+                    double sum = 0; int c = 0;
+                    for (int q = std::max (k0, k - win); q <= std::min (k1, k + win); ++q)
+                        if (a.user.frames[(size_t) q].voiced) { sum += a.user.frames[(size_t) q].cents; ++c; }
+                    if (c < 2) continue;
+                    const double dev = a.user.frames[(size_t) k].cents - sum / c;
+                    const double w = std::min ({ 1.0, (double) (k - k0 + 1) / rmp, (double) (k1 - k + 1) / rmp });
+                    e.shiftCents[(size_t) k] += w * (m.vibrato - 1.0) * dev;   // move the render toward the line by (1-vibrato) of the wiggle
+                }
+            }
+        }
         // (with Follow 20 c: more places move at the fast limit then, and on the user's first song the check found 10 new
         // crackles at 30 c against 5 at 20 c - the count of the engine before Follow; the frames over 25 c from the
         // reference's line 11.3 -> 11.9 %. Smoothing the shift instead, 25-35 ms, left 9-10. 2026-12-10)
@@ -2069,7 +2115,7 @@ namespace maxdsp::vocal
             std::vector<double> v;
             for (auto& m : a.notes)
             {
-                if (! std::isnan (m.manualCents) || m.userChoice) continue;
+                if (! std::isnan (m.manualCents) || m.userChoice || m.vibrato < 0.999) continue;
                 const long k0 = std::max (0, m.note.firstFrame), k1 = std::min ((long) m.note.lastFrame, (long) n - 1);
                 v.clear();
                 for (long k = k0; k <= k1; ++k) if (e.sourceHz[(size_t) k] > 0.0) v.push_back (e.shiftCents[(size_t) k]);
@@ -2143,9 +2189,39 @@ namespace maxdsp::vocal
             for (size_t k = 0; k < n && k < a.userFillHz.size(); ++k)
                 if (e.sourceHz[k] <= 0.0 && a.userFillHz[k] > 0.0) e.sourceHz[k] = a.userFillHz[k];
         }
+        // the editor's region moves (a part cut out and nudged): cents on top of the shift over each region, ramped 25 ms
+        {
+            const double hop = a.user.hopSeconds;
+            const int rmp = std::max (1, (int) std::lround (0.025 / hop));
+            for (const auto& mr : a.manualRegions)
+            {
+                const int k0 = std::max (0, (int) std::lround (mr.t0 / hop)), k1 = std::min ((int) n - 1, (int) std::lround (mr.t1 / hop));
+                for (int k = k0; k <= k1; ++k)
+                {
+                    const double w = std::min ({ 1.0, (double) (k - k0 + 1) / rmp, (double) (k1 - k + 1) / rmp });
+                    e.shiftCents[(size_t) k] += w * mr.cents;
+                }
+            }
+        }
         e.formantCents.assign (n, 0.0);
         if (! s.keepFormants) e.formantCents = e.shiftCents;
         e.gainDb.assign (n, 0.0);
+        // the editor's per-note timbre (formant) and level moves, ramped 20 ms at the edges
+        {
+            const double hop = a.user.hopSeconds;
+            const int rmp = std::max (1, (int) std::lround (0.02 / hop));
+            for (const auto& m : a.notes)
+            {
+                if (m.formantShift == 0.0 && m.gain == 0.0) continue;
+                const int k0 = std::max (0, m.note.firstFrame), k1 = std::min (m.note.lastFrame, (int) n - 1);
+                for (int k = k0; k <= k1; ++k)
+                {
+                    const double w = std::min ({ 1.0, (double) (k - k0 + 1) / rmp, (double) (k1 - k + 1) / rmp });
+                    e.formantCents[(size_t) k] += w * m.formantShift;
+                    e.gainDb[(size_t) k] += w * m.gain;
+                }
+            }
+        }
         e.protect.assign (n, false);
         e.timbre = s.timbre;
         return e;

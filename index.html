@@ -46,6 +46,14 @@ button.main:disabled{background:var(--line);color:var(--faint);cursor:not-allowe
 .etb button{background:none;border:1px solid var(--line);color:var(--dim);padding:5px 10px;border-radius:7px;cursor:pointer;font:600 12px var(--mono)}
 .etb button:hover{color:var(--txt);border-color:var(--dim)}.etb button:disabled{opacity:.5;cursor:default}
 #e_on.on{color:#06140f;background:var(--a);border-color:var(--a)}#e_stat{color:var(--dim);font-size:12px;max-width:340px}
+#e_insp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:9px 14px;border-bottom:1px solid var(--line);font:12px -apple-system,Segoe UI,sans-serif;color:var(--dim)}
+#e_insp .il{color:var(--txt);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:11px;font-family:var(--mono)}
+#e_insp .iv,#e_insp .ig{display:flex;align-items:center;gap:6px}
+#e_insp input[type=range]{width:96px;accent-color:var(--a)}
+#e_insp b{color:var(--txt);min-width:30px;text-align:center;font-weight:600}
+#e_insp button{background:none;border:1px solid var(--line);color:var(--dim);width:26px;height:24px;border-radius:6px;cursor:pointer;font:700 13px var(--mono);padding:0}
+#e_insp button[data-t]{width:auto;padding:0 10px;font:600 12px var(--mono)}
+#e_insp button:hover{color:var(--txt);border-color:var(--dim)}#e_cut.on{color:#06140f;background:var(--a);border-color:var(--a)}
 /* work */
 .bar{height:6px;background:#0a0c10;border-radius:3px;overflow:hidden;margin:14px 0 10px}
 .bar i{display:block;height:100%;width:0;background:var(--a);transition:width .4s;box-shadow:0 0 12px var(--a)}
@@ -146,7 +154,14 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
     <div class="acts"><a class="dl" id="dl" data-t="dl"></a><button class="again" onclick="again()" data-t="again"></button></div>
   </div>
   <div class="panel" id="p_pitch">
-    <div class="ph"><span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span data-t="pitch"></span><span class="lg"><i style="background:#fff"></i><span data-t="orig"></span><i style="background:var(--b)"></i><span data-t="before"></span><i style="background:var(--a)"></i><span data-t="after"></span><i style="background:#ff4d8d"></i><span data-t="kept"></span><i style="background:var(--b);opacity:.6;height:8px;border-radius:4px"></i><span data-t="assung"></span></span></span><span class="etb"><button id="e_on" onclick="editToggle()" data-t="edit"></button><span id="e_tools" class="hide"><button onclick="editKeepToggle()" data-t="keep_toggle"></button><button onclick="editUndo()" data-t="undo"></button><button onclick="editReset()" data-t="resetall"></button></span><span id="e_stat"></span></span></div>
+    <div class="ph"><span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span data-t="pitch"></span><span class="lg"><i style="background:#fff"></i><span data-t="orig"></span><i style="background:var(--b)"></i><span data-t="before"></span><i style="background:var(--a)"></i><span data-t="after"></span><i style="background:#ff4d8d"></i><span data-t="kept"></span><i style="background:var(--b);opacity:.6;height:8px;border-radius:4px"></i><span data-t="assung"></span></span></span><span class="etb"><button id="e_on" onclick="editToggle()" data-t="edit"></button><span id="e_tools" class="hide"><button onclick="editUndo()" data-t="undo"></button><button onclick="editReset()" data-t="resetall"></button></span><span id="e_stat"></span></span></div>
+    <div id="e_insp" class="hide"><span class="il" data-t="note_i"></span>
+      <label class="iv"><span data-t="vibrato"></span><input id="e_vib" type="range" min="0" max="100" step="5" oninput="editVib(+this.value)"><b id="e_vibv">100%</b></label>
+      <span class="ig"><span data-t="tembr"></span><button onclick="editForm(-60)">−</button><b id="e_formv">0</b><button onclick="editForm(60)">+</button></span>
+      <span class="ig"><span data-t="ovoz"></span><button onclick="editGain(-1.5)">−</button><b id="e_gainv">0 dB</b><button onclick="editGain(1.5)">+</button></span>
+      <button id="e_cut" onclick="editCut()" data-t="cut"></button>
+      <button onclick="editKeepToggle()" data-t="keep_toggle"></button>
+      <button onclick="editClearSel()" data-t="clearnote"></button></div>
     <canvas id="c_pitch" style="display:block;width:100%;height:260px;cursor:pointer;background:#090b0e"></canvas>
   </div>
   <div class="panel">
@@ -172,7 +187,7 @@ uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang:
  places_note:"Dastur xavotirli deb topgan joylar. Ustiga bosing: o'sha joydan eshitasiz. Natijani doim quloq bilan tekshiring.",
  acc:"Originalga yaqinlik",key:"Kalit",notes:"Nota",tuned:"Tuzatildi",kept:"O'zicha qoldi",assung:"Tegilmadi",sung:"Tegilmay qoldi",harmony:"Harmoniya","in tune":"Toza edi","no reference":"Originalda yo'q",
  off_grid:"nota qatordan chiqqan",crackle:"chirsillash",robot:"robot kabi qadam",none:"Xavotirli joy topilmadi.",took:"Vaqt",sec:"son.",
- upfail:"Yuklashda xato: ",net:"Aloqa xatosi",edit:"✎ Tahrirlash",keep_toggle:"O'zicha / Tort",undo:"Qaytarish",resetall:"Tiklash",editprep:"Tahrirlagich tayyorlanmoqda… (bir oz kuting)",edithint:"Notani ushlab yuqori/past suring. Belgilab “O'zicha / Tort”. 2 marta bossangiz — avtomatikaga qaytadi."},
+ upfail:"Yuklashda xato: ",net:"Aloqa xatosi",edit:"✎ Tahrirlash",keep_toggle:"O'zicha / Tort",undo:"Qaytarish",resetall:"Tiklash",note_i:"Nota",vibrato:"Vibrato",tembr:"Tembr",ovoz:"Ovoz",cut:"Kesish",clearnote:"Tozalash",cutpick:"Avval notani belgilang.",cuthint:"Notaning kesiladigan joyiga bosing.",editprep:"Tahrirlagich tayyorlanmoqda… (bir oz kuting)",edithint:"Notani ushlab yuqori/past suring. Belgilab vibrato/tembr/ovoz yoki “Kesish”. 2 marta bossangiz — avtomatikaga qaytadi."},
 ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузите два выделенных вокала: свой и оригинальный. Ваш голос будет подстроен под оригинал.",
  pitch:"Питч (линия нот)",voice:"Голос",minus:"Минус",minus_s:"только для прослушивания",addminus:"+ Добавить минус (фонограмму): слушать вместе с голосом",strong:"Ближе к оригиналу",natural:"Естественнее",o_timing:"Исправить и ритм (тест)",o_refkey:"Перенести в тональность оригинала",noref:"Можно и без оригинала: голос очищается по тональности песни.",shift:"Разница тональности",semi:"полутон.",mode:"Режим",m_noref:"без оригинала",m_timing:"ритм",tracks:"Дорожки",drop:"Перетащите файл сюда или нажмите",
  mine:"Мой голос",mine_s:"выделенный вокал, без музыки",orig:"Оригинальный вокал",orig_s:"референс, выделенный вокал",go:"Начать",
@@ -182,9 +197,9 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  places_note:"Места, которые программа сочла сомнительными. Нажмите: прослушаете с этого места. Результат всегда проверяйте на слух.",
  acc:"Близость к оригиналу",key:"Тональность",notes:"Нот",tuned:"Исправлено",kept:"Оставлено",assung:"Не тронуто",sung:"Осталось нетронутым",harmony:"Гармония","in tune":"Были чистыми","no reference":"Нет в оригинале",
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
- upfail:"Ошибка загрузки: ",net:"Ошибка связи",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту вверх/вниз. Выберите и “Оставить / Подтянуть”. Двойной клик — вернуть к авто."}};
+ upfail:"Ошибка загрузки: ",net:"Ошибка связи",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",note_i:"Нота",vibrato:"Вибрато",tembr:"Тембр",ovoz:"Громк.",cut:"Разрез",clearnote:"Сброс ноты",cutpick:"Сначала выберите ноту.",cuthint:"Нажмите на ноту в месте разреза.",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту вверх/вниз. Выберите и меняйте вибрато/тембр/громкость или “Разрез”. Двойной клик — авто."}};
 let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz")}catch(_){}
-let S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,drag:null,sel:-1,manual:{},undo:[],busy:false};
+let S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,drag:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},split:false,vt:0};
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
 function setLang(l){L=l;try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
@@ -310,18 +325,30 @@ function drawPitch(){
  // what was done with it - mint tuned, pink the singer's own figure kept, blue not touched at all, grey no reference;
  // a thin line joins a note to the next one when they follow on
  const dc={tuned:"0,224,164","in tune":"0,224,164",kept:"255,77,141",harmony:"255,77,141","no reference":"136,145,161"},own="61,139,255";
- const lv=curves.level,hMax=Math.max(5,Math.min(16,px*.62)),hMin=1.3,nK=curves.vocal.length;let pn=null;
- for(let ni=0;ni<curves.notes.length;ni++){const n=curves.notes[ni];if(n[1]<t0-.5)continue;if(n[0]>t1+.5)break;
-  const drg=edit.drag&&edit.drag.i==ni,nc=drg?edit.drag.c:n[4],col=drg?"0,224,164":(n[5]?own:(dc[n[2]]||dc.tuned)),y=Y(nc);
-  if(pn&&n[0]-pn[1]<.12){g.strokeStyle="rgba("+pn[6]+",.5)";g.lineWidth=1;g.beginPath();g.moveTo(X(pn[1]),Y(pn[4]));g.lineTo(X(n[0]),y);g.stroke()}
-  const ka=Math.max(0,Math.round(n[0]/hop)),kb=Math.min(nK-1,Math.round(n[1]/hop)),pts=[];
-  for(let k=ka;k<=kb;k++){let a=.55;if(lv){const q0=Math.max(ka,k-1),q1=Math.min(kb,k+1);a=Math.sqrt(((lv[q0]||0)+(lv[k]||0)+(lv[q1]||0))/3000)}
-   const e=Math.min(1,(Math.min(k-ka,kb-k)+.5)/2.5);pts.push([X(k*hop),hMin+(hMax-hMin)*a*(.35+.65*e)])}
-  if(pts.length<2){pts.length=0;pts.push([X(n[0]),hMin+2],[Math.max(X(n[0])+2,X(n[1])),hMin+2])}
+ const lv=curves.level,hMax=Math.max(5,Math.min(16,px*.62)),hMin=1.3,nK=curves.vocal.length;
+ // one note's body [ka,kb] at baseline cents bc (thickness = the voice's level); a block when short
+ const drawBody=(ka,kb,bc,col,sel)=>{const y=Y(bc),pts=[];
+  for(let k=ka;k<=kb;k++){let aL=.55;if(lv){const q0=Math.max(ka,k-1),q1=Math.min(kb,k+1);aL=Math.sqrt(((lv[q0]||0)+(lv[k]||0)+(lv[q1]||0))/3000)}
+   const e=Math.min(1,(Math.min(k-ka,kb-k)+.5)/2.5);pts.push([X(k*hop),hMin+(hMax-hMin)*aL*(.35+.65*e)])}
+  if(pts.length<2){const x0=X(ka*hop),x1=Math.max(x0+2,X((kb+1)*hop));pts.length=0;pts.push([x0,hMin+2],[x1,hMin+2])}
   g.beginPath();g.moveTo(pts[0][0],y);for(const q of pts)g.lineTo(q[0],y-q[1]);g.lineTo(pts[pts.length-1][0],y);for(let i=pts.length-1;i>=0;i--)g.lineTo(pts[i][0],y+pts[i][1]);g.closePath();
   g.fillStyle="rgba("+col+",.26)";g.fill();g.strokeStyle="rgba("+col+",.9)";g.lineWidth=1;g.lineJoin="round";g.stroke();
-  if(edit.on&&(edit.sel==ni||drg)){g.strokeStyle="#fff";g.lineWidth=1.5;g.stroke()}
-  pn=[n[0],n[1],0,0,nc,0,col]}
+  if(sel){g.strokeStyle="#fff";g.lineWidth=1.5;g.stroke()}return y};
+ let pn=null;
+ for(let ni=0;ni<curves.notes.length;ni++){const n=curves.notes[ni];if(n[1]<t0-.5)continue;if(n[0]>t1+.5)break;
+  const base=n[5]?own:(dc[n[2]]||dc.tuned),cuts=edit.cuts[ni];
+  if(cuts&&cuts.length){ // cut into pieces: one block per piece, each at its own hand offset
+   const b=[n[0]].concat(cuts,[n[1]]);
+   for(let si=0;si<b.length-1;si++){const s0=b[si],s1=b[si+1];
+    const drg=edit.drag&&edit.drag.i==ni&&edit.drag.si===si,o=drg?edit.drag.c:(edit.regionOff[ni+":"+s0.toFixed(2)+":"+s1.toFixed(2)]||0);
+    const kka=Math.max(0,Math.round(s0/hop)),kkb=Math.min(nK-1,Math.round(s1/hop)-1),sel=edit.on&&((edit.sel==ni&&edit.selSeg===si)||drg);
+    drawBody(kka,Math.max(kka,kkb),n[4]+o,drg?"0,224,164":base,sel);
+    if(si>0){const xd=X(s0),yd=Y(n[4]+o);g.setLineDash([3,3]);g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=1;g.beginPath();g.moveTo(xd,yd-15);g.lineTo(xd,yd+15);g.stroke();g.setLineDash([])}}
+   pn=[n[0],n[1],0,0,n[4],0,base,Y(n[4])]}
+  else{const drg=edit.drag&&edit.drag.i==ni&&edit.drag.si==null,nc=drg?edit.drag.c:n[4];
+   if(pn&&n[0]-pn[1]<.12){g.strokeStyle="rgba("+pn[6]+",.5)";g.lineWidth=1;g.beginPath();g.moveTo(X(pn[1]),pn[7]);g.lineTo(X(n[0]),Y(nc));g.stroke()}
+   const yy=drawBody(Math.max(0,Math.round(n[0]/hop)),Math.min(nK-1,Math.round(n[1]/hop)),nc,drg?"0,224,164":base,edit.on&&(edit.sel==ni||drg));
+   pn=[n[0],n[1],0,0,nc,0,base,yy]}}
  const css=getComputedStyle(document.documentElement);
  const lines=[["reference","rgba(255,255,255,.75)",1.2],["vocal",css.getPropertyValue("--b").trim(),1.4],["tuned",css.getPropertyValue("--a").trim(),2.2]];
  for(const[nm,col,lw]of lines){const a=curves[nm];g.strokeStyle=col;g.lineWidth=lw;g.lineJoin="round";g.beginPath();let pen=false,pv=0;
@@ -330,32 +357,51 @@ function drawPitch(){
  PM={t0:t0,t1:t1,left:left,w:w,h:h,yr:[yr[0],yr[1]],tun:tun};
  g.lineWidth=1;g.strokeStyle="#fff";g.beginPath();g.moveTo(Math.round(X(cur))+.5,0);g.lineTo(Math.round(X(cur))+.5,h);g.stroke();g.restore()}
 function seekAt(cx){const r=$("c_pitch").getBoundingClientRect(),[t0,t1]=pitchWin(),x=cx-r.left-44;if(x<0)return;au().currentTime=Math.max(0,t0+x/(r.width-44)*(t1-t0));upd();drawPitch()}
-function noteAt(cx,cy){if(!PM||!curves)return -1;const r=$("c_pitch").getBoundingClientRect(),x=cx-r.left,yy=cy-r.top;
- const t=PM.t0+(x-PM.left)/(PM.w-PM.left)*(PM.t1-PM.t0);let best=-1,bd=16;
- for(let i=0;i<curves.notes.length;i++){const n=curves.notes[i];if(t<n[0]-.04||t>n[1]+.04)continue;const y=PM.h-6-(n[4]-PM.yr[0])/(PM.yr[1]-PM.yr[0])*(PM.h-12);if(Math.abs(y-yy)<bd){bd=Math.abs(y-yy);best=i}}return best}
-function centsAt(cy){const r=$("c_pitch").getBoundingClientRect(),yy=cy-r.top;return PM.yr[0]+(PM.h-6-yy)/(PM.h-12)*(PM.yr[1]-PM.yr[0])}
+function tAt(cx){const r=$("c_pitch").getBoundingClientRect();return PM?PM.t0+(cx-r.left-PM.left)/(PM.w-PM.left)*(PM.t1-PM.t0):0}
+function centsAt(cy){const r=$("c_pitch").getBoundingClientRect();return PM.yr[0]+(PM.h-6-(cy-r.top))/(PM.h-12)*(PM.yr[1]-PM.yr[0])}
 function snapCents(c,free){return free?Math.round(c):PM.tun+Math.round((c-PM.tun)/100)*100}
+function rkey(i,s0,s1){return i+":"+s0.toFixed(2)+":"+s1.toFixed(2)}
+function segBounds(i){const n=curves.notes[i];return [n[0]].concat(edit.cuts[i]||[],[n[1]])}
+function hitSeg(cx,cy){if(!PM||!curves)return null;const r=$("c_pitch").getBoundingClientRect(),yy=cy-r.top,t=tAt(cx);let best=null,bd=18;
+ for(let i=0;i<curves.notes.length;i++){const n=curves.notes[i];if(t<n[0]-.04||t>n[1]+.04)continue;const b=segBounds(i),cut=!!edit.cuts[i];
+  for(let si=0;si<b.length-1;si++){if(t<b[si]-.02||t>b[si+1]+.02)continue;const off=cut?(edit.regionOff[rkey(i,b[si],b[si+1])]||0):0;
+   const y=PM.h-6-(n[4]+off-PM.yr[0])/(PM.yr[1]-PM.yr[0])*(PM.h-12);if(Math.abs(y-yy)<bd){bd=Math.abs(y-yy);best={i:i,si:(cut?si:null),s0:b[si],s1:b[si+1]}}}}
+ return best}
+function addCut(i,t){const n=curves.notes[i];if(t<n[0]+0.07||t>n[1]-0.07)return;edit.cuts[i]=edit.cuts[i]||[];if(edit.cuts[i].some(x=>Math.abs(x-t)<0.07))return;edit.cuts[i].push(t);edit.cuts[i].sort((a,b)=>a-b)}
 $("c_pitch").addEventListener("pointerdown",e=>{if(!curves)return;
  if(!edit.on){seekAt(e.clientX);return}
- const i=noteAt(e.clientX,e.clientY);
- if(i<0){edit.sel=-1;drawPitch();return}
- edit.sel=i;edit.drag={i:i,c:curves.notes[i][4],moved:false,sy:e.clientY};try{$("c_pitch").setPointerCapture(e.pointerId)}catch(_){}drawPitch()});
-$("c_pitch").addEventListener("pointermove",e=>{if(!edit.drag)return;if(Math.abs(e.clientY-edit.drag.sy)>3)edit.drag.moved=true;edit.drag.c=snapCents(centsAt(e.clientY),e.shiftKey);drawPitch()});
-$("c_pitch").addEventListener("pointerup",e=>{const d=edit.drag;edit.drag=null;if(!d)return;if(d.moved){pushUndo(d.i);sendEdit({cmd:"note",index:d.i,cents:Math.round(d.c)})}else drawPitch()});
-$("c_pitch").addEventListener("dblclick",e=>{if(!edit.on)return;const i=noteAt(e.clientX,e.clientY);if(i>=0){pushUndo(i);sendEdit({cmd:"clear",index:i})}});
+ const hit=hitSeg(e.clientX,e.clientY);
+ if(edit.split){if(hit)addCut(hit.i,tAt(e.clientX));edit.split=false;$("e_cut").classList.remove("on");$("c_pitch").style.cursor="ns-resize";setStat(t("edithint"));drawPitch();return}
+ if(!hit){edit.sel=-1;edit.selSeg=null;editSelect(-1);drawPitch();return}
+ edit.sel=hit.i;edit.selSeg=hit.si;editSelect(hit.i);
+ const base=curves.notes[hit.i][4],off=hit.si==null?0:(edit.regionOff[rkey(hit.i,hit.s0,hit.s1)]||0);
+ edit.drag={i:hit.i,si:hit.si,s0:hit.s0,s1:hit.s1,c:(hit.si==null?base:off),base:off,moved:false,sy:e.clientY};
+ try{$("c_pitch").setPointerCapture(e.pointerId)}catch(_){}drawPitch()});
+$("c_pitch").addEventListener("pointermove",e=>{if(!edit.drag)return;if(Math.abs(e.clientY-edit.drag.sy)>3)edit.drag.moved=true;
+ const tc=snapCents(centsAt(e.clientY),e.shiftKey);edit.drag.c=edit.drag.si==null?tc:tc-curves.notes[edit.drag.i][4];drawPitch()});
+$("c_pitch").addEventListener("pointerup",e=>{const d=edit.drag;edit.drag=null;if(!d)return;if(!d.moved){drawPitch();return}
+ if(d.si==null){pushUndo(d.i);sendEdit({cmd:"note",index:d.i,cents:Math.round(d.c)})}
+ else{const key=rkey(d.i,d.s0,d.s1),off=Math.round(d.c);edit.undo.push({region:1,i:d.i,s0:d.s0,s1:d.s1,prev:d.base});edit.regionOff[key]=off;
+  sendEdit(off==0?{cmd:"regionclear",t0:d.s0,t1:d.s1}:{cmd:"region",t0:d.s0,t1:d.s1,cents:off})}});
+$("c_pitch").addEventListener("dblclick",e=>{if(!edit.on)return;const h=hitSeg(e.clientX,e.clientY);if(!h)return;
+ if(edit.cuts[h.i]){for(const b of (function(){const z=segBounds(h.i),o=[];for(let si=0;si<z.length-1;si++)o.push([z[si],z[si+1]]);return o})()){const k=rkey(h.i,b[0],b[1]);if(edit.regionOff[k]){delete edit.regionOff[k];fetch("/api/job/"+job+"/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmd:"regionclear",t0:b[0],t1:b[1]})})}}delete edit.cuts[h.i]}
+ pushUndo(h.i);sendEdit({cmd:"clear",index:h.i})});
 
 // --- the hand editor ---
 function setStat(x){$("e_stat").textContent=x||""}
 function pushUndo(i){edit.undo.push({i:i,had:!!edit.manual[i],cents:curves.notes[i][4]})}
+function editSelect(i){const ins=$("e_insp");if(i<0||!edit.on||!curves){ins.classList.add("hide");return}ins.classList.remove("hide");
+ const n=curves.notes[i],vib=n[6]==null?1:n[6];$("e_vib").value=Math.round(vib*100);$("e_vibv").textContent=Math.round(vib*100)+"%";
+ $("e_formv").textContent=((n[7]||0)>0?"+":"")+(n[7]||0);$("e_gainv").textContent=(((n[8]||0)>0?"+":"")+(n[8]||0))+" dB"}
 async function editToggle(){
  if(!edit.on){if(!job||!report)return;$("e_on").disabled=true;setStat(t("editprep"));
   try{const r=await fetch("/api/job/"+job+"/edit/open");const j=await r.json();
    if(!j||!j.ready){setStat((j&&j.error)||t("net"));return}
-   edit.on=true;edit.manual={};edit.undo=[];edit.sel=-1;if(j.notes&&curves)curves.notes=j.notes;
+   edit.on=true;edit.manual={};edit.undo=[];edit.sel=-1;edit.selSeg=null;edit.cuts={};edit.regionOff={};edit.split=false;if(j.notes&&curves)curves.notes=j.notes;
    $("e_on").classList.add("on");$("e_tools").classList.remove("hide");setStat(t("edithint"));
    if(place!="after")ab("after");$("c_pitch").style.cursor="ns-resize";drawPitch()}
   catch(_){setStat(t("net"))}finally{$("e_on").disabled=false}}
- else{edit.on=false;edit.sel=-1;edit.drag=null;$("e_on").classList.remove("on");$("e_tools").classList.add("hide");$("c_pitch").style.cursor="pointer";setStat("");
+ else{edit.on=false;edit.sel=-1;edit.drag=null;edit.split=false;$("e_on").classList.remove("on");$("e_tools").classList.add("hide");$("e_insp").classList.add("hide");$("c_pitch").style.cursor="pointer";setStat("");
   if(job)fetch("/api/job/"+job+"/edit/close",{method:"POST"}).catch(()=>{});drawPitch()}}
 async function reloadAfter(){if(mem.after){URL.revokeObjectURL(mem.after);delete mem.after}await loadMem("after")}
 function applyTuned(j){if(j.notes)curves.notes=j.notes;
@@ -363,12 +409,20 @@ function applyTuned(j){if(j.notes)curves.notes=j.notes;
 async function sendEdit(o){if(edit.busy||!edit.on)return;edit.busy=true;
  try{const r=await fetch("/api/job/"+job+"/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});const j=await r.json();
   if(j&&j.ok){if(o.cmd=="note"||o.cmd=="toggle")edit.manual[o.index]=true;if(o.cmd=="clear")delete edit.manual[o.index];
-   if(j.reset){await loadCurves()}else applyTuned(j);drawPitch();await reloadAfter()}
+   if(j.reset){await loadCurves()}else applyTuned(j);if(edit.sel>=0)editSelect(edit.sel);drawPitch();await reloadAfter()}
   else setStat((j&&j.error)||t("net"))}
  catch(_){setStat(t("net"))}finally{edit.busy=false}}
+function selNote(){return edit.sel>=0&&curves&&curves.notes[edit.sel]?curves.notes[edit.sel]:null}
+function editVib(v){if(edit.sel<0)return;$("e_vibv").textContent=v+"%";clearTimeout(edit.vt);edit.vt=setTimeout(()=>sendEdit({cmd:"vibrato",index:edit.sel,keep:v/100}),120)}
+function editForm(d){const n=selNote();if(!n)return;const v=Math.max(-600,Math.min(600,(n[7]||0)+d));sendEdit({cmd:"formant",index:edit.sel,cents:v})}
+function editGain(d){const n=selNote();if(!n)return;const v=Math.max(-9,Math.min(9,Math.round(((n[8]||0)+d)*10)/10));sendEdit({cmd:"gain",index:edit.sel,db:v})}
+function editCut(){if(edit.sel<0){setStat(t("cutpick"));return}edit.split=!edit.split;$("e_cut").classList.toggle("on",edit.split);$("c_pitch").style.cursor=edit.split?"crosshair":"ns-resize";setStat(edit.split?t("cuthint"):t("edithint"))}
 function editKeepToggle(){if(edit.sel<0){setStat(t("edithint"));return}pushUndo(edit.sel);sendEdit({cmd:"toggle",index:edit.sel})}
-function editUndo(){const u=edit.undo.pop();if(!u)return;if(u.had)sendEdit({cmd:"note",index:u.i,cents:Math.round(u.cents)});else sendEdit({cmd:"clear",index:u.i})}
-function editReset(){edit.undo=[];edit.manual={};sendEdit({cmd:"reset"})}
+function editUndo(){const u=edit.undo.pop();if(!u)return;
+ if(u.region){edit.regionOff[rkey(u.i,u.s0,u.s1)]=u.prev;sendEdit(u.prev==0?{cmd:"regionclear",t0:u.s0,t1:u.s1}:{cmd:"region",t0:u.s0,t1:u.s1,cents:u.prev})}
+ else if(u.had)sendEdit({cmd:"note",index:u.i,cents:Math.round(u.cents)});else sendEdit({cmd:"clear",index:u.i})}
+function editReset(){edit.undo=[];edit.manual={};edit.cuts={};edit.regionOff={};edit.sel=-1;edit.selSeg=null;editSelect(-1);sendEdit({cmd:"reset"})}
+function editClearSel(){if(edit.sel<0)return;const i=edit.sel;if(edit.cuts[i]){const z=segBounds(i);for(let si=0;si<z.length-1;si++){const k=rkey(i,z[si],z[si+1]);if(edit.regionOff[k]){delete edit.regionOff[k];fetch("/api/job/"+job+"/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmd:"regionclear",t0:z[si],t1:z[si+1]})})}}delete edit.cuts[i]}pushUndo(i);sendEdit({cmd:"clear",index:i})}
 function fit(c){const r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=w*r||c.height!=h*r){c.width=w*r;c.height=h*r}const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
 function draw(){
  if($("s_res").classList.contains("hide"))return;
@@ -396,7 +450,7 @@ $("tl").onclick=e=>{const a=au(),r=$("c_after").getBoundingClientRect(),d=a.dura
  if(e.target.closest(".th"))return;a.currentTime=Math.max(0,(e.clientX-r.left)/r.width*d);upd()};
 window.addEventListener("resize",draw);
 document.addEventListener("keydown",e=>{if(e.code=="Space"&&!$("s_res").classList.contains("hide")&&e.target.tagName!="BUTTON"){e.preventDefault();toggle()}});
-async function again(){if(job)fetch("/api/job/"+job,{method:"DELETE"}).catch(()=>{});job=null;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};PM=null;edit={on:false,drag:null,sel:-1,manual:{},undo:[],busy:false};if($("e_on")){$("e_on").classList.remove("on");$("e_on").disabled=false}if($("e_tools"))$("e_tools").classList.add("hide");$("c_pitch").style.cursor="pointer";setStat("");clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
+async function again(){if(job)fetch("/api/job/"+job,{method:"DELETE"}).catch(()=>{});job=null;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};PM=null;edit={on:false,drag:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},split:false,vt:0};if($("e_on")){$("e_on").classList.remove("on");$("e_on").disabled=false}if($("e_tools"))$("e_tools").classList.add("hide");if($("e_insp"))$("e_insp").classList.add("hide");$("c_pitch").style.cursor="pointer";setStat("");clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
  for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t("drop");$("f_"+k).value=""}$("go").disabled=true;show("s_up")}
 setLang(L);show("s_up");
 </script>

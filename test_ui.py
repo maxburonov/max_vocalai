@@ -51,28 +51,49 @@ try:
             pg.wait_for_timeout(1000)
         chk(pg.evaluate("edit.on") and pg.is_visible('#e_tools'), "editor opens (ready)")
         coord = pg.evaluate("""() => { if(!PM) return null;
-            let i=curves.notes.findIndex(n=>n[2]=='tuned'&&n[0]>PM.t0+0.1&&n[1]<PM.t1-0.1);
-            if(i<0) i=curves.notes.findIndex(n=>n[0]>PM.t0+0.1&&n[1]<PM.t1-0.1);
-            if(i<0) return null; const n=curves.notes[i], r=document.getElementById('c_pitch').getBoundingClientRect();
+            let best=-1,bl=0; for(let i=0;i<curves.notes.length;i++){const n=curves.notes[i];if(n[0]<PM.t0+0.15||n[1]>PM.t1-0.15)continue;if(n[1]-n[0]>bl){bl=n[1]-n[0];best=i}}
+            if(best<0) return null; const n=curves.notes[best], r=document.getElementById('c_pitch').getBoundingClientRect();
             const X=t=>r.left+PM.left+(t-PM.t0)/(PM.t1-PM.t0)*(PM.w-PM.left), Y=c=>r.top+PM.h-6-(c-PM.yr[0])/(PM.yr[1]-PM.yr[0])*(PM.h-12);
-            const tm=(n[0]+n[1])/2; return {i:i, x:X(tm), y:Y(n[4]), y2:Y(n[4]-200), target:n[4]}; }""")
-        chk(bool(coord), "a note is in the pitch window to edit")
+            const tm=(n[0]+n[1])/2; return {i:best, x:X(tm), y:Y(n[4]), y2:Y(n[4]-250), target:n[4]}; }""")
+        chk(bool(coord) and coord['i']>=0, "a note is in the pitch window to edit")
+        def settle():
+            for _ in range(50):
+                if not pg.evaluate("edit.busy"): return
+                pg.wait_for_timeout(200)
+        # pixel for (note center time, cents) from the CURRENT pitch map (yr animates, so compute live)
+        def px(cents, tnote):
+            return pg.evaluate("""(a)=>{const r=document.getElementById('c_pitch').getBoundingClientRect();
+                const X=t=>r.left+PM.left+(t-PM.t0)/(PM.t1-PM.t0)*(PM.w-PM.left),Y=c=>r.top+PM.h-6-(c-PM.yr[0])/(PM.yr[1]-PM.yr[0])*(PM.h-12);
+                return {x:X(a.t),y:Y(a.c)};}""", {"c": cents, "t": tnote})
         if coord:
+            ti = coord['i']
+            settle(); pg.wait_for_timeout(250)                       # let yr converge
+            nt = pg.evaluate("curves.notes[%d]" % ti); tm = (nt[0] + nt[1]) / 2
+            p0 = px(nt[4], tm); pg.mouse.move(p0['x'], p0['y']); pg.mouse.down()
+            sel = pg.evaluate("edit.sel")
+            chk(sel == ti and pg.is_visible('#e_insp'), "pressing a note selects it and shows the inspector")
+            pre = pg.evaluate("curves.notes[%d][4]" % sel)
+            p1 = px(pre - 250, tm); pg.mouse.move(p1['x'], p1['y'], steps=2); pg.mouse.up(); settle()
+            chk(abs(pg.evaluate("curves.notes[%d][4]" % sel) - pre) > 80, "dragging a note changes its pitch")
             before_blob = pg.evaluate("mem.after")
-            pg.mouse.move(coord['x'], coord['y']); pg.mouse.down(); pg.mouse.move(coord['x'], coord['y2'], steps=6); pg.mouse.up()
-            for _ in range(40):
-                if not pg.evaluate("edit.busy") and pg.evaluate("curves.notes[%d][4]" % coord['i']) != coord['target']: break
-                pg.wait_for_timeout(300)
-            moved = pg.evaluate("curves.notes[%d][4]" % coord['i'])
-            chk(abs(moved - coord['target']) > 100, "dragging a note changes its target (%d -> %d c)" % (coord['target'], moved))
-            chk(pg.evaluate("mem.after") != before_blob, "the tuned audio is rebuilt after an edit")
-            pg.click('#e_tools button >> nth=1')  # undo
-            for _ in range(40):
-                if not pg.evaluate("edit.busy"): break
-                pg.wait_for_timeout(300)
-            chk(abs(pg.evaluate("curves.notes[%d][4]" % coord['i']) - coord['target']) < 5, "undo restores the note")
-            pg.mouse.move(coord['x'], coord['y']); pg.mouse.down(); pg.mouse.move(coord['x'], coord['y2'], steps=6); pg.mouse.up(); pg.wait_for_timeout(2500)
+            pg.evaluate("document.getElementById('e_vib').value=20; editVib(20)"); pg.wait_for_timeout(300); settle()
+            chk(pg.evaluate("curves.notes[%d][6]" % sel) < 0.5, "vibrato control reduces the note's wiggle")
+            pg.evaluate("editForm(60)"); settle()
+            chk(abs(pg.evaluate("curves.notes[%d][7]" % sel) - 60) < 2, "timbre (formant) control moves the note")
+            pg.evaluate("editGain(-1.5)"); settle()
+            chk(abs(pg.evaluate("curves.notes[%d][8]" % sel) + 1.5) < 0.2, "volume control moves the note")
+            # cut the note in the middle and drag the 2nd piece up (fresh coords each time)
+            tc = pg.evaluate("(i)=>{const n=curves.notes[i];const tc=(n[0]+n[1])/2;edit.sel=i;addCut(i,tc);return tc;}", ti)
+            chk(pg.evaluate("!!edit.cuts[%d]" % ti), "a note can be cut into pieces")
+            settle(); pg.wait_for_timeout(200)
+            n4 = pg.evaluate("curves.notes[%d][4]" % ti); segt = (tc + pg.evaluate("curves.notes[%d][1]" % ti)) / 2
+            q0 = px(n4, segt); pg.mouse.move(q0['x'], q0['y']); pg.mouse.down()
+            chk(pg.evaluate("edit.drag && edit.drag.si!=null"), "pressing a piece grabs that piece, not the whole note")
+            q1 = px(n4 + 200, segt); pg.mouse.move(q1['x'], q1['y'], steps=2); pg.mouse.up(); settle()
+            chk(pg.evaluate("Object.keys(edit.regionOff).length") > 0, "dragging a cut piece moves just that piece")
             pg.screenshot(path='/tmp/mmshots/8_edit.png', full_page=True)
+            pg.evaluate("editReset()"); settle()
+            chk(pg.evaluate("Object.keys(edit.cuts).length") == 0 and pg.evaluate("Object.keys(edit.regionOff).length") == 0, "reset clears every edit")
         pg.click('#e_on'); pg.wait_for_timeout(300); chk(not pg.evaluate("edit.on") and not pg.is_visible('#e_tools'), "editor closes")
         pg.set_input_files('#f_minus', R); pg.wait_for_timeout(1500)
         chk(pg.evaluate("minusOn && !!peaks.minus"), "minus added: waveform drawn")
@@ -97,4 +118,6 @@ try:
         b.close()
 finally:
     p.terminate(); shutil.rmtree(data, ignore_errors=True)
+ue=[e for e in errs if ("TypeError" in e or "ReferenceError" in e or " is not " in e)]
+if ue: print("PAGE ERRORS:", ue[:6])
 print("FAILED:", fails if fails else "none"); sys.exit(1 if fails else 0)

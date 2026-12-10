@@ -412,6 +412,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 line = "note %d %d" % (int(body["index"]), int(round(float(body["cents"]))))
             elif cmd in ("toggle", "clear"):
                 line = "%s %d" % (cmd, int(body["index"]))
+            elif cmd == "vibrato":
+                line = "vibrato %d %.3f" % (int(body["index"]), float(body["keep"]))
+            elif cmd == "formant":
+                line = "formant %d %d" % (int(body["index"]), int(round(float(body["cents"]))))
+            elif cmd == "gain":
+                line = "gain %d %.2f" % (int(body["index"]), float(body["db"]))
+            elif cmd == "region":
+                line = "region %.3f %.3f %d" % (float(body["t0"]), float(body["t1"]), int(round(float(body["cents"]))))
+            elif cmd == "regionclear":
+                line = "regionclear %.3f %.3f" % (float(body["t0"]), float(body["t1"]))
             elif cmd == "reset":
                 line = "reset"
             else:

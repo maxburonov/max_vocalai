@@ -116,6 +116,9 @@ namespace maxdsp::vocal
         bool userChoice = false;        // the user switched it by hand (tuned <-> kept): decide() leaves it
         double manualCents = std::numeric_limits<double>::quiet_NaN();   // dragged by hand to this centre (NaN = not)
         double targetCents = 0.0;       // where the centre goes (with MatchSettings::amount)
+        double vibrato = 1.0;           // the editor: keep this much of the note's own wiggle around its line (1 = all, 0 = flat)
+        double formantShift = 0.0;      // the editor: the note's timbre moved by hand, cents (+ brighter)
+        double gain = 0.0;              // the editor: the note's level moved by hand, dB
         double shiftCents() const { return targetCents - userCents; }
     };
 
@@ -124,6 +127,8 @@ namespace maxdsp::vocal
         F0Track user, ref;
         std::vector<double> refFrameOfUser;   // per user frame: the lined-up reference frame (fractional)
         std::vector<MatchNote> notes;
+        struct ManualRegion { double t0 = 0.0, t1 = 0.0, cents = 0.0; };  // the editor: a part moved by hand (a piece of a
+        std::vector<ManualRegion> manualRegions;                          // note cut out and nudged), cents on top of the shift
         double octaveCents = 0.0;             // the vocal sits this far from the reference: octaves + keyShiftCents
         double keyShiftCents = 0.0;           // the vocal is in another key: this many cents (whole semitones, within an
                                               // octave) from the reference's, the whole song long (0 = the same key)
@@ -195,6 +200,13 @@ namespace maxdsp::vocal
     // exactly there, whatever How far says; clearMatchNoteTarget gives it back to the match
     void setMatchNoteTarget (MatchAnalysis& a, int index, double cents, const MatchSettings& s);
     void clearMatchNoteTarget (MatchAnalysis& a, int index, const MatchSettings& s);
+    // the editor's extra moves (no re-deciding needed): keep part of a note's wiggle (0..1), move its timbre / level
+    void setMatchNoteVibrato (MatchAnalysis& a, int index, double keep);
+    void setMatchNoteFormant (MatchAnalysis& a, int index, double cents);
+    void setMatchNoteGain (MatchAnalysis& a, int index, double db);
+    // a part of the song moved by hand (a piece cut out of a note and nudged): cents on top, over t0..t1. Replaces any
+    // region with the same bounds (within 20 ms); cents 0 with clear = true removes it.
+    void setMatchRegion (MatchAnalysis& a, double t0, double t1, double cents, bool clear = false);
 
     // the pitch edit for the shifter (per 5 ms hop) and the render
     PitchEdit matchEdit (const MatchAnalysis& a, const MatchSettings& s);
