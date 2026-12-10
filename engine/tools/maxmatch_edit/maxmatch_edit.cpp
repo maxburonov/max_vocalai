@@ -1,0 +1,156 @@
+// maxmatch_edit <jobdir> [--natural] [--refkey]
+//   The hand editor's worker for the online service (user 2026-12-10: an editor like Oner's "pencil over a piece,
+//   redone", in our own look). It opens a finished job once, analyses the pair (the slow part, done a single time),
+//   renders the pitch render as the baseline, then stays alive and reads one edit command per line on stdin, re-renders
+//   ONLY the touched note's region (renderMatchRegion splices without a seam), writes the new tuned.wav, and prints one
+//   line of result on stdout. So dragging a note is heard at once and the rest of the song is not touched.
+//   Timing is not applied here (renderMatchRegion is pitch only); the editor works on the pitch render.
+//
+//   Commands (whitespace tokens, one per line):
+//     note <index> <cents>   move note <index> so its centre sits at <cents> (absolute, A=440)
+//     toggle <index>         switch the note tuned <-> left as sung
+//     clear <index>          drop the hand edit on the note (back to the automatic decision)
+//     reset                  all notes back to the automatic decisions
+//     quit                   stop
+//   Each command prints one line of JSON: {"ok":true,"index":N,"t0":sec,"t1":sec,"notes":[[start,end,"decision",
+//   userCents,targetCents,asSung],...],"tuned":[cents every 2 hops over t0..t1]}  (tuned 0 = no voice). On a bad
+//   command: {"ok":false,"error":"..."}.
+#include "maxdsp/vocal/VocalMatch.h"
+#include "maxdsp/vocal/WavIO.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <iostream>
+#include <limits>
+#include <sstream>
+#include <string>
+#include <vector>
+
+using namespace maxdsp::vocal;
+
+namespace
+{
+    std::string esc (const std::string& s)
+    {
+        std::string o;
+        for (char c : s) { if (c == '"' || c == '\\') { o += '\\'; o += c; } else if ((unsigned char) c < 0x20) o += ' '; else o += c; }
+        return o;
+    }
+    void fail (const std::string& msg) { std::printf ("{\"ok\":false,\"error\":\"%s\"}\n", esc (msg).c_str()); std::fflush (stdout); }
+}
+
+int main (int argc, char** argv)
+{
+    if (argc < 2) { std::fprintf (stderr, "usage: maxmatch_edit <jobdir> [--natural] [--refkey]\n"); return 2; }
+    const std::string dir = argv[1];
+    bool natural = false, refKey = false;
+    for (int i = 2; i < argc; ++i) { const std::string x = argv[i]; if (x == "--natural") natural = true; else if (x == "--refkey") refKey = true; }
+
+    Signal v, r;
+    std::string err;
+    if (! readWav (dir + "/vocal.wav", v, -1, &err)) { fail ("vocal.wav: " + err); return 1; }
+    const bool noRef = ! readWav (dir + "/reference.wav", r, -1, nullptr);
+    if (noRef) { r.sampleRate = v.sampleRate; r.samples.assign (v.samples.size(), 0.0f); }
+
+    std::vector<Signal> chans;
+    for (int ch = 0; ch < std::min (2, wavChannelCount (dir + "/vocal.wav")); ++ch) { Signal c; if (readWav (dir + "/vocal.wav", c, ch, nullptr)) chans.push_back (c); }
+    if (chans.empty()) chans.push_back (v);
+
+    auto a = analyseMatch (v, r);
+    a.refStartInVocal = 0.0;
+    MatchSettings s;
+    s.toReferenceKey = refKey;
+    s.expression = 0.0;
+    s.expressionPitch = 0.3;
+    s.leaveCents = 12.0;
+    s.follow = natural ? 0.0 : 1.0;
+    s.timing = 0;                       // the editor works on the pitch render; Timing is not applied here
+    decideMatch (a, s);
+    if (a.notes.empty()) { fail ("no sung notes were found"); return 1; }
+
+    // the baseline pitch render, the buffer edits splice into
+    auto cur = renderMatchChannels (v, chans, a, s);
+    if (cur.empty()) { fail ("the render failed"); return 1; }
+    auto writeOut = [&] { writeWavChannels (dir + "/tuned.wav", cur, 24); };
+    writeOut();
+
+    const double sr = v.sampleRate, hop = a.user.hopSeconds;
+
+    // the new target line (vocal + shift) over t0..t1, every 2 hops (to match curves.json)
+    auto tunedLine = [&] (std::string& out, double t0, double t1)
+    {
+        const auto e = matchEdit (a, s);
+        const size_t k0 = (size_t) std::max (0.0, std::floor (t0 / hop)), k1 = std::min (e.sourceHz.size(), (size_t) std::ceil (t1 / hop) + 1);
+        out = "[";
+        for (size_t k = k0 - k0 % 2; k < k1; k += 2)
+        {
+            const bool voiced = k < a.user.frames.size() && a.user.frames[k].voiced;
+            const double c = voiced ? a.user.frames[k].cents + (k < e.shiftCents.size() ? e.shiftCents[k] : 0.0) : 0.0;
+            out += (k > k0 - k0 % 2 ? "," : "") + std::to_string ((long) std::lround (c));
+        }
+        out += "]";
+    };
+
+    // the whole note list (small): colours, targets, and whether each note stayed as sung after the edit
+    auto notesJson = [&] (std::string& out)
+    {
+        std::ostringstream o; o << "[";
+        for (size_t i = 0; i < a.notes.size(); ++i)
+        {
+            const auto& m = a.notes[i];
+            // as sung: nothing was asked of the note (shift ~0 in its middle) - it is the voice itself
+            const auto e = matchEdit (a, s);
+            double mid = 0; int c = 0;
+            for (int k = m.note.firstFrame; k <= m.note.lastFrame && k < (int) e.shiftCents.size(); ++k) if (k >= 0 && a.user.frames[(size_t) k].voiced) { mid += std::abs (e.shiftCents[(size_t) k]); ++c; }
+            const int asSung = c > 0 && mid / c < 1.0 ? 1 : 0;
+            o << (i ? "," : "") << "[" << m.note.start << "," << m.note.end << ",\"" << decisionName (m.decision) << "\","
+              << (long) std::lround (m.userCents) << "," << (long) std::lround (m.targetCents) << "," << asSung << "]";
+        }
+        o << "]"; out = o.str();
+    };
+
+    auto rerender = [&] (int index)
+    {
+        if (index < 0 || index >= (int) a.notes.size()) { fail ("bad note index"); return; }
+        const auto& m = a.notes[(size_t) index];
+        double from = 0.0;
+        const auto part = renderMatchRegion (v, chans, a, s, m.note.start, m.note.end, &from);
+        const size_t s0 = (size_t) std::lround (from * sr);
+        for (size_t c = 0; c < cur.size() && c < part.size(); ++c)
+            for (size_t i = 0; i < part[c].samples.size() && s0 + i < cur[c].samples.size(); ++i)
+                cur[c].samples[s0 + i] = part[c].samples[i];
+        writeOut();
+        const double t1 = part.empty() ? m.note.end : from + (double) part[0].samples.size() / sr;
+        std::string tn, nn; tunedLine (tn, from, t1); notesJson (nn);
+        std::printf ("{\"ok\":true,\"index\":%d,\"t0\":%.3f,\"t1\":%.3f,\"notes\":%s,\"tuned\":%s}\n", index, from, t1, nn.c_str(), tn.c_str());
+        std::fflush (stdout);
+    };
+
+    // ready: hand the editor the note list and the geometry
+    { std::string nn; notesJson (nn); std::printf ("{\"ok\":true,\"ready\":true,\"hop\":%g,\"tuning_cents\":%g,\"duration\":%g,\"notes\":%s}\n", 2.0 * hop, a.tuningCents, v.durationSeconds(), nn.c_str()); std::fflush (stdout); }
+
+    std::string line;
+    while (std::getline (std::cin, line))
+    {
+        std::istringstream in (line);
+        std::string cmd; in >> cmd;
+        if (cmd.empty()) continue;
+        if (cmd == "quit") break;
+        if (cmd == "reset")
+        {
+            for (size_t i = 0; i < a.notes.size(); ++i) { a.notes[i].manualCents = std::numeric_limits<double>::quiet_NaN(); a.notes[i].userChoice = false; }
+            decideMatch (a, s);
+            cur = renderMatchChannels (v, chans, a, s); writeOut();
+            std::string nn; notesJson (nn);
+            std::printf ("{\"ok\":true,\"reset\":true,\"notes\":%s}\n", nn.c_str()); std::fflush (stdout);
+            continue;
+        }
+        int index = -1;
+        if (cmd == "note")   { double cents = 0; if (! (in >> index >> cents)) { fail ("note <index> <cents>"); continue; } setMatchNoteTarget (a, index, cents, s); rerender (index); }
+        else if (cmd == "toggle") { if (! (in >> index)) { fail ("toggle <index>"); continue; } toggleMatchNote (a, index, s); rerender (index); }
+        else if (cmd == "clear")  { if (! (in >> index)) { fail ("clear <index>"); continue; } clearMatchNoteTarget (a, index, s); rerender (index); }
+        else fail ("unknown command: " + cmd);
+    }
+    return 0;
+}

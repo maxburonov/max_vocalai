@@ -22,13 +22,18 @@ SERVED = {"tuned.wav", "tuned_timing.wav", "vocal.wav", "reference.wav", "report
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 
-def find_worker():
-    w = os.environ.get("MM_WORKER")
-    if w:
-        return w
-    for base in (os.path.join(ROOT, "bin", "maxmatch_job"), os.path.join(ROOT, "engine", "build", "maxmatch_job"),
-                 os.path.join(ROOT, "engine", "build", "Release", "maxmatch_job"),
-                 os.path.join(ROOT, "engine", "build-win", "Release", "maxmatch_job"), "/tmp/mdb2/maxmatch_job"):
+def find_worker(name="maxmatch_job"):
+    if name == "maxmatch_job":
+        w = os.environ.get("MM_WORKER")
+        if w:
+            return w
+    else:
+        w = os.environ.get("MM_EDIT_WORKER")
+        if w:
+            return w
+    for base in (os.path.join(ROOT, "bin", name), os.path.join(ROOT, "engine", "build", name),
+                 os.path.join(ROOT, "engine", "build", "Release", name),
+                 os.path.join(ROOT, "engine", "build-win", "Release", name), "/tmp/mdb/" + name, "/tmp/mm_eng/" + name):
         for p in (base, base + ".exe"):
             if os.path.isfile(p) and os.access(p, os.X_OK):
                 return os.path.abspath(p)
@@ -47,6 +52,9 @@ NOWIN = {"creationflags": 0x08000000} if os.name == "nt" else {}     # no consol
 
 
 WORKER = find_worker()
+EDIT_WORKER = find_worker("maxmatch_edit")
+EDITORS = {}                  # id -> {proc, lock (one command at a time), used, ready}
+EDITORS_LOCK = threading.Lock()
 os.makedirs(DATA, exist_ok=True)
 
 JOBS = {}                 # id -> dict (also written to <id>/job.json)
@@ -155,6 +163,71 @@ def run_job(job):
         set_state(job, status="error", error="internal error: %s" % e)
 
 
+def editor_for(job):
+    """The hand editor's long-lived worker for this job: start it if it is not running (it analyses once, ~a minute),
+    then keep it. Returns (entry, ready_payload)."""
+    jid = job["id"]
+    with EDITORS_LOCK:
+        e = EDITORS.get(jid)
+        if e and e["proc"].poll() is None:
+            e["used"] = time.time()
+            return e, e["ready"]
+        if not EDIT_WORKER:
+            return None, {"error": "the editor worker (maxmatch_edit) is not built yet"}
+        d = job_dir(jid)
+        if not os.path.isfile(os.path.join(d, "vocal.wav")):
+            return None, {"error": "this result cannot be edited (no source on the server any more)"}
+        args = [EDIT_WORKER, os.path.abspath(d)] + (["--natural"] if job.get("natural") else []) + (["--refkey"] if job.get("refkey") else [])
+        proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                text=True, encoding="utf-8", errors="replace", bufsize=1, **NOWIN)
+        e = {"proc": proc, "lock": threading.Lock(), "used": time.time(), "ready": None}
+        EDITORS[jid] = e
+    # read the ready line under the entry's own lock, so a command waits for it without holding EDITORS_LOCK for ~a minute
+    with e["lock"]:
+        if e["ready"] is None:
+            try:
+                e["ready"] = json.loads(e["proc"].stdout.readline() or "{}")
+            except Exception:
+                e["ready"] = {"error": "the editor failed to start"}
+    return e, e["ready"]
+
+
+def editor_command(job, line):
+    """Send one command line to the job's editor and return its one-line JSON reply (a dict)."""
+    e, ready = editor_for(job)
+    if e is None:
+        return ready or {"error": "no editor"}, 503
+    if ready and ready.get("error"):
+        return ready, 500
+    with e["lock"]:
+        if e["proc"].poll() is not None:
+            with EDITORS_LOCK:
+                EDITORS.pop(job["id"], None)
+            return {"error": "the editor stopped; open it again"}, 500
+        try:
+            e["used"] = time.time()
+            e["proc"].stdin.write(line.rstrip("\n") + "\n")
+            e["proc"].stdin.flush()
+            reply = e["proc"].stdout.readline()
+            return json.loads(reply or "{}"), 200
+        except Exception as ex:
+            return {"error": "editor error: %s" % ex}, 500
+
+
+def close_editor(jid):
+    with EDITORS_LOCK:
+        e = EDITORS.pop(jid, None)
+    if e:
+        try:
+            e["proc"].stdin.write("quit\n"); e["proc"].stdin.flush()
+        except Exception:
+            pass
+        try:
+            e["proc"].wait(timeout=3)
+        except Exception:
+            e["proc"].kill()
+
+
 def worker_loop():
     while True:
         jid = QUEUE.get()
@@ -174,9 +247,15 @@ def cleaner_loop():
             old = [j for j, v in JOBS.items() if v["created"] < limit and v["status"] not in ("running", "converting")]
         for jid in old:
             drop(jid)
+        # editors idle for 15 minutes: let them go (they hold a whole analysis in memory)
+        with EDITORS_LOCK:
+            idle = [j for j, e in EDITORS.items() if time.time() - e["used"] > 900 or e["proc"].poll() is not None]
+        for jid in idle:
+            close_editor(jid)
 
 
 def drop(jid):
+    close_editor(jid)
     with LOCK:
         JOBS.pop(jid, None)
         if jid in WAITING:
@@ -252,6 +331,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not job or name not in SERVED or not os.path.isfile(os.path.join(job_dir(job["id"]), name)):
                 return self.send_json({"error": "not found"}, 404)
             return self.send_file(os.path.join(job_dir(job["id"]), name), name)
+        m = re.match(r"^/api/job/([0-9a-f]{32})/edit/open$", path)
+        if m:
+            job = self.job_from_path(m.group(1))
+            if not job:
+                return self.send_json({"error": "not found"}, 404)
+            if job.get("status") != "done":
+                return self.send_json({"error": "the result is not ready"}, 409)
+            _, ready = editor_for(job)
+            return self.send_json(ready or {"error": "no editor"}, 200 if ready and not ready.get("error") else 500)
         if path == "/api/info":
             return self.send_json({"worker": bool(WORKER), "max_mb": MAX_MB, "max_seconds": MAX_SECONDS, "keep_hours": KEEP_HOURS})
         self.send_json({"error": "not found"}, 404)
@@ -310,6 +398,32 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 JOBS[jid] = job
             save(job)
             return self.send_json({"id": jid})
+        m = re.match(r"^/api/job/([0-9a-f]{32})/edit$", path)
+        if m:
+            job = self.job_from_path(m.group(1))
+            if not job:
+                return self.send_json({"error": "not found"}, 404)
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            except Exception:
+                return self.send_json({"error": "bad request"}, 400)
+            cmd = body.get("cmd")
+            if cmd == "note":
+                line = "note %d %d" % (int(body["index"]), int(round(float(body["cents"]))))
+            elif cmd in ("toggle", "clear"):
+                line = "%s %d" % (cmd, int(body["index"]))
+            elif cmd == "reset":
+                line = "reset"
+            else:
+                return self.send_json({"error": "bad command"}, 400)
+            reply, code = editor_command(job, line)
+            return self.send_json(reply, code)
+        m = re.match(r"^/api/job/([0-9a-f]{32})/edit/close$", path)
+        if m:
+            job = self.job_from_path(m.group(1))
+            if job:
+                close_editor(job["id"])
+            return self.send_json({"ok": True})
         m = re.match(r"^/api/job/([0-9a-f]{32})/start$", path)
         if m:
             job = self.job_from_path(m.group(1))

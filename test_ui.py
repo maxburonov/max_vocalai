@@ -42,6 +42,38 @@ try:
         chk(pg.evaluate("!!curves && curves.vocal.length > 100 && curves.notes.length > 5") and pg.is_visible('#c_pitch'), "pitch lane has its curves")
         cv = pg.locator('#c_pitch').bounding_box(); pg.mouse.click(cv['x'] + 44 + (cv['width'] - 44) * 0.75, cv['y'] + 50); pg.wait_for_timeout(300)
         chk(pg.evaluate("au().currentTime") > 1.0, "a click in the pitch lane seeks")
+
+        # --- the hand editor: open it (analyses once, ~a minute), drag a note, undo ---
+        pg.evaluate("au().currentTime=0; drawPitch()"); pg.wait_for_timeout(200)
+        pg.click('#e_on')
+        for _ in range(120):
+            if pg.evaluate("edit.on"): break
+            pg.wait_for_timeout(1000)
+        chk(pg.evaluate("edit.on") and pg.is_visible('#e_tools'), "editor opens (ready)")
+        coord = pg.evaluate("""() => { if(!PM) return null;
+            let i=curves.notes.findIndex(n=>n[2]=='tuned'&&n[0]>PM.t0+0.1&&n[1]<PM.t1-0.1);
+            if(i<0) i=curves.notes.findIndex(n=>n[0]>PM.t0+0.1&&n[1]<PM.t1-0.1);
+            if(i<0) return null; const n=curves.notes[i], r=document.getElementById('c_pitch').getBoundingClientRect();
+            const X=t=>r.left+PM.left+(t-PM.t0)/(PM.t1-PM.t0)*(PM.w-PM.left), Y=c=>r.top+PM.h-6-(c-PM.yr[0])/(PM.yr[1]-PM.yr[0])*(PM.h-12);
+            const tm=(n[0]+n[1])/2; return {i:i, x:X(tm), y:Y(n[4]), y2:Y(n[4]-200), target:n[4]}; }""")
+        chk(bool(coord), "a note is in the pitch window to edit")
+        if coord:
+            before_blob = pg.evaluate("mem.after")
+            pg.mouse.move(coord['x'], coord['y']); pg.mouse.down(); pg.mouse.move(coord['x'], coord['y2'], steps=6); pg.mouse.up()
+            for _ in range(40):
+                if not pg.evaluate("edit.busy") and pg.evaluate("curves.notes[%d][4]" % coord['i']) != coord['target']: break
+                pg.wait_for_timeout(300)
+            moved = pg.evaluate("curves.notes[%d][4]" % coord['i'])
+            chk(abs(moved - coord['target']) > 100, "dragging a note changes its target (%d -> %d c)" % (coord['target'], moved))
+            chk(pg.evaluate("mem.after") != before_blob, "the tuned audio is rebuilt after an edit")
+            pg.click('#e_tools button >> nth=1')  # undo
+            for _ in range(40):
+                if not pg.evaluate("edit.busy"): break
+                pg.wait_for_timeout(300)
+            chk(abs(pg.evaluate("curves.notes[%d][4]" % coord['i']) - coord['target']) < 5, "undo restores the note")
+            pg.mouse.move(coord['x'], coord['y']); pg.mouse.down(); pg.mouse.move(coord['x'], coord['y2'], steps=6); pg.mouse.up(); pg.wait_for_timeout(2500)
+            pg.screenshot(path='/tmp/mmshots/8_edit.png', full_page=True)
+        pg.click('#e_on'); pg.wait_for_timeout(300); chk(not pg.evaluate("edit.on") and not pg.is_visible('#e_tools'), "editor closes")
         pg.set_input_files('#f_minus', R); pg.wait_for_timeout(1500)
         chk(pg.evaluate("minusOn && !!peaks.minus"), "minus added: waveform drawn")
         if pg.evaluate("au().paused"): pg.click('#pp')
