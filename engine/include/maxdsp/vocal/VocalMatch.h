@@ -79,6 +79,10 @@ namespace maxdsp::vocal
                                         // reference's line over the lined-up time it goes onto that line - runs, turns and
                                         // ways into a note sung another way, short notes "kept"; a held note's own vibrato
                                         // stays (VocalMatch.cpp, "Follow"). 0 = off (Max Studio: the singer's own way stays)
+        double leaveCents = 0.0;        // what is good as sung stays untouched, bit for bit (VocalMatch.cpp, "Leave"): a note
+                                        // of which all the tuning asks less than this in its middle (twice this in 90 %
+                                        // of its frames), a stretch of 60 ms+ that asks under half of it, and a wander
+                                        // inside it. 0 = off (the DAW); the online service 12 / 18 (natural)
         std::vector<double>* followLineOut = nullptr;   // (research) per hop the line Follow heads for (cents, 0 = none)
         bool toReferenceKey = false;    // the vocal sings in another key than the reference (MatchAnalysis::keyShiftCents):
                                         // off = it keeps its own key (the beat it was sung to) and follows the reference

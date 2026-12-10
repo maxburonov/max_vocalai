@@ -1596,7 +1596,13 @@ namespace maxdsp::vocal
                         static const double driftMax = researchEnv ("VM_DRIFT") ? std::atof (researchEnv ("VM_DRIFT")) : 15.0;   // (research switch)
                         if (rn >= half) refDrift = std::clamp (rs / rn - m.refCents, -driftMax, driftMax) * s.amount;
                     }
-                    const double fade = std::min ({ 1.0, (k - (k0 + in)) / (double) ramp, ((k1 - out) - k) / (double) ramp });
+                    double fade = std::min ({ 1.0, (k - (k0 + in)) / (double) ramp, ((k1 - out) - k) / (double) ramp });
+                    // (Leave: a wander inside +-leaveCents is the voice as it is - not touched; from 1.5 x on, as before)
+                    if (s.leaveCents > 0.0)
+                    {
+                        const double g = std::clamp ((std::abs (drift - refDrift) - s.leaveCents) / (0.5 * s.leaveCents), 0.0, 1.0);
+                        fade *= g * g * (3.0 - 2.0 * g);
+                    }
                     raw[(size_t) k] -= s.steady * fade * std::clamp (drift - refDrift, -150.0, 150.0);
                     // what is left of the wander is held to about +-driftCap (v14 part 2: on the user's second song the
                     // steady stretches still over 15 c off the scale were mostly inside tuned notes whose centre was on its
@@ -2048,6 +2054,56 @@ namespace maxdsp::vocal
                 }
             }
         }
+        // Leave (2026-12-10 22:57-23:40, the user: "why are the places the singer sang well spoilt too?" - "build that").
+        // Measured before it: the shift was exactly 0 in 0.1-0.5 % of the voiced hops of three songs although under 8 c
+        // was asked of 23 % of them - every note went through the engine, which takes the edge off the voice's own
+        // pulses (the third song: 479 sharp pulses in the vocal, 211 in the render). What is good as sung is not
+        // touched - shift 0, and the engine keeps those samples bit for bit:
+        //   a whole note, when all that was asked of it (the note's tuning, Steady, the ornaments, Follow) has its
+        //   middle within leaveCents and 90 % of its frames within twice that - not a note set by hand;
+        //   a stretch of 60 ms and more that asks for less than half of leaveCents.
+        // Next to such a place the shift comes in at 15 c a hop at most, counted from its edge - inside the neighbour.
+        if (s.leaveCents > 0.0)
+        {
+            std::vector<char> left (n, 0);
+            std::vector<double> v;
+            for (auto& m : a.notes)
+            {
+                if (! std::isnan (m.manualCents) || m.userChoice) continue;
+                const long k0 = std::max (0, m.note.firstFrame), k1 = std::min ((long) m.note.lastFrame, (long) n - 1);
+                v.clear();
+                for (long k = k0; k <= k1; ++k) if (e.sourceHz[(size_t) k] > 0.0) v.push_back (e.shiftCents[(size_t) k]);
+                if (v.size() < 4) continue;
+                std::sort (v.begin(), v.end());
+                const double mid = v[v.size() / 2];
+                for (auto& x : v) x = std::abs (x);
+                std::sort (v.begin(), v.end());
+                const double p90 = v[std::min (v.size() - 1, (size_t) (0.9 * (double) v.size()))];
+                if (std::abs (mid) <= s.leaveCents && p90 <= 2.0 * s.leaveCents)
+                    for (long k = k0; k <= k1; ++k) left[(size_t) k] = 1;
+            }
+            const long minLen = std::max (1L, std::lround (0.06 / e.hopSeconds));
+            for (long k = 0; k < (long) n;)
+            {
+                if (std::abs (e.shiftCents[(size_t) k]) >= 0.5 * s.leaveCents) { ++k; continue; }
+                long q = k;
+                while (q + 1 < (long) n && std::abs (e.shiftCents[(size_t) (q + 1)]) < 0.5 * s.leaveCents) ++q;
+                if (q - k + 1 >= minLen) for (long j = k; j <= q; ++j) left[(size_t) j] = 1;
+                k = q + 1;
+            }
+            double lim = 1e9;
+            for (long k = 0; k < (long) n; ++k)
+            {
+                if (left[(size_t) k]) { e.shiftCents[(size_t) k] = 0.0; lim = 15.0; continue; }
+                e.shiftCents[(size_t) k] = std::clamp (e.shiftCents[(size_t) k], -lim, lim); lim += 15.0;
+            }
+            lim = 1e9;
+            for (long k = (long) n - 1; k >= 0; --k)
+            {
+                if (left[(size_t) k]) { lim = 15.0; continue; }
+                e.shiftCents[(size_t) k] = std::clamp (e.shiftCents[(size_t) k], -lim, lim); lim += 15.0;
+            }
+        }
         // Repair: the places the check found (MatchCheck.h), fixed on the shift
         if (s.patches != nullptr)
         {
@@ -2304,6 +2360,7 @@ namespace maxdsp::vocal
             if (researchEnv ("VM_NO_RESID_SHIFT")) hp.shiftResidual = false;          // (research switch)
             if (const char* x = researchEnv ("VM_EDGE_HOPS")) hp.edgeHops = std::atoi (x);
             if (researchEnv ("VM_NO_EDGE_FADE")) hp.fadeEdges = false;
+            if (researchEnv ("VM_NO_ASSUNG")) hp.asSung = false;
             if (researchEnv ("VM_NO_TRACT")) hp.tractPhase = false;
             if (researchEnv ("VM_SPLIT")) hp.splitSteps = true;
             if (const char* x = researchEnv ("VM_PERIODS")) hp.periods = std::atof (x);

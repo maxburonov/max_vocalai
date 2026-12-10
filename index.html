@@ -142,8 +142,8 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
     <div class="acts"><a class="dl" id="dl" data-t="dl"></a><button class="again" onclick="again()" data-t="again"></button></div>
   </div>
   <div class="panel" id="p_pitch">
-    <div class="ph"><span data-t="pitch"></span><span class="lg"><i style="background:#fff"></i><span data-t="orig"></span><i style="background:var(--b)"></i><span data-t="before"></span><i style="background:var(--a)"></i><span data-t="after"></span><i style="background:#ff4d8d"></i><span data-t="kept"></span></span></div>
-    <canvas id="c_pitch" style="display:block;width:100%;height:230px;cursor:pointer;background:#090b0e"></canvas>
+    <div class="ph"><span data-t="pitch"></span><span class="lg"><i style="background:#fff"></i><span data-t="orig"></span><i style="background:var(--b)"></i><span data-t="before"></span><i style="background:var(--a)"></i><span data-t="after"></span><i style="background:#ff4d8d"></i><span data-t="kept"></span><i style="background:var(--b);opacity:.6;height:8px;border-radius:4px"></i><span data-t="assung"></span></span></div>
+    <canvas id="c_pitch" style="display:block;width:100%;height:260px;cursor:pointer;background:#090b0e"></canvas>
   </div>
   <div class="panel">
     <div class="ph"><span data-t="found"></span></div>
@@ -166,7 +166,7 @@ uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang:
  working:"Ishlanyapti",st_converting:"Fayllar tayyorlanyapti",st_waiting:"Navbatda",st_analysing:"Ovozlar tahlil qilinyapti",st_rendering:"Ovoz tuzatilyapti",
  queue:"Navbatda: ",before:"Oldin",after:"Keyin",dl:"Tuzatilgan ovozni yuklab olish",again:"Boshqa juftlik",found:"Natija",places:"Tinglab ko'rish kerak joylar",
  places_note:"Dastur xavotirli deb topgan joylar. Ustiga bosing: o'sha joydan eshitasiz. Natijani doim quloq bilan tekshiring.",
- acc:"Originalga yaqinlik",key:"Kalit",notes:"Nota",tuned:"Tuzatildi",kept:"O'zicha qoldi",harmony:"Harmoniya","in tune":"Toza edi","no reference":"Originalda yo'q",
+ acc:"Originalga yaqinlik",key:"Kalit",notes:"Nota",tuned:"Tuzatildi",kept:"O'zicha qoldi",assung:"Tegilmadi",sung:"Tegilmay qoldi",harmony:"Harmoniya","in tune":"Toza edi","no reference":"Originalda yo'q",
  off_grid:"nota qatordan chiqqan",crackle:"chirsillash",robot:"robot kabi qadam",none:"Xavotirli joy topilmadi.",took:"Vaqt",sec:"son.",
  upfail:"Yuklashda xato: ",net:"Aloqa xatosi"},
 ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузите два выделенных вокала: свой и оригинальный. Ваш голос будет подстроен под оригинал.",
@@ -176,7 +176,7 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  working:"Обработка",st_converting:"Готовим файлы",st_waiting:"В очереди",st_analysing:"Анализ голосов",st_rendering:"Подстройка голоса",
  queue:"В очереди: ",before:"До",after:"После",dl:"Скачать обработанный голос",again:"Другая пара",found:"Результат",places:"Места, которые стоит прослушать",
  places_note:"Места, которые программа сочла сомнительными. Нажмите: прослушаете с этого места. Результат всегда проверяйте на слух.",
- acc:"Близость к оригиналу",key:"Тональность",notes:"Нот",tuned:"Исправлено",kept:"Оставлено",harmony:"Гармония","in tune":"Были чистыми","no reference":"Нет в оригинале",
+ acc:"Близость к оригиналу",key:"Тональность",notes:"Нот",tuned:"Исправлено",kept:"Оставлено",assung:"Не тронуто",sung:"Осталось нетронутым",harmony:"Гармония","in tune":"Были чистыми","no reference":"Нет в оригинале",
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
  upfail:"Ошибка загрузки: ",net:"Ошибка связи"}};
 let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz")}catch(_){}
@@ -218,6 +218,7 @@ function done(s){report=s.report;show("s_res");place="after";peaks={};dur=0;setu
 function showReport(){
  const r=report;if(!r)return;const n=r.notes||{};const m=[];
  if(r.accuracy&&r.accuracy.hops)m.push([t("acc"),Math.round(r.accuracy.before*100)+" → "+Math.round(r.accuracy.after*100)+" %",1]);
+ if(r.as_sung&&r.as_sung.voiced_hops)m.push([t("sung"),Math.round(r.as_sung.share*100)+" %"]);
  m.push([t("key"),r.key]);if(r.key_shift_cents)m.push([t("shift"),(r.key_shift_cents>0?"+":"")+Math.round(r.key_shift_cents/100)+" "+t("semi")]);
  const md=[r.strength=="natural"?t("natural"):t("strong")];if(r.no_reference)md.push(t("m_noref"));if(r.timing)md.push(t("m_timing"));m.push([t("mode"),md.join(" · ")]);m.push([t("notes"),n.total]);for(const k of["tuned","in tune","kept","harmony","no reference"])if(n[k])m.push([t(k),n[k]]);
  m.push([t("took"),Math.round(S&&S.seconds||r.seconds_taken)+" "+t("sec")]);
@@ -301,9 +302,19 @@ function drawPitch(){
   if(px>=11||pc==0||pc==5){g.fillStyle=pc==0?"#8891a1":"#565e6c";g.fillText(NN[pc]+(Math.floor(m/12)-1),6,y+3)}}
  g.strokeStyle="#262b35";g.beginPath();g.moveTo(left+.5,0);g.lineTo(left+.5,h);g.stroke();
  g.save();g.beginPath();g.rect(left+1,0,w-left,h);g.clip();
- const dc={tuned:"rgba(0,224,164,.22)","in tune":"rgba(0,224,164,.12)",kept:"rgba(255,77,141,.28)",harmony:"rgba(255,77,141,.2)","no reference":"rgba(136,145,161,.2)"};
- for(const n of curves.notes){if(n[1]<t0||n[0]>t1)continue;const y=Y(n[4]),bh=Math.max(6,Math.min(14,px*.8));g.fillStyle=dc[n[2]]||dc.tuned;
-  g.beginPath();g.roundRect?g.roundRect(X(n[0]),y-bh/2,Math.max(2,X(n[1])-X(n[0])-1),bh,3):g.rect(X(n[0]),y-bh/2,Math.max(2,X(n[1])-X(n[0])-1),bh);g.fill()}
+ // the notes: each one a body at its pitch whose thickness is the voice's level there (curves.level), in the colour of
+ // what was done with it - mint tuned, pink the singer's own figure kept, blue not touched at all, grey no reference;
+ // a thin line joins a note to the next one when they follow on
+ const dc={tuned:"0,224,164","in tune":"0,224,164",kept:"255,77,141",harmony:"255,77,141","no reference":"136,145,161"},own="61,139,255";
+ const lv=curves.level,hMax=Math.max(5,Math.min(16,px*.62)),hMin=1.3,nK=curves.vocal.length;let pn=null;
+ for(const n of curves.notes){if(n[1]<t0-.5){continue}if(n[0]>t1+.5)break;const col=n[5]?own:(dc[n[2]]||dc.tuned),y=Y(n[4]);
+  if(pn&&n[0]-pn[1]<.12){g.strokeStyle="rgba("+pn[6]+",.5)";g.lineWidth=1;g.beginPath();g.moveTo(X(pn[1]),Y(pn[4]));g.lineTo(X(n[0]),y);g.stroke()}
+  const ka=Math.max(0,Math.round(n[0]/hop)),kb=Math.min(nK-1,Math.round(n[1]/hop)),pts=[];
+  for(let k=ka;k<=kb;k++){let a=.55;if(lv){const q0=Math.max(ka,k-1),q1=Math.min(kb,k+1);a=Math.sqrt(((lv[q0]||0)+(lv[k]||0)+(lv[q1]||0))/3000)}
+   const e=Math.min(1,(Math.min(k-ka,kb-k)+.5)/2.5);pts.push([X(k*hop),hMin+(hMax-hMin)*a*(.35+.65*e)])}
+  if(pts.length<2){pts.length=0;pts.push([X(n[0]),hMin+2],[Math.max(X(n[0])+2,X(n[1])),hMin+2])}
+  g.beginPath();g.moveTo(pts[0][0],y);for(const q of pts)g.lineTo(q[0],y-q[1]);g.lineTo(pts[pts.length-1][0],y);for(let i=pts.length-1;i>=0;i--)g.lineTo(pts[i][0],y+pts[i][1]);g.closePath();
+  g.fillStyle="rgba("+col+",.26)";g.fill();g.strokeStyle="rgba("+col+",.9)";g.lineWidth=1;g.lineJoin="round";g.stroke();pn=[n[0],n[1],0,0,n[4],0,col]}
  const css=getComputedStyle(document.documentElement);
  const lines=[["reference","rgba(255,255,255,.75)",1.2],["vocal",css.getPropertyValue("--b").trim(),1.4],["tuned",css.getPropertyValue("--a").trim(),2.2]];
  for(const[nm,col,lw]of lines){const a=curves[nm];g.strokeStyle=col;g.lineWidth=lw;g.lineJoin="round";g.beginPath();let pen=false,pv=0;

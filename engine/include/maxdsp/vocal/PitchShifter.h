@@ -157,6 +157,9 @@ namespace maxdsp::vocal
             int edgeHops = 3;               // the change fades out over this many frames past a voicing edge (0 = v13)
             bool tractPhase = true;         // a moved harmonic takes the tract's (minimum) phase of the place it comes to
             bool fadeEdges = true;          // a touched stretch meets the untouched input through a short fade
+            bool asSung = true;             // where nothing is asked after a moved stretch, the output is the input itself,
+                                            // samples as they are, at the delay the move left (under half a period) - not
+                                            // the harmonics built again (HarmonicShifter.cpp, "as sung"; 2026-12-10)
             bool splitSteps = false;        // tracker slips inside a voiced stretch not moved (sanitised()): measured
                                             // worse (new edges in the middle of the voice), research switch only
         };

@@ -4,6 +4,7 @@
 //   decomposition", PhD thesis, Stanford 1989;  Y. Stylianou, "Harmonic plus noise models for speech", 1996
 #include "maxdsp/vocal/PitchShifter.h"
 #include "pocketfft_hdronly.h"
+#include <limits>
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -225,7 +226,9 @@ namespace maxdsp::vocal
         }
 
         // one channel: x + (moved harmonics - measured harmonics)
-        Signal renderOne (const Signal& x, const Model& m, const PitchEdit& e, const HarmonicShifter::Params& p, Signal* movedOnly = nullptr)
+        constexpr long noLag = std::numeric_limits<long>::min();
+        Signal renderOne (const Signal& x, const Model& m, const PitchEdit& e, const HarmonicShifter::Params& p, Signal* movedOnly = nullptr,
+                          std::vector<long>* lagOut = nullptr)
         {
             Signal out = x;
             if (movedOnly != nullptr) { movedOnly->sampleRate = x.sampleRate; movedOnly->samples.assign (x.samples.size(), 0.0f); }
@@ -236,12 +239,20 @@ namespace maxdsp::vocal
                 if (m.frames[k].f0 > 0) { fr[k].f0 = m.frames[k].f0; measure (x.samples, sr, m.centre[k], fr[k].f0, p.periods, p.maxHz, fr[k].amp, fr[k].phase); }
             // the moved frames: the new F0, the envelope's amplitudes there, phases = measured + h * D (D: the phase the
             // moved fundamental has gained over the measured one, carried along the voiced stretch, let go when unmoved)
+            // As sung (2026-12-10): an unmoved frame after a moved one used to let D go by 15 % a frame. That is a pitch
+            // slide of its own (D = pi at 200 Hz: +125 c over the first 5 ms, falling), and the output did not become
+            // the input again for 0.3 s - on the user's excerpt, with a tenth of the voice left unmoved on purpose,
+            // 2.7 % of the voiced hops came out as the input's own samples. Now D holds through an unmoved run as a
+            // delay of whole samples (D = 2 pi f0 lag / sr: the input itself, `lag` samples on), and asSungCopy() below
+            // puts the input's own samples there. Nothing slides, nothing is built again.
             double D = 0.0;
+            long lag = 0; bool holding = false;
+            if (lagOut != nullptr) lagOut->assign (K, noLag);
             std::vector<char> same (K, 1);
             std::vector<double> phi;
             for (size_t k = 0; k < K; ++k)
             {
-                if (fr[k].f0 <= 0) { D = 0.0; continue; }
+                if (fr[k].f0 <= 0) { D = 0.0; holding = false; continue; }
                 const double sh = hopValue (e.shiftCents, k), fm = hopValue (e.formantCents, k);
                 const double f0n = fr[k].f0 * std::exp2 (sh / 1200.0);
                 if (k > 0 && fr[k - 1].f0 > 0)
@@ -250,7 +261,18 @@ namespace maxdsp::vocal
                     const double dw0 = twoPi * (moved[k - 1].f0 - fr[k - 1].f0) / sr, dw1 = twoPi * (f0n - fr[k].f0) / sr;
                     D += 0.5 * (dw0 + dw1) * L;
                 }
-                if (std::abs (sh) < 1e-9) { D *= 0.85; if (std::abs (D) < 1e-4) D = 0.0; }
+                {
+                    const bool rebuiltHere = e.timbre != nullptr && k < e.timbre->mix.size() && e.timbre->mix[k] > 0.0f;
+                    const bool unmoved = std::abs (sh) < 1e-9 && std::abs (fm) < 1e-9 && ! rebuiltHere;
+                    if (! p.asSung) { if (std::abs (sh) < 1e-9) { D *= 0.85; if (std::abs (D) < 1e-4) D = 0.0; } }     // (as before)
+                    else if (unmoved && D != 0.0)
+                    {
+                        if (! holding) { lag = std::lround (std::remainder (D, twoPi) * sr / (twoPi * fr[k].f0)); holding = true; }
+                        D = twoPi * fr[k].f0 * (double) lag / sr;
+                        if (lagOut != nullptr) (*lagOut)[k] = lag;
+                    }
+                    if (! unmoved) holding = false;
+                }
                 D = std::remainder (D, twoPi);
                 moved[k].f0 = f0n;
                 const int H = std::max (1, (int) std::floor (std::min (p.maxHz, 0.47 * sr) / f0n));
@@ -403,10 +425,41 @@ namespace maxdsp::vocal
             for (size_t i = 0; i < L; ++i) if (col[i] && norm[i] > 1e-9) r.samples[i] = (float) (out[i] / norm[i]);   // the rest bit for bit
         }
 
-        Signal renderShiftedResidual (const Signal& x, const Model& m, const PitchEdit& e, const HarmonicShifter::Params& p)
+        // As sung: over every run of frames that hold one delay (renderOne), the input's own samples at that delay, met
+        // by the built signal through a fade of 5 ms at each end (a quarter of the run at most). Runs under 30 ms stay
+        // built; so does a run where the built signal and the delayed input do not agree (correlation under 0.5 over the
+        // first fade - not seen on the user's songs, a guard).
+        void asSungCopy (Signal& out, const Signal& x, const Model& m, const std::vector<long>& lagOf)
+        {
+            const size_t K = std::min (lagOf.size(), m.centre.size());
+            const long N = (long) std::min (out.samples.size(), x.samples.size());
+            for (size_t k = 0; k < K;)
+            {
+                if (lagOf[k] == noLag) { ++k; continue; }
+                size_t q = k;
+                while (q + 1 < K && lagOf[q + 1] == lagOf[k]) ++q;
+                const long lag = lagOf[k], i0 = m.centre[k], i1 = m.centre[q];
+                const long F = std::min (std::lround (0.005 * x.sampleRate), (i1 - i0) / 4);
+                k = q + 1;
+                if (i1 - i0 < std::lround (0.03 * x.sampleRate) || F < 8 || i0 + std::min (0L, lag) < 0 || i1 + std::max (0L, lag) >= N) continue;
+                double sxy = 0, sxx = 0, syy = 0;
+                for (long i = i0; i < i0 + 2 * F; ++i) { const double a = out.samples[(size_t) i], b = x.samples[(size_t) (i + lag)]; sxy += a * b; sxx += a * a; syy += b * b; }
+                if (sxy < 0.5 * std::sqrt (sxx * syy)) continue;
+                for (long i = i0; i < i1; ++i)
+                {
+                    const float src = x.samples[(size_t) (i + lag)];
+                    const long d = std::min (i - i0, i1 - 1 - i);
+                    if (d >= F) { out.samples[(size_t) i] = src; continue; }
+                    const float w = (float) (0.5 - 0.5 * std::cos (3.14159265358979 * ((double) d + 0.5) / (double) F));
+                    out.samples[(size_t) i] += w * (src - out.samples[(size_t) i]);
+                }
+            }
+        }
+
+        Signal renderShiftedResidual (const Signal& x, const Model& m, const PitchEdit& e, const HarmonicShifter::Params& p, std::vector<long>* lagOut = nullptr)
         {
             Signal h1;
-            Signal resid = renderOne (x, m, e, p, &h1);
+            Signal resid = renderOne (x, m, e, p, &h1, lagOut);
             const bool coloured = e.timbre != nullptr && e.timbre->residualToo;
             if (coloured) colourResidual (resid, *e.timbre, e.hopSeconds);
             PsolaShifter psola;
@@ -476,7 +529,10 @@ namespace maxdsp::vocal
         const PitchEdit& edit = params.splitSteps ? safe : editIn;
         const auto m = analyse (input, edit, params);
         const bool sep = params.shiftResidual || (edit.timbre != nullptr && edit.timbre->residualToo);
-        return sep ? renderShiftedResidual (input, m, edit, params) : renderOne (input, m, edit, params);
+        std::vector<long> lagOf;
+        Signal out = sep ? renderShiftedResidual (input, m, edit, params, &lagOf) : renderOne (input, m, edit, params, nullptr, &lagOf);
+        if (params.asSung) asSungCopy (out, input, m, lagOf);
+        return out;
     }
 
     std::vector<Signal> HarmonicShifter::renderChannels (const Signal& guide, const std::vector<Signal>& channels, const PitchEdit& editIn)
@@ -491,7 +547,9 @@ namespace maxdsp::vocal
             // a channel the same as the one before (dual mono): rendered once
             if (i > 0 && channels[i].samples == channels[i - 1].samples) { out.push_back (out.back()); continue; }
             const bool sep = params.shiftResidual || (edit.timbre != nullptr && edit.timbre->residualToo);
-            out.push_back (sep ? renderShiftedResidual (channels[i], m, edit, params) : renderOne (channels[i], m, edit, params));
+            std::vector<long> lagOf;
+            out.push_back (sep ? renderShiftedResidual (channels[i], m, edit, params, &lagOf) : renderOne (channels[i], m, edit, params, nullptr, &lagOf));
+            if (params.asSung) asSungCopy (out.back(), channels[i], m, lagOf);
         }
         return out;
     }

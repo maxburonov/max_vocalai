@@ -66,6 +66,8 @@ int main (int argc, char** argv)
     s.toReferenceKey = refKey;
     s.expression = 0.0;            // the level of every note stays the singer's own (the DAW's Expression laid the reference's dynamics
     s.expressionPitch = 0.3;       // over it: on the user's third song 4 % of the 100 ms blocks moved over 3 dB); the pitch part stays
+    s.leaveCents = 12.0;           // what is good as sung is not touched at all (user 2026-12-10: "why are the places the singer sang well
+                                   // spoilt too?"); 12 c: at 15 the check's own off-the-scale count on his excerpt went 1 -> 8
     s.follow = natural ? 0.0 : 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
     decideMatch (a, s);
     if (a.notes.empty()) return failWith (dir, "no sung notes were found in the vocal");
@@ -129,6 +131,32 @@ int main (int argc, char** argv)
         repairTrack (rt);
         for (size_t k = 0; k < rt.frames.size(); ++k) ck.renderCents[k] = rt.frames[k].voiced ? rt.frames[k].cents : 0.0;
     }
+    // what stayed as sung: the hops of the pitch render whose samples are the vocal's own, bit for bit - at the place
+    // they were or up to half a period of the lowest voice (60 Hz) away, which is where the engine leaves them after a
+    // moved stretch (measured on the samples, not taken from the plan)
+    std::vector<char> asSung (a.user.frames.size(), 0);
+    size_t sungHops = 0, voicedHops = 0;
+    {
+        const double hs = a.user.hopSeconds * v.sampleRate;
+        const auto& x = chans[0].samples; const auto& y = out[0].samples;
+        const long maxLag = std::lround (v.sampleRate / 120.0), N = (long) std::min (x.size(), y.size());
+        long last = 0;
+        for (size_t k = 0; k < asSung.size(); ++k)
+        {
+            const long i0 = (long) std::max (0.0, ((double) k - 0.5) * hs), i1 = std::min (N, (long) (((double) k + 0.5) * hs));
+            auto sameAt = [&] (long lag)
+            {
+                if (i1 <= i0 || i0 + lag < 0 || i1 + lag > N) return false;
+                bool any = false;
+                for (long i = i0; i < i1; ++i) { if (y[(size_t) i] != x[(size_t) (i + lag)]) return false; any = any || y[(size_t) i] != 0.0f; }
+                return any;
+            };
+            bool same = sameAt (last);
+            for (long lag = -maxLag; ! same && lag <= maxLag; ++lag) if (sameAt (lag)) { same = true; last = lag; }
+            asSung[k] = same ? 1 : 0;
+            if (a.user.frames[k].voiced) { ++voicedHops; if (same) ++sungHops; }
+        }
+    }
     const int left = ck.falshStretches + ck.crackles;
     const int robotsFound = ck.robots;
     dropReferenceSteps (ck, a);          // a fast step that is the reference's own is no fault
@@ -190,11 +218,31 @@ int main (int argc, char** argv)
             return (rk >= 0 && rk < (long) a.ref.frames.size() && a.ref.frames[(size_t) rk].voiced) ? a.ref.frames[(size_t) rk].cents + a.octaveCents : 0.0;
         }, false);
         line ("tuned", [&] (size_t k) { return k < ck.renderCents.size() ? ck.renderCents[k] : 0.0; }, false);
+        // the voice's level at each of those times (RMS of 20 ms, thousandths of the loudest): the notes' shapes
+        {
+            std::vector<double> lv; double top = 1e-9;
+            const long half = std::lround (0.01 * v.sampleRate);
+            for (size_t k = 0; k < n; k += 2)
+            {
+                const long c0 = std::lround ((double) k * a.user.hopSeconds * v.sampleRate);
+                double e2 = 0; long cnt = 0;
+                for (long i = std::max (0L, c0 - half); i < std::min ((long) v.samples.size(), c0 + half); ++i) { e2 += (double) v.samples[(size_t) i] * v.samples[(size_t) i]; ++cnt; }
+                lv.push_back (cnt ? std::sqrt (e2 / cnt) : 0.0); top = std::max (top, lv.back());
+            }
+            c << "  \"level\": [";
+            for (size_t i = 0; i < lv.size(); ++i) c << (i ? "," : "") << (long) std::lround (1000.0 * lv[i] / top);
+            c << "],\n";
+        }
         c << "  \"notes\": [";
         for (size_t i = 0; i < a.notes.size(); ++i)
         {
             const auto& m = a.notes[i];
-            c << (i ? "," : "") << "[" << m.note.start << "," << m.note.end << ",\"" << decisionName (m.decision) << "\"," << (long) std::lround (m.userCents) << "," << (long) std::lround (m.targetCents) << "]";
+            c << (i ? "," : "") << "[" << m.note.start << "," << m.note.end << ",\"" << decisionName (m.decision) << "\"," << (long) std::lround (m.userCents) << "," << (long) std::lround (m.targetCents);
+            // (the sixth: 1 = the note stayed as sung - two thirds and more of its voiced hops are the vocal's own samples;
+            // the rest is the 5 ms at each end where it meets what was moved)
+            int vo = 0, sm = 0;
+            for (int k = std::max (0, m.note.firstFrame); k <= m.note.lastFrame && k < (int) asSung.size(); ++k) if (a.user.frames[(size_t) k].voiced) { ++vo; sm += asSung[(size_t) k]; }
+            c << "," << (vo > 0 && 3 * sm >= 2 * vo ? 1 : 0) << "]";
         }
         c << "]\n}\n";
     }
@@ -210,6 +258,7 @@ int main (int argc, char** argv)
       << ", \"crackles\": " << ck.crackles << ", \"steps\": " << ck.steps << ", \"robot_steps\": " << ck.robots << ", \"robot_steps_before_sorting\": " << robotsFound << " },\n"
       << "  \"timing_moves\": { \"note_starts\": " << timingAnchors << ", \"moved\": " << timingMoved << ", \"largest_ms\": " << timingMaxMs << " },\n"
       << "  \"self_repair\": { \"found\": " << found << ", \"left\": " << left << ", \"rounds\": " << rounds << " },\n"
+      << "  \"as_sung\": { \"share\": " << (voicedHops ? (double) sungHops / (double) voicedHops : 0.0) << ", \"voiced_hops\": " << voicedHops << ", \"tolerance_cents\": " << s.leaveCents << " },\n"
       << "  \"accuracy\": { \"within_cents\": 25, \"before\": " << acc.before << ", \"after\": " << acc.after << ", \"hops\": " << acc.hops << " },\n  \"places_to_listen\": [";
     for (size_t i = 0; i < ck.marks.size(); ++i)
     {
