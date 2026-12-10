@@ -2100,7 +2100,8 @@ namespace maxdsp::vocal
         std::vector<TimingAnchor> out;
         if (! a.timingAvailable() || s.timing <= 0 || a.notes.empty()) return out;
         const bool tight = s.timing >= 2;
-        const double factor = tight ? 1.0 : 0.5, minMove = tight ? 0.008 : 0.02, maxMove = tight ? 0.3 : 0.15;
+        // (two files with no common clock: only a start 40 ms and more off its neighbours' line is moved)
+        const double factor = tight ? 1.0 : 0.5, minMove = s.timingLocal ? 0.04 : tight ? 0.008 : 0.02, maxMove = tight ? 0.3 : 0.15;
         const double hop = a.user.hopSeconds;
         const auto refNotes = splitNotes (a.ref);
         // each reference note start goes to the vocal note whose start lines up closest with it (a run inside one
@@ -2126,9 +2127,32 @@ namespace maxdsp::vocal
             an.note = i;
             an.from = a.notes[(size_t) i].note.start;
             an.refStart = refNotes[(size_t) refOf[(size_t) i]].start + a.refStartInVocal;
-            const double d = an.refStart - an.from;
-            an.to = std::abs (d) < minMove ? an.from : an.from + factor * std::clamp (d, -maxMove, maxMove);
             out.push_back (an);
+        }
+        // Two files with no common timeline (the online service, 2026-12-10: the customer's vocal was sung to a backing
+        // track, the reference comes from the original song - the two files start "together" only roughly, and may
+        // drift). How late or early a note is counts then against the notes around it: the median of (reference's
+        // start - sung start) over the notes within 5 s either side is where the two takes stand to each other there,
+        // and only what a note differs from that is moved. (Without this the user's third pair had a quarter of its
+        // seconds pushed 30-80 ms by the files' own offset.)
+        std::vector<double> trend (out.size(), 0.0);
+        if (s.timingLocal && out.size() >= 3)
+        {
+            std::vector<double> all;
+            for (auto& an : out) all.push_back (an.refStart - an.from);
+            const double whole = median (all);
+            for (size_t i = 0; i < out.size(); ++i)
+            {
+                std::vector<double> near;
+                for (auto& o : out) if (std::abs (o.from - out[i].from) <= 5.0) near.push_back (o.refStart - o.from);
+                trend[i] = near.size() >= 5 ? median (near) : whole;
+            }
+        }
+        for (size_t i = 0; i < out.size(); ++i)
+        {
+            auto& an = out[i];
+            const double d = an.refStart - an.from - trend[i];
+            an.to = std::abs (d) < minMove ? an.from : an.from + factor * std::clamp (d, -maxMove, maxMove);
         }
         // the local tempo stays between 1/2 and 2; the clip keeps its length
         std::sort (out.begin(), out.end(), [] (auto& x, auto& y) { return x.from < y.from; });

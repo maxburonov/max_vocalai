@@ -54,7 +54,7 @@ namespace maxdsp::vocal
         }
 
         // events (impulses.py: events): the peaks of the residual over 9 x its surroundings; hits: every sample over
-        std::vector<long> events (const std::vector<double>& res, double sr, std::vector<long>& hits)
+        std::vector<long> events (const std::vector<double>& res, double sr, std::vector<long>& hits, std::vector<double>* strength = nullptr)
         {
             const long n = (long) res.size();
             const long w = (long) (0.02 * sr), g = (long) (0.001 * sr);
@@ -71,8 +71,12 @@ namespace maxdsp::vocal
                 const double rms = std::sqrt (std::max (wide - own, 0.0) / (double) std::max (1L, cnt));
                 if (std::abs (res[(size_t) i]) <= 9.0 * std::max (rms, floorV)) continue;
                 hits.push_back (i);
-                if (! ev.empty() && i - lastHit < (long) (0.005 * sr)) { if (std::abs (res[(size_t) i]) > std::abs (res[(size_t) ev.back()])) ev.back() = i; }
-                else ev.push_back (i);
+                const double ratio = std::abs (res[(size_t) i]) / std::max (rms, floorV);
+                if (! ev.empty() && i - lastHit < (long) (0.005 * sr))
+                {
+                    if (std::abs (res[(size_t) i]) > std::abs (res[(size_t) ev.back()])) { ev.back() = i; if (strength != nullptr) strength->back() = ratio; }
+                }
+                else { ev.push_back (i); if (strength != nullptr) strength->push_back (ratio); }
                 lastHit = i;
             }
             return ev;
@@ -191,10 +195,12 @@ namespace maxdsp::vocal
             if (! prog (0.8)) return res;
             std::vector<long> hx, hy;
             events (rx, sr, hx);
-            const auto ey = events (ry, sr, hy);
+            std::vector<double> strong;
+            const auto ey = events (ry, sr, hy, &strong);
             const long g3 = (long) (0.003 * sr), g2 = (long) (0.002 * sr);
-            for (long i : ey)
+            for (size_t q = 0; q < ey.size(); ++q)
             {
+                const long i = ey[q];
                 auto it = std::lower_bound (hx.begin(), hx.end(), i);
                 long dmin = 1L << 60;
                 if (it != hx.end()) dmin = std::min (dmin, std::labs (*it - i));
@@ -203,7 +209,8 @@ namespace maxdsp::vocal
                 double mx = 0;
                 for (long k = std::max (0L, i - g2); k < std::min ((long) n, i + g2); ++k) mx = std::max (mx, (double) std::abs (y.samples[(size_t) k] - x.samples[(size_t) k]));
                 if (mx <= 1e-4) continue;
-                ++res.crackles; res.marks.push_back ({ CheckMark::crackle, (double) i / sr, 0.0, 0.0 });
+                ++res.crackles; res.marks.push_back ({ CheckMark::crackle, (double) i / sr, 0.0, q < strong.size() ? strong[q] : 9.0 });
+                if (q < strong.size() && strong[q] >= 12.0) ++res.strongCrackles;
             }
         }
         std::sort (res.marks.begin(), res.marks.end(), [] (const CheckMark& a, const CheckMark& b) { return a.time < b.time; });

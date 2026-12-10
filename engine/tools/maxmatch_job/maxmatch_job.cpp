@@ -64,6 +64,8 @@ int main (int argc, char** argv)
     a.refStartInVocal = 0.0;
     MatchSettings s;
     s.toReferenceKey = refKey;
+    s.expression = 0.0;            // the level of every note stays the singer's own (the DAW's Expression laid the reference's dynamics
+    s.expressionPitch = 0.3;       // over it: on the user's third song 4 % of the 100 ms blocks moved over 3 dB); the pitch part stays
     s.follow = natural ? 0.0 : 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
     decideMatch (a, s);
     if (a.notes.empty()) return failWith (dir, "no sung notes were found in the vocal");
@@ -88,7 +90,16 @@ int main (int argc, char** argv)
         if (o.size() > 1) for (size_t i = 0; i < m.samples.size(); ++i) { float x = 0; for (auto& c : o) x += c.samples[i]; m.samples[i] = x / (float) o.size(); }
         return m;
     };
-    auto ck = checkMatch (v, monoOf (out), a.tuningCents, {}, &a.user);
+    // (a crackle counts from 12 x the residual around it: under that it is one of the voice's own pulses having crossed
+    // the check's 9 x line - MatchCheck.h)
+    auto tidy = [] (MatchCheck c)
+    {
+        std::vector<CheckMark> keep;
+        for (auto& m : c.marks) if (! (m.kind == CheckMark::crackle && m.other < 12.0)) keep.push_back (m);
+        c.marks = std::move (keep); c.crackles = c.strongCrackles;
+        return c;
+    };
+    auto ck = tidy (checkMatch (v, monoOf (out), a.tuningCents, {}, &a.user));
     const int found = ck.falshStretches + ck.crackles;
     int rounds = 0;
     std::vector<MatchSettings::Patch> patches;
@@ -105,7 +116,7 @@ int main (int argc, char** argv)
             auto s2 = s; s2.patches = &patches;
             auto out2 = renderMatchChannels (v, chans, a, s2);
             if (out2.empty()) break;
-            const auto ck2 = checkMatch (v, monoOf (out2), a.tuningCents, {}, &a.user);
+            const auto ck2 = tidy (checkMatch (v, monoOf (out2), a.tuningCents, {}, &a.user));
             if (! ck2.ok || ck2.falshStretches + ck2.crackles >= ck.falshStretches + ck.crackles) break;      // no better: the earlier render stays
             ck = ck2; cur = ck2; rounds = round;
             out = std::move (out2);
@@ -123,10 +134,13 @@ int main (int argc, char** argv)
     dropReferenceSteps (ck, a);          // a fast step that is the reference's own is no fault
     const auto acc = noRef ? MatchAccuracy {} : matchAccuracy (a, ck.renderCents);
     // Timing (gentle: note starts half way to the reference's), then the file
+    int timingAnchors = 0, timingMoved = 0; double timingMaxMs = 0.0;
     if (timingOn)
     {
-        auto st = s; st.timing = 1;
+        auto st = s; st.timing = 1; st.timingLocal = true;      // two files: no common clock
         const auto anchors = matchTiming (a, st, v.durationSeconds());
+        timingAnchors = (int) anchors.size();
+        for (auto& an : anchors) { const double ms = std::abs (an.to - an.from) * 1000.0; if (ms >= 1.0) ++timingMoved; timingMaxMs = std::max (timingMaxMs, ms); }
         if (! anchors.empty()) out = timeWarp (monoOf (out), out, anchors);
     }
     if (! writeWavChannels (dir + "/tuned.wav", out, 24)) return failWith (dir, "could not write tuned.wav");
@@ -194,6 +208,7 @@ int main (int argc, char** argv)
     for (auto& kv : count) j << ", \"" << esc (kv.first) << "\": " << kv.second;
     j << " },\n  \"check\": { \"steady_stretches\": " << ck.steadyStretches << ", \"off_grid_stretches\": " << ck.falshStretches << ", \"off_grid_share\": " << ck.falshShare
       << ", \"crackles\": " << ck.crackles << ", \"steps\": " << ck.steps << ", \"robot_steps\": " << ck.robots << ", \"robot_steps_before_sorting\": " << robotsFound << " },\n"
+      << "  \"timing_moves\": { \"note_starts\": " << timingAnchors << ", \"moved\": " << timingMoved << ", \"largest_ms\": " << timingMaxMs << " },\n"
       << "  \"self_repair\": { \"found\": " << found << ", \"left\": " << left << ", \"rounds\": " << rounds << " },\n"
       << "  \"accuracy\": { \"within_cents\": 25, \"before\": " << acc.before << ", \"after\": " << acc.after << ", \"hops\": " << acc.hops << " },\n  \"places_to_listen\": [";
     for (size_t i = 0; i < ck.marks.size(); ++i)

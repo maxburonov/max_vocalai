@@ -47,6 +47,8 @@ namespace maxdsp::vocal
         int engine = 2;                 // the voice rebuilt by: 0 = PSOLA, 1 = the WORLD-type vocoder, 2 = harmonic + residual
                                         // (2 measured cleanest on the user's song: 7 new impulses against PSOLA's 21)
         int timing = 0;                 // note starts toward the reference's: 0 = off, 1 = gentle (half way), 2 = tight
+        bool timingLocal = false;       // Timing between two files that share no timeline (the online service): a note's
+                                        // lateness is counted against the notes around it (+-5 s), not against the clock
         double expression = 0.7;        // 0..1: the reference's musicality taken over - its fine pitch movement inside the
                                         // notes (vibrato, scoops, falls, the way into a note) in place of the singer's,
                                         // and its dynamics (how each note and phrase swells and falls, relative to its

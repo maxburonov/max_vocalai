@@ -20,7 +20,7 @@ namespace maxdsp::vocal
         Kind kind = falsh;
         double time = 0.0;          // seconds into the clip
         double value = 0.0;         // falsh: cents off the grid; robot: the render's step ms; crackle: 0
-        double other = 0.0;         // robot: the singer's own step ms
+        double other = 0.0;         // robot: the singer's own step ms; crackle: how strong (x the residual around it, 9 and up)
     };
 
     struct MatchCheck
@@ -29,6 +29,10 @@ namespace maxdsp::vocal
         int falshStretches = 0;             // of them over 15 c off the grid
         double falshShare = 0.0;            // falshStretches / steadyStretches
         int crackles = 0;
+        int strongCrackles = 0;             // of them 12 x and more: the ones to be heard. (The line itself, 9 x, is where
+                                            // a voice's own sharp pulses already sit: on a pressed male voice - the user's
+                                            // third song, 479 such pulses in the input - the render had 51-76 "new" ones,
+                                            // every one of them between 9 and 11.3 x: pulses that crossed the line, no clicks.)
         int steps = 0;                      // note-to-note steps found in the render
         int robots = 0;
         std::vector<CheckMark> marks;       // by time
