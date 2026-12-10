@@ -71,6 +71,21 @@ try:
     # errors
     c, j2 = jcall("POST", base + "/api/job"); j2id = j2["id"]
     c, _ = jcall("POST", "%s/api/job/%s/start" % (base, j2id)); ok(c == 400, "start without files refused")
+    # no reference: the vocal alone is cleaned by its own key; timing + refkey options pass through
+    c, j6 = jcall("POST", base + "/api/job"); jcall("PUT", "%s/api/job/%s/upload/vocal?name=v.wav" % (base, j6["id"]), open(V, "rb").read())
+    c, _ = jcall("POST", "%s/api/job/%s/start" % (base, j6["id"]))
+    for _ in range(300):
+        time.sleep(1); c, st = jcall("GET", "%s/api/job/%s" % (base, j6["id"]))
+        if st.get("status") in ("done", "error"): break
+    ok(st.get("status") == "done" and (st.get("report") or {}).get("no_reference") is True, "vocal alone (no reference) -> done (%s)" % st.get("error"))
+    c, j7 = jcall("POST", base + "/api/job")
+    for kind, pth in (("vocal", V), ("reference", R)): jcall("PUT", "%s/api/job/%s/upload/%s?name=a.wav" % (base, j7["id"], kind), open(pth, "rb").read())
+    c, _ = jcall("POST", "%s/api/job/%s/start?strength=natural&timing=1&refkey=1" % (base, j7["id"]))
+    for _ in range(300):
+        time.sleep(1); c, st = jcall("GET", "%s/api/job/%s" % (base, j7["id"]))
+        if st.get("status") in ("done", "error"): break
+    rp = st.get("report") or {}
+    ok(st.get("status") == "done" and rp.get("timing") is True and rp.get("strength") == "natural" and rp.get("to_reference_key") is True, "options natural + timing + refkey reach the worker (%s)" % st.get("error"))
     c, _ = jcall("PUT", "%s/api/job/%s/upload/vocal?name=a.txt" % (base, j2id), b"hello"); ok(c == 415, "unsupported type refused")
     c, _ = jcall("PUT", "%s/api/job/%s/upload/vocal?name=a.wav" % (base, j2id), b""); ok(c in (411, 413), "empty upload refused")
     # not audio with a .wav name

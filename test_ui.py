@@ -19,7 +19,7 @@ try:
         pg.goto("http://127.0.0.1:%d/" % port); pg.wait_for_timeout(300)
         chk(pg.is_disabled('#go'), "start disabled before files")
         pg.screenshot(path='/tmp/mmshots/1_empty.png')
-        pg.set_input_files('#f_vocal', V); chk(pg.is_disabled('#go'), "still disabled with one file")
+        pg.set_input_files('#f_vocal', V); chk(not pg.is_disabled('#go'), "the vocal alone is enough to start (no reference)")
         pg.set_input_files('#f_reference', R); chk(not pg.is_disabled('#go'), "enabled with two files")
         pg.screenshot(path='/tmp/mmshots/2_ready.png')
         pg.click('#go'); pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/mmshots/3_working.png')

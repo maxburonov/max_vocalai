@@ -111,7 +111,8 @@ def run_job(job):
     d = job_dir(jid)
     try:
         set_state(job, status="converting", progress=2, message="converting")
-        for kind in ("vocal", "reference"):
+        has_ref = "reference" in job["uploaded"]
+        for kind in (("vocal", "reference") if has_ref else ("vocal",)):
             src = os.path.join(d, "in_" + kind + job["ext"][kind])
             err = convert(src, os.path.join(d, kind + ".wav"))
             if err:
@@ -124,7 +125,8 @@ def run_job(job):
         set_state(job, status="running", progress=5, message="analysing")
         t0 = time.time()
         # relative names + cwd = the job folder: the worker never sees a path with non-ASCII letters (Windows user names)
-        p = subprocess.Popen([WORKER, "vocal.wav", "reference.wav", "."] + (["--natural"] if job.get("natural") else []), cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        p = subprocess.Popen([WORKER, "vocal.wav", "reference.wav" if has_ref else "-", "."] + (["--natural"] if job.get("natural") else [])
+                             + (["--timing"] if job.get("timing") else []) + (["--refkey"] if job.get("refkey") else []), cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                              text=True, encoding="utf-8", errors="replace", **NOWIN)
         timeout = max(600, 4 * 2 * MAX_SECONDS)
         timer = threading.Timer(timeout, p.kill)
@@ -300,11 +302,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             job = self.job_from_path(m.group(1))
             if not job:
                 return self.send_json({"error": "not found"}, 404)
-            if job["status"] != "new" or set(job["uploaded"]) != {"vocal", "reference"}:
-                return self.send_json({"error": "upload both files first"}, 400)
+            # the reference is optional: without it the vocal is cleaned by its own key
+            if job["status"] != "new" or "vocal" not in job["uploaded"]:
+                return self.send_json({"error": "upload the vocal first"}, 400)
             if not WORKER:
                 return self.send_json({"error": "the worker (maxmatch_job) is not built yet"}, 503)
-            job["natural"] = "strength=natural" in (self.path.split("?", 1) + [""])[1]     # ?strength=natural: without Follow
+            q = (self.path.split("?", 1) + [""])[1]
+            job["natural"] = "strength=natural" in q     # without Follow
+            job["timing"] = "timing=1" in q              # note starts toward the reference's (gentle)
+            job["refkey"] = "refkey=1" in q              # a vocal in another key moved into the reference's
             with LOCK:
                 WAITING.append(job["id"])
             set_state(job, status="queued", message="waiting")
