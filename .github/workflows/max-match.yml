@@ -1,0 +1,70 @@
+name: Max Match (Windows + Mac)
+
+# Builds the Max Match worker (engine/ maxmatch_job), runs the local service's end-to-end test with it, and packs a ready-to-run
+# folder per system: "Max-Match-Windows" (with its own small Python, double-click Run Max Match.bat) and "Max-Match-Mac".
+# Runs on every push (not for text-only changes), or by hand: Actions > Max Match > Run workflow.
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ '**.md', '**.txt' ]
+  workflow_dispatch:
+
+concurrency:
+  group: max-match
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S engine -B engine/build-win -G "Visual Studio 17 2022" -A x64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc"
+      - name: Build
+        run: cmake --build engine/build-win --config Release --target maxmatch_job -- /m
+      - name: End-to-end test (server + worker)
+        shell: pwsh
+        run: |
+          $env:MM_WORKER = (Resolve-Path "engine/build-win/Release/maxmatch_job.exe").Path
+          python test_e2e.py testdata/vocal_test.wav testdata/reference_test.wav
+      - name: Package
+        shell: pwsh
+        run: |
+          $o = "Max-Match-Windows"
+          New-Item -ItemType Directory -Force "$o/bin", "$o/python" | Out-Null
+          Copy-Item engine/build-win/Release/maxmatch_job.exe "$o/bin/"
+          Copy-Item server.py, index.html, README.txt, "Run Max Match.bat" $o
+          # a small Python of its own (python.org "embeddable package", PSF licence) so nothing has to be installed
+          Invoke-WebRequest "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip" -OutFile py.zip
+          Expand-Archive py.zip "$o/python"
+          Get-ChildItem $o -Recurse | Select-Object -First 40 FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Max-Match-Windows
+          path: Max-Match-Windows/
+          retention-days: 30
+
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S engine -B engine/build-mac -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+          cmake --build engine/build-mac --target maxmatch_job -j4
+      - name: End-to-end test (server + worker)
+        run: |
+          MM_WORKER="$PWD/engine/build-mac/maxmatch_job" python3 test_e2e.py testdata/vocal_test.wav testdata/reference_test.wav
+      - name: Package
+        run: |
+          o="Max-Match-Mac"; mkdir -p "$o/bin"
+          cp engine/build-mac/maxmatch_job "$o/bin/"
+          cp server.py index.html README.txt "Run Max Match.command" "$o/"
+          chmod +x "$o/Run Max Match.command" "$o/bin/maxmatch_job"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Max-Match-Mac
+          path: Max-Match-Mac/
+          retention-days: 30

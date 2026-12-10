@@ -1,0 +1,40 @@
+#pragma once
+// Match to Reference: the result checked by measurement (user 2026-11-23: the window shows what was found, no guessing).
+// Three things a listener hears on a render, each located in time so the app can mark the places:
+//   falsh    a steady stretch (200 ms, pitch within 15 c) that sits more than 15 c off the song's semitone grid
+//            (the method of tools/vocalmatch/steady.py, on the render's own pitch from our pYIN)
+//   crackle  a new impulse in the render: the LPC residual (order 2 + sr/1000, 40 ms Hann blocks) over 9 x its
+//            surroundings where the input has none within 3 ms (tools/vocalmatch/impulses.py)
+//   robot    a step between two notes (>= 80 c within 250 ms) that the render makes in less than half the time the
+//            singer's own step took (tools/vocalmatch/rise.py's step finder, render against input)
+#include "maxdsp/vocal/Signal.h"
+#include <functional>
+#include <vector>
+
+namespace maxdsp::vocal
+{
+    struct CheckMark
+    {
+        enum Kind { falsh, crackle, robot };
+        Kind kind = falsh;
+        double time = 0.0;          // seconds into the clip
+        double value = 0.0;         // falsh: cents off the grid; robot: the render's step ms; crackle: 0
+        double other = 0.0;         // robot: the singer's own step ms
+    };
+
+    struct MatchCheck
+    {
+        int steadyStretches = 0;            // 200 ms stretches measured (stepped by 100 ms)
+        int falshStretches = 0;             // of them over 15 c off the grid
+        double falshShare = 0.0;            // falshStretches / steadyStretches
+        int crackles = 0;
+        int steps = 0;                      // note-to-note steps found in the render
+        int robots = 0;
+        std::vector<CheckMark> marks;       // by time
+        bool ok = false;
+    };
+
+    // input: the vocal before, render: after (same length, same rate); tuningCents: the song's tuning against A=440
+    // progress 0..1, return false to cancel
+    MatchCheck checkMatch (const Signal& input, const Signal& render, double tuningCents, const std::function<bool (double)>& progress = {});
+}

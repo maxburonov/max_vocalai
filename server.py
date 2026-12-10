@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Max Match - local web service for Match to Reference (first stage: runs on one computer, no accounts, no payment).
+
+The customer uploads two separated vocals (their own voice + the reference vocal, taken e.g. from a vocal remover), the
+worker (maxmatch_job, our engine engine/) tunes the voice toward the reference, the page plays before / after and
+offers the tuned file + the places to listen to.   Standard library only.   Run:  python3 server.py   (then open the address it prints)
+
+Settings by environment:  MM_PORT (8765)  MM_HOST (127.0.0.1)  MM_DATA (./data)  MM_WORKER (path of maxmatch_job)
+                          MM_MAX_MB (300 per file)  MM_MAX_SECONDS (600 per file)  MM_KEEP_HOURS (24: jobs and files are deleted after that)
+"""
+import http.server, json, os, queue, re, shutil, socketserver, subprocess, sys, threading, time, uuid, wave
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.abspath(os.environ.get("MM_DATA", os.path.join(ROOT, "data")))
+HOST = os.environ.get("MM_HOST", "127.0.0.1")
+PORT = int(os.environ.get("MM_PORT", "8765"))
+MAX_MB = int(os.environ.get("MM_MAX_MB", "300"))
+MAX_SECONDS = int(os.environ.get("MM_MAX_SECONDS", "600"))
+KEEP_HOURS = float(os.environ.get("MM_KEEP_HOURS", "24"))
+ALLOWED_EXT = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".aif", ".aiff", ".ogg"}
+SERVED = {"tuned.wav", "tuned_timing.wav", "vocal.wav", "reference.wav", "report.json"}
+ID_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+def find_worker():
+    w = os.environ.get("MM_WORKER")
+    if w:
+        return w
+    for base in (os.path.join(ROOT, "bin", "maxmatch_job"), os.path.join(ROOT, "engine", "build", "maxmatch_job"),
+                 os.path.join(ROOT, "engine", "build", "Release", "maxmatch_job"),
+                 os.path.join(ROOT, "engine", "build-win", "Release", "maxmatch_job"), "/tmp/mdb2/maxmatch_job"):
+        for p in (base, base + ".exe"):
+            if os.path.isfile(p) and os.access(p, os.X_OK):
+                return os.path.abspath(p)
+    return None
+
+
+def find_tool(name):
+    """a helper program (ffmpeg): next to us in bin/ first (Windows zip), then PATH."""
+    for p in (os.path.join(ROOT, "bin", name), os.path.join(ROOT, "bin", name + ".exe")):
+        if os.path.isfile(p):
+            return p
+    return shutil.which(name)
+
+
+NOWIN = {"creationflags": 0x08000000} if os.name == "nt" else {}     # no console window flashing up on Windows
+
+
+WORKER = find_worker()
+os.makedirs(DATA, exist_ok=True)
+
+JOBS = {}                 # id -> dict (also written to <id>/job.json)
+LOCK = threading.Lock()
+QUEUE = queue.Queue()
+WAITING = []              # ids in the queue order (for "you are number N")
+
+
+def job_dir(jid):
+    return os.path.join(DATA, jid)
+
+
+def save(job):
+    with LOCK:
+        with open(os.path.join(job_dir(job["id"]), "job.json"), "w", encoding="utf-8") as f:
+            json.dump(job, f)
+
+
+def public(job):
+    out = {k: job.get(k) for k in ("id", "status", "progress", "message", "error", "created", "uploaded", "report", "seconds")}
+    with LOCK:
+        out["queue_position"] = WAITING.index(job["id"]) + 1 if job["id"] in WAITING else 0
+    return out
+
+
+def set_state(job, **kw):
+    job.update(kw)
+    save(job)
+
+
+# ------------------------------------------------------------------ conversion
+def convert(src, dst):
+    """to 48 kHz 24-bit WAV (the worker wants both files at the same rate). ffmpeg, or afconvert on a Mac."""
+    ff = find_tool("ffmpeg")
+    if ff:
+        r = subprocess.run([ff, "-v", "error", "-y", "-i", src, "-vn", "-ar", "48000", "-c:a", "pcm_s24le", dst], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300, **NOWIN)
+        if r.returncode == 0 and os.path.isfile(dst):
+            return None
+        return "could not read the audio file: " + (r.stderr.strip().splitlines() or ["unknown format"])[-1]
+    if shutil.which("afconvert"):
+        r = subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI24@48000", src, dst], capture_output=True, text=True, timeout=300)
+        if r.returncode == 0 and os.path.isfile(dst):
+            return None
+        return "could not read the audio file (afconvert): " + r.stderr.strip()[:200]
+    if src.lower().endswith(".wav"):
+        shutil.copyfile(src, dst)       # no converter: a WAV goes as it is (the worker refuses different sample rates)
+        return None
+    return "this computer has no audio converter (ffmpeg / afconvert): please upload WAV files"
+
+
+def wav_seconds(path):
+    try:
+        with wave.open(path) as w:
+            return w.getnframes() / float(w.getframerate())
+    except Exception:
+        return None     # 24-bit float etc.: the worker checks it anyway
+
+
+# ------------------------------------------------------------------ worker thread
+def run_job(job):
+    jid = job["id"]
+    d = job_dir(jid)
+    try:
+        set_state(job, status="converting", progress=2, message="converting")
+        for kind in ("vocal", "reference"):
+            src = os.path.join(d, "in_" + kind + job["ext"][kind])
+            err = convert(src, os.path.join(d, kind + ".wav"))
+            if err:
+                return set_state(job, status="error", error=err)
+            sec = wav_seconds(os.path.join(d, kind + ".wav"))
+            if sec is not None and sec > MAX_SECONDS:
+                return set_state(job, status="error", error="%s is longer than %d minutes" % (kind, MAX_SECONDS // 60))
+        if not WORKER:
+            return set_state(job, status="error", error="the worker (maxmatch_job) is not built yet")
+        set_state(job, status="running", progress=5, message="analysing")
+        t0 = time.time()
+        # relative names + cwd = the job folder: the worker never sees a path with non-ASCII letters (Windows user names)
+        p = subprocess.Popen([WORKER, "vocal.wav", "reference.wav", "."], cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                             text=True, encoding="utf-8", errors="replace", **NOWIN)
+        timeout = max(600, 4 * 2 * MAX_SECONDS)
+        timer = threading.Timer(timeout, p.kill)
+        timer.start()
+        last = 0
+        for line in p.stderr:
+            m = re.match(r"PROGRESS (\d+)", line)
+            if m:
+                pr = max(5, min(99, int(m.group(1))))
+                if pr != last:
+                    last = pr
+                    set_state(job, progress=pr, message="rendering" if pr >= 90 else "analysing")
+        p.wait()
+        timer.cancel()
+        rep = None
+        try:
+            with open(os.path.join(d, "report.json"), encoding="utf-8") as f:
+                rep = json.load(f)
+        except Exception:
+            pass
+        if p.returncode == 0 and rep and rep.get("ok") and os.path.isfile(os.path.join(d, "tuned.wav")):
+            set_state(job, status="done", progress=100, message="done", report=rep, seconds=round(time.time() - t0, 1))
+        else:
+            set_state(job, status="error", error=(rep or {}).get("error") or "the worker stopped (code %s)" % p.returncode)
+    except Exception as e:     # never let the thread die
+        set_state(job, status="error", error="internal error: %s" % e)
+
+
+def worker_loop():
+    while True:
+        jid = QUEUE.get()
+        with LOCK:
+            if jid in WAITING:
+                WAITING.remove(jid)
+            job = JOBS.get(jid)
+        if job and job["status"] == "queued":
+            run_job(job)
+
+
+def cleaner_loop():
+    while True:
+        time.sleep(600)
+        limit = time.time() - KEEP_HOURS * 3600
+        with LOCK:
+            old = [j for j, v in JOBS.items() if v["created"] < limit and v["status"] not in ("running", "converting")]
+        for jid in old:
+            drop(jid)
+
+
+def drop(jid):
+    with LOCK:
+        JOBS.pop(jid, None)
+        if jid in WAITING:
+            WAITING.remove(jid)
+    shutil.rmtree(job_dir(jid), ignore_errors=True)
+
+
+def load_jobs():
+    for jid in os.listdir(DATA):
+        p = os.path.join(DATA, jid, "job.json")
+        if ID_RE.match(jid) and os.path.isfile(p):
+            try:
+                job = json.load(open(p, encoding="utf-8"))
+            except Exception:
+                continue
+            if job["status"] in ("queued", "converting", "running"):
+                job.update(status="error", error="the service was restarted, please upload again")
+            JOBS[jid] = job
+
+
+# ------------------------------------------------------------------ HTTP
+class Handler(http.server.BaseHTTPRequestHandler):
+    server_version = "MaxMatch/0.1"
+
+    def log_message(self, fmt, *a):
+        if os.environ.get("MM_QUIET") != "1":
+            sys.stderr.write("%s %s\n" % (self.address_string(), fmt % a))
+
+    def send_json(self, obj, code=200):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(b)
+
+    def job_from_path(self, jid):
+        if not ID_RE.match(jid):
+            return None
+        return JOBS.get(jid)
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path in ("/", "/index.html"):
+            with open(os.path.join(ROOT, "index.html"), "rb") as f:
+                b = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+            return
+        m = re.match(r"^/api/job/([0-9a-f]{32})$", path)
+        if m:
+            job = self.job_from_path(m.group(1))
+            return self.send_json(public(job)) if job else self.send_json({"error": "not found"}, 404)
+        m = re.match(r"^/api/job/([0-9a-f]{32})/file/([A-Za-z0-9_.]+)$", path)
+        if m:
+            job = self.job_from_path(m.group(1))
+            name = m.group(2)
+            if not job or name not in SERVED or not os.path.isfile(os.path.join(job_dir(job["id"]), name)):
+                return self.send_json({"error": "not found"}, 404)
+            return self.send_file(os.path.join(job_dir(job["id"]), name), name)
+        if path == "/api/info":
+            return self.send_json({"worker": bool(WORKER), "max_mb": MAX_MB, "max_seconds": MAX_SECONDS, "keep_hours": KEEP_HOURS})
+        self.send_json({"error": "not found"}, 404)
+
+    def send_file(self, p, name):
+        size = os.path.getsize(p)
+        ctype = {"wav": "audio/wav", "json": "application/json"}.get(name.rsplit(".", 1)[-1], "application/octet-stream")
+        start, end, code = 0, size - 1, 200
+        rng = self.headers.get("Range")
+        if rng:
+            m = re.match(r"bytes=(\d*)-(\d*)$", rng.strip())
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1))
+                    end = int(m.group(2)) if m.group(2) else size - 1
+                else:
+                    start = max(0, size - int(m.group(2)))
+                end = min(end, size - 1)
+                if start > end or start >= size:
+                    self.send_response(416)
+                    self.send_header("Content-Range", "bytes */%d" % size)
+                    self.end_headers()
+                    return
+                code = 206
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if code == 206:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
+        if name.endswith(".wav") and self.path.endswith("?dl=1"):
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % name)
+        self.end_headers()
+        with open(p, "rb") as f:
+            f.seek(start)
+            left = end - start + 1
+            while left > 0:
+                b = f.read(min(65536, left))
+                if not b:
+                    break
+                try:
+                    self.wfile.write(b)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                left -= len(b)
+
+    def do_POST(self):
+        path = self.path.split("?")[0]
+        if path == "/api/job":
+            jid = uuid.uuid4().hex
+            os.makedirs(job_dir(jid))
+            job = {"id": jid, "status": "new", "progress": 0, "message": "", "error": None, "created": time.time(), "uploaded": {}, "ext": {}, "report": None, "seconds": None}
+            with LOCK:
+                JOBS[jid] = job
+            save(job)
+            return self.send_json({"id": jid})
+        m = re.match(r"^/api/job/([0-9a-f]{32})/start$", path)
+        if m:
+            job = self.job_from_path(m.group(1))
+            if not job:
+                return self.send_json({"error": "not found"}, 404)
+            if job["status"] != "new" or set(job["uploaded"]) != {"vocal", "reference"}:
+                return self.send_json({"error": "upload both files first"}, 400)
+            if not WORKER:
+                return self.send_json({"error": "the worker (maxmatch_job) is not built yet"}, 503)
+            with LOCK:
+                WAITING.append(job["id"])
+            set_state(job, status="queued", message="waiting")
+            QUEUE.put(job["id"])
+            return self.send_json(public(job))
+        self.send_json({"error": "not found"}, 404)
+
+    def do_PUT(self):
+        m = re.match(r"^/api/job/([0-9a-f]{32})/upload/(vocal|reference)$", self.path.split("?")[0])
+        if not m:
+            return self.send_json({"error": "not found"}, 404)
+        job = self.job_from_path(m.group(1))
+        kind = m.group(2)
+        if not job or job["status"] != "new":
+            return self.send_json({"error": "not found or already started"}, 404)
+        name = ""
+        if "?" in self.path:
+            from urllib.parse import parse_qs, unquote
+            name = unquote((parse_qs(self.path.split("?", 1)[1]).get("name") or [""])[0])
+        ext = os.path.splitext(name)[1].lower()
+        if ext not in ALLOWED_EXT:
+            return self.send_json({"error": "unsupported file type (use wav, mp3, m4a, flac, aiff, ogg)"}, 415)
+        try:
+            n = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            return self.send_json({"error": "length required"}, 411)
+        if n <= 0 or n > MAX_MB * 1024 * 1024:
+            return self.send_json({"error": "file too large (max %d MB)" % MAX_MB}, 413)
+        dst = os.path.join(job_dir(job["id"]), "in_" + kind + ext)
+        for old in [f for f in os.listdir(job_dir(job["id"])) if f.startswith("in_" + kind)]:
+            os.remove(os.path.join(job_dir(job["id"]), old))
+        left = n
+        with open(dst, "wb") as f:
+            while left > 0:
+                b = self.rfile.read(min(1 << 20, left))
+                if not b:
+                    break
+                f.write(b)
+                left -= len(b)
+        if left:
+            os.remove(dst)
+            return self.send_json({"error": "upload interrupted"}, 400)
+        job["uploaded"][kind] = os.path.basename(name)[:80]
+        job["ext"][kind] = ext
+        save(job)
+        return self.send_json({"ok": True})
+
+    def do_DELETE(self):
+        m = re.match(r"^/api/job/([0-9a-f]{32})$", self.path.split("?")[0])
+        if not m or not self.job_from_path(m.group(1)):
+            return self.send_json({"error": "not found"}, 404)
+        job = JOBS[m.group(1)]
+        if job["status"] in ("running", "converting"):
+            return self.send_json({"error": "it is working, wait for it to finish"}, 409)
+        drop(m.group(1))
+        return self.send_json({"ok": True})
+
+
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def main():
+    load_jobs()
+    threading.Thread(target=worker_loop, daemon=True).start()
+    threading.Thread(target=cleaner_loop, daemon=True).start()
+    srv = Server((HOST, PORT), Handler)
+    print("Max Match: http://%s:%d   (worker: %s, data: %s)" % (HOST, PORT, WORKER or "NOT BUILT", DATA), flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
