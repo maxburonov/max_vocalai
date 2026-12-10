@@ -124,7 +124,7 @@ def run_job(job):
         set_state(job, status="running", progress=5, message="analysing")
         t0 = time.time()
         # relative names + cwd = the job folder: the worker never sees a path with non-ASCII letters (Windows user names)
-        p = subprocess.Popen([WORKER, "vocal.wav", "reference.wav", "."], cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        p = subprocess.Popen([WORKER, "vocal.wav", "reference.wav", "."] + (["--natural"] if job.get("natural") else []), cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                              text=True, encoding="utf-8", errors="replace", **NOWIN)
         timeout = max(600, 4 * 2 * MAX_SECONDS)
         timer = threading.Timer(timeout, p.kill)
@@ -304,6 +304,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send_json({"error": "upload both files first"}, 400)
             if not WORKER:
                 return self.send_json({"error": "the worker (maxmatch_job) is not built yet"}, 503)
+            job["natural"] = "strength=natural" in (self.path.split("?", 1) + [""])[1]     # ?strength=natural: without Follow
             with LOCK:
                 WAITING.append(job["id"])
             set_state(job, status="queued", message="waiting")

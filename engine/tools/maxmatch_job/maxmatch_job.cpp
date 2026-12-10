@@ -38,9 +38,10 @@ namespace
 
 int main (int argc, char** argv)
 {
-    if (argc < 4) { std::fprintf (stderr, "usage: maxmatch_job <vocal.wav> <reference.wav> <outdir> [--timing]\n"); return 2; }
+    if (argc < 4) { std::fprintf (stderr, "usage: maxmatch_job <vocal.wav> <reference.wav> <outdir> [--timing] [--natural]\n"); return 2; }
     const std::string vocalPath = argv[1], refPath = argv[2], dir = argv[3];
-    const bool timing = argc > 4 && std::string (argv[4]) == "--timing";
+    bool timing = false, natural = false;       // --natural: without Follow (the singer's own way stays where it differs)
+    for (int i = 4; i < argc; ++i) { const std::string x = argv[i]; if (x == "--timing") timing = true; else if (x == "--natural") natural = true; }
     const auto t0 = std::chrono::steady_clock::now();
 
     Signal v, r;
@@ -58,7 +59,7 @@ int main (int argc, char** argv)
     auto a = analyseMatch (v, r, [&] (double x) { const int p = (int) (x * 90); if (p != lastPct) { lastPct = p; std::fprintf (stderr, "PROGRESS %d\n", p); } return true; });
     a.refStartInVocal = 0.0;
     MatchSettings s;
-    s.follow = 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
+    s.follow = natural ? 0.0 : 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
     decideMatch (a, s);
     if (a.notes.empty()) return failWith (dir, "no sung notes were found in the vocal");
 
@@ -84,7 +85,7 @@ int main (int argc, char** argv)
 
     const double secs = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
     std::ofstream j (dir + "/report.json");
-    j << "{\n  \"ok\": true,\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << r.durationSeconds()
+    j << "{\n  \"ok\": true, \"strength\": \"" << (natural ? "natural" : "strong") << "\",\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << r.durationSeconds()
       << ",\n  \"seconds_taken\": " << secs << ",\n  \"key\": \"" << esc (a.keyName()) << "\", \"tuning_cents\": " << a.tuningCents
       << ", \"octave_cents\": " << a.octaveCents << ", \"align_cost\": " << a.alignCost
       << ",\n  \"notes\": { \"total\": " << a.notes.size();

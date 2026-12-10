@@ -1593,6 +1593,7 @@ namespace maxdsp::vocal
         // Nola: in the reference's ornaments the shape is taken over. The slow part of the vocal's curve (12 ms average)
         // goes onto the reference's (12 ms average), so the voice's own fine movement stays on top; 30 ms fades at the
         // edges; never more than 2.5 semitones; notes kept by hand are left alone
+        const std::vector<double> beforeMelody = e.shiftCents;      // the note-by-note tuning alone (see "another figure" below)
         if (s.nola > 0.0 && ! a.ornamentSpans.empty())
         {
             static const bool heldNotesAsNotes = researchEnv ("VM_HELD") != nullptr;      // (research switch)
@@ -1884,6 +1885,45 @@ namespace maxdsp::vocal
                 for (long q = std::max (0L, k - sm); q <= std::min ((long) n - 1, k + sm); ++q) { sum += corr[(size_t) q]; ++cnt; }
                 const double v = sum / cnt;
                 if (std::abs (v) > 0.5 && uc[(size_t) k] > 0) { e.shiftCents[(size_t) k] += v; if (std::abs (v) > 3.0) followed[(size_t) k] = 1; }
+            }
+        }
+        // Another figure stays the singer's own (2026-12-10 21:23, the user on the first Follow render: "0:56-0:57 wrong",
+        // "it must clean keeping the most naturalness"). There the singer sang his own turn (down a third, back up, down)
+        // where the reference steps down and holds; the ornament and Follow together laid the reference's line over it
+        // with shifts of 220-390 c - a voice bent that far for a moment is no longer his. So: where the ornament and
+        // Follow ask for more than 150 c on top of the note-by-note tuning for 40 ms or more, the whole place - out to
+        // where they ask for under 30 c - goes back to the note-by-note tuning: his own figure, each note of it in tune.
+        if (s.follow > 0.0 && n > 40)
+        {
+            const int need = std::max (1, (int) std::lround (0.04 / e.hopSeconds));
+            // (there the tuning itself is taken as its 120 ms average: a slide of 60 ms counted as a "note" of its own had
+            // its own semitone to go to and put a 60 c bump into the turn)
+            std::vector<double> m (n), calm (n);
+            {
+                const long h = std::max (1L, std::lround (0.06 / e.hopSeconds));
+                std::vector<double> cum (n + 1, 0.0);
+                for (size_t k = 0; k < n; ++k) cum[k + 1] = cum[k] + beforeMelody[k];
+                for (long k = 0; k < (long) n; ++k)
+                {
+                    const long q0 = std::max (0L, k - h), q1 = std::min ((long) n - 1, k + h);
+                    calm[(size_t) k] = (cum[(size_t) (q1 + 1)] - cum[(size_t) q0]) / (double) (q1 - q0 + 1);
+                }
+            }
+            for (size_t k = 0; k < n; ++k) m[k] = e.shiftCents[k] - beforeMelody[k];
+            for (long k = 0; k < (long) n;)
+            {
+                if (std::abs (m[(size_t) k]) <= 150.0) { ++k; continue; }
+                long q = k;
+                while (q + 1 < (long) n && std::abs (m[(size_t) (q + 1)]) > 150.0) ++q;
+                if (q - k + 1 >= need)
+                {
+                    long a0 = k, b0 = q;
+                    while (a0 > 0 && std::abs (m[(size_t) (a0 - 1)]) >= 30.0) --a0;
+                    while (b0 + 1 < (long) n && std::abs (m[(size_t) (b0 + 1)]) >= 30.0) ++b0;
+                    for (long j = a0; j <= b0; ++j) { e.shiftCents[(size_t) j] = calm[(size_t) j]; followed[(size_t) j] = 0; m[(size_t) j] = 0.0; }
+                    q = b0;
+                }
+                k = q + 1;
             }
         }
         // the shift never changes faster than 15 c per 5 ms (300 c in 100 ms - faster than any sung turn's correction):
