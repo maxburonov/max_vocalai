@@ -235,6 +235,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if m:
             job = self.job_from_path(m.group(1))
             return self.send_json(public(job)) if job else self.send_json({"error": "not found"}, 404)
+        # the same audio under a neutral name and type, for the page to fetch whole and play from memory (2026-12-10: in
+        # the user's Chrome a fetch of ".../tuned.wav" came back without the file - a download helper or the cache - and
+        # playback from another position stalled; in the app's own browser on the same PC both worked)
+        m = re.match(r"^/api/job/([0-9a-f]{32})/raw/(tuned|vocal)$", path)
+        if m:
+            job = self.job_from_path(m.group(1))
+            f = os.path.join(job_dir(job["id"]), m.group(2) + ".wav") if job else ""
+            if not job or not os.path.isfile(f):
+                return self.send_json({"error": "not found"}, 404)
+            return self.send_file(f, m.group(2) + ".bin")
         m = re.match(r"^/api/job/([0-9a-f]{32})/file/([A-Za-z0-9_.]+)$", path)
         if m:
             job = self.job_from_path(m.group(1))
@@ -268,7 +278,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 code = 206
         self.send_response(code)
         self.send_header("Content-Type", ctype)
-        self.send_header("Cache-Control", "no-store")      # a customer's audio is never kept in a cache
+        if not name.endswith(".wav"):                      # (the .wav itself as before: a media element seeks through ranges)
+            self.send_header("Cache-Control", "no-store")
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(end - start + 1))
         if code == 206:
@@ -285,7 +296,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     break
                 try:
                     self.wfile.write(b)
-                except (BrokenPipeError, ConnectionResetError):
+                except OSError:            # the browser dropped the request (a seek, a new source); on Windows ConnectionAbortedError
                     return
                 left -= len(b)
 

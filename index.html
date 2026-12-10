@@ -180,7 +180,7 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
  upfail:"Ошибка загрузки: ",net:"Ошибка связи"}};
 let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz")}catch(_){}
-let S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null;
+let S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={};
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
 function setLang(l){L=l;try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
@@ -226,14 +226,18 @@ function showReport(){
  $("places").innerHTML=p.length?p.map(x=>`<div onclick="jump(${x.time})"><b>${mmss(x.time)}</b><span>${t(x.kind)}${x.kind=="off_grid"?" ("+Math.round(x.value)+" c)":""}</span></div>`).join(""):`<div style="cursor:default"><span>${t("none")}</span></div>`;
  draw()}
 const au=()=>$("au");
-function setupAudio(){const a=au();a.src="/api/job/"+job+"/file/tuned.wav";place="after";ab("after",true);$("dl").href="/api/job/"+job+"/file/tuned.wav?dl=1";$("dl").setAttribute("download","tuned.wav");
+const srcOf=w=>mem[w]||("/api/job/"+job+"/file/"+(w=="before"?"vocal.wav":"tuned.wav"));
+async function loadMem(w){const id=job;try{const r=await fetch("/api/job/"+id+"/raw/"+(w=="before"?"vocal":"tuned"),{cache:"no-store"});if(!r.ok)throw 0;const b=await r.blob();
+  if(id!=job||b.size<1000)return;mem[w]=URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+  if(place==w){const a=au(),was=!a.paused,pos=a.currentTime;a.src=mem[w];a.addEventListener("loadedmetadata",()=>{try{a.currentTime=pos}catch(_){}if(was)a.play().catch(()=>{});upd()},{once:true})}}catch(_){}}
+function setupAudio(){const a=au();a.src=srcOf("after");loadMem("after");loadMem("before");place="after";ab("after",true);$("dl").href="/api/job/"+job+"/file/tuned.wav?dl=1";$("dl").setAttribute("download","tuned.wav");
  a.onloadedmetadata=()=>{dur=a.duration||dur;upd();draw()};a.ontimeupdate=upd;a.onended=()=>{$("pp").innerHTML="&#9654;";sync()};a.onseeked=()=>sync(true);a.onpause=()=>sync();a.onplay=()=>{sync(true);tickHead()};vol()}
 function ab(w,quiet){const a=au(),was=!a.paused,pos=a.currentTime;place=w;
  $("b_before").classList.toggle("on",w=="before");$("b_after").classList.toggle("on",w=="after");
  $("r_before").classList.toggle("on",w=="before");$("r_after").classList.toggle("on",w=="after");
  if(quiet&&!a.getAttribute("data-ready")){a.setAttribute("data-ready","1");return}
  if(quiet)return;
- a.src="/api/job/"+job+"/file/"+(w=="before"?"vocal.wav":"tuned.wav");
+ a.src=srcOf(w);
  a.onloadedmetadata=()=>{dur=a.duration||dur;a.currentTime=pos;if(was)a.play();upd()}}
 function toggle(){const a=au();if(a.paused){a.play();$("pp").innerHTML="&#10074;&#10074;";tickHead()}else{a.pause();$("pp").innerHTML="&#9654;"}}
 function jump(x){if(place!="after")ab("after");const a=au();const go=()=>{a.currentTime=Math.max(0,x-1.5);a.play();$("pp").innerHTML="&#10074;&#10074;";tickHead()};a.readyState>0?go():a.addEventListener("loadedmetadata",go,{once:true})}
@@ -334,7 +338,7 @@ $("tl").onclick=e=>{const a=au(),r=$("c_after").getBoundingClientRect(),d=a.dura
  if(e.target.closest(".th"))return;a.currentTime=Math.max(0,(e.clientX-r.left)/r.width*d);upd()};
 window.addEventListener("resize",draw);
 document.addEventListener("keydown",e=>{if(e.code=="Space"&&!$("s_res").classList.contains("hide")&&e.target.tagName!="BUTTON"){e.preventDefault();toggle()}});
-async function again(){if(job)fetch("/api/job/"+job,{method:"DELETE"}).catch(()=>{});job=null;S=null;report=null;files={};peaks={};waveErr={};curves=null;clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
+async function again(){if(job)fetch("/api/job/"+job,{method:"DELETE"}).catch(()=>{});job=null;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
  for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t("drop");$("f_"+k).value=""}$("go").disabled=true;show("s_up")}
 setLang(L);show("s_up");
 </script>
