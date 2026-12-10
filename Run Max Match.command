@@ -6,14 +6,17 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE" || exit 1
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 BIN="$HERE/bin/maxmatch_job"
-xattr -dr com.apple.quarantine "$HERE" 2>/dev/null; chmod +x "$BIN" 2>/dev/null
-if [ ! -x "$BIN" ] || { [ -d engine ] && [ -n "$(find engine/src engine/include engine/tools -newer "$BIN" -type f 2>/dev/null | head -1)" ]; }; then
-  if [ ! -d engine ]; then echo "bin/maxmatch_job yo'q: Max-Match-Mac papkasini to'liq oching."; read -r -p "Enter..."; exit 1; fi
+EDIT="$HERE/bin/maxmatch_edit"
+xattr -dr com.apple.quarantine "$HERE" 2>/dev/null; chmod +x "$BIN" "$EDIT" 2>/dev/null
+need=0; [ -x "$BIN" ] || need=1; [ -x "$EDIT" ] || need=1
+if [ -d engine ] && [ -n "$(find engine/src engine/include engine/tools -newer "$BIN" -type f 2>/dev/null | head -1)" ]; then need=1; fi
+if [ "$need" = 1 ]; then
+  if [ ! -d engine ]; then echo "bin/ yo'q: Max-Match-Mac papkasini to'liq oching."; read -r -p "Enter..."; exit 1; fi
   if ! command -v cmake >/dev/null; then echo "cmake topilmadi (brew install cmake)"; read -r -p "Enter..."; exit 1; fi
-  echo "== maxmatch_job qurilyapti (birinchi marta 1-3 daqiqa) =="
+  echo "== maxmatch_job + maxmatch_edit qurilyapti (birinchi marta 1-3 daqiqa) =="
   cmake -S engine -B engine/build -DCMAKE_BUILD_TYPE=Release >/dev/null || { read -r -p "cmake xato. Enter..."; exit 1; }
-  cmake --build engine/build --target maxmatch_job -j4 || { read -r -p "build xato. Enter..."; exit 1; }
-  mkdir -p bin && cp "$(find engine/build -name maxmatch_job -type f | head -1)" "$BIN"
+  cmake --build engine/build --target maxmatch_job maxmatch_edit -j4 || { read -r -p "build xato. Enter..."; exit 1; }
+  mkdir -p bin && cp "$(find engine/build -name maxmatch_job -type f | head -1)" "$BIN" && cp "$(find engine/build -name maxmatch_edit -type f | head -1)" "$EDIT"
 fi
 export MM_PORT="${MM_PORT:-8765}"
 ( sleep 2; open "http://127.0.0.1:$MM_PORT/" ) &
