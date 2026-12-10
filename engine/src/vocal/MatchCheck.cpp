@@ -141,6 +141,8 @@ namespace maxdsp::vocal
         };
         const auto tr = track (y, 0.0, 0.25);
         if (tr.frames.empty()) return res;
+        res.renderCents.resize (tr.frames.size());
+        for (size_t k = 0; k < tr.frames.size(); ++k) res.renderCents[k] = tr.frames[k].voiced ? tr.frames[k].cents : 0.0;
         if (! prog (0.25)) return res;
         // falsh
         {

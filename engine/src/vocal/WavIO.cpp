@@ -57,6 +57,26 @@ namespace maxdsp::vocal
         return true;
     }
 
+    int wavChannelCount (const std::string& path)
+    {
+        std::ifstream f (path, std::ios::binary);
+        unsigned char h[12];
+        if (! f || ! f.read ((char*) h, 12) || std::memcmp (h, "RIFF", 4) != 0 || std::memcmp (h + 8, "WAVE", 4) != 0) return 0;
+        unsigned char c[8];
+        while (f.read ((char*) c, 8))
+        {
+            const auto len = (std::streamoff) u32 (c + 4);
+            if (std::memcmp (c, "fmt ", 4) == 0 && len >= 16)
+            {
+                unsigned char b[16];
+                if (! f.read ((char*) b, 16)) return 0;
+                return (int) u16 (b + 2);
+            }
+            f.seekg (len + (len & 1), std::ios::cur);
+        }
+        return 0;
+    }
+
     bool writeWav (const std::string& path, const Signal& in, int bits)
     {
         std::ofstream o (path, std::ios::binary);

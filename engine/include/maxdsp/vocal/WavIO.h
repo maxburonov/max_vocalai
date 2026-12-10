@@ -8,6 +8,8 @@ namespace maxdsp::vocal
 {
     // channel: which channel of a multichannel file (-1 = the mean of all channels)
     bool readWav (const std::string& path, Signal& out, int channel = -1, std::string* error = nullptr);
+    // how many channels the file has (0 = not a WAV file this reader knows)
+    int wavChannelCount (const std::string& path);
     bool writeWav (const std::string& path, const Signal& in, int bitsPerSample = 32);   // 32 = float
     // several channels (all the same length and rate) into one interleaved file: 16 / 24 bit PCM or 32 = float
     bool writeWavChannels (const std::string& path, const std::vector<Signal>& channels, int bitsPerSample = 24);

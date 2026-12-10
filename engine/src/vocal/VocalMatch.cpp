@@ -663,6 +663,105 @@ namespace maxdsp::vocal
             }
         }
 
+        // Runs sung earlier or later than the reference's (2026-12-10). Inside one vowel the first alignment has only the
+        // pitch to go by, and the finer one looks +-60 ms: on the user's excerpt 9 of 58 of the reference's fast places
+        // (2.1 s of 22.9 s) were sung 60-150 ms earlier or later than where the alignment put them. The reference's
+        // curve was then laid over the wrong part of the singer's run (a descending run pulled 220 c down before the
+        // singer left the note, then let back up).
+        // For each place where the reference moves: the lag (within +-150 ms) at which the vocal's curve has the
+        // reference's shape best (the median distance once the mean difference is taken off, so a flat run still
+        // counts); taken only when it is clearly better (by 15 c and to 0.6 of the distance at no lag), and laid into
+        // the alignment as a smooth bump (full over the place, fading over 150 ms or twice the lag each side).
+        void refineRuns (MatchAnalysis& a)
+        {
+            const int n = (int) a.user.frames.size();
+            if (n < 100 || a.refFrameOfUser.empty() || a.ref.frames.empty()) return;
+            const double hop = a.user.hopSeconds;
+            std::vector<double> uc ((size_t) n, 0.0), rc (a.ref.frames.size(), 0.0), ru ((size_t) n, 0.0);
+            for (int k = 0; k < n; ++k) if (a.user.frames[(size_t) k].voiced) uc[(size_t) k] = a.user.frames[(size_t) k].cents;
+            for (size_t k = 0; k < rc.size(); ++k) if (a.ref.frames[k].voiced) rc[k] = a.ref.frames[k].cents + a.octaveCents;
+            const auto uf = filled (uc, 10), rf = filled (rc, 10);
+            auto refAtFrac = [&] (double k) -> double       // the lined-up reference frame at a fractional vocal frame
+            {
+                const double kc = std::clamp (k, 0.0, (double) (n - 1));
+                const int k0 = (int) std::floor (kc), k1 = std::min (n - 1, k0 + 1);
+                return a.refFrameOfUser[(size_t) k0] + (a.refFrameOfUser[(size_t) k1] - a.refFrameOfUser[(size_t) k0]) * (kc - k0);
+            };
+            for (int k = 0; k < n; ++k)
+            {
+                const long rk = std::lround (refFrameAt (a, k));
+                if (rk >= 0 && rk < (long) rf.size()) ru[(size_t) k] = rf[(size_t) rk];
+            }
+            const int w = std::max (1, (int) std::lround (0.05 / hop));
+            std::vector<char> moving ((size_t) n, 0);
+            for (int k = w; k + w < n; ++k)
+                if (ru[(size_t) (k - w)] > 0 && ru[(size_t) (k + w)] > 0 && ru[(size_t) k] > 0 && std::abs (ru[(size_t) (k + w)] - ru[(size_t) (k - w)]) > 60.0) moving[(size_t) k] = 1;
+            const int widen = (int) std::lround (0.04 / hop), join = (int) std::lround (0.08 / hop), minLen = (int) std::lround (0.1 / hop);
+            const int maxLag = (int) std::lround (0.15 / hop);
+            std::vector<double> lagField ((size_t) n, 0.0);
+            std::vector<std::pair<int, int>> spans;
+            for (int k = 0; k < n; ++k)
+                if (moving[(size_t) k])
+                {
+                    const int s0 = std::max (0, k - widen);
+                    int e0 = k;
+                    while (e0 + 1 < n && moving[(size_t) (e0 + 1)]) ++e0;
+                    const int next = e0;
+                    e0 = std::min (n - 1, e0 + widen);
+                    if (! spans.empty() && s0 - spans.back().second <= join) spans.back().second = e0;
+                    else spans.push_back ({ s0, e0 });
+                    k = next;
+                }
+            for (auto [s0, e0] : spans)
+            {
+                if (e0 - s0 + 1 < minLen) continue;
+                auto cost = [&, s0 = s0, e0 = e0] (int lag) -> double
+                {
+                    std::vector<double> d;
+                    for (int q = s0 + lag; q <= e0 + lag; ++q)
+                    {
+                        if (q < 0 || q >= n || uf[(size_t) q] <= 0) continue;
+                        const long rk = std::lround (refAtFrac ((double) (q - lag)));
+                        if (rk < 0 || rk >= (long) rf.size() || rf[(size_t) rk] <= 0) continue;
+                        d.push_back (uf[(size_t) q] - rf[(size_t) rk]);
+                    }
+                    if ((int) d.size() < (e0 - s0 + 1) * 7 / 10) return 1e18;
+                    const double m = median (d);
+                    if (std::abs (m) > 150.0) return 1e18;
+                    for (auto& x : d) x = std::min (300.0, std::abs (x - m));
+                    return median (d);
+                };
+                const double c0 = cost (0);
+                if (c0 >= 1e17) continue;
+                double best = c0; int bl = 0;
+                for (int lag = -maxLag; lag <= maxLag; ++lag)
+                {
+                    if (lag == 0) continue;
+                    const double c = cost (lag);
+                    if (c >= 1e17) continue;
+                    const double pen = 0.1 * std::abs (lag) * hop * 1000.0;          // 15 c at 150 ms
+                    if (c + pen < best) { best = c + pen; bl = lag; }
+                }
+                if (bl == 0) continue;
+                const double cb = cost (bl);
+                if (c0 - cb < 15.0 || cb > 0.6 * c0) continue;
+                const int taper = std::max ((int) std::lround (0.15 / hop), 2 * std::abs (bl));
+                for (int q = std::max (0, s0 + bl - taper); q <= std::min (n - 1, e0 + bl + taper); ++q)
+                {
+                    const double win = q < s0 + bl ? 1.0 - (double) (s0 + bl - q) / taper : q > e0 + bl ? 1.0 - (double) (q - (e0 + bl)) / taper : 1.0;
+                    const double v = bl * std::max (0.0, win);
+                    if (std::abs (v) > std::abs (lagField[(size_t) q])) lagField[(size_t) q] = v;
+                }
+            }
+            bool any = false;
+            for (double v : lagField) if (v != 0.0) { any = true; break; }
+            if (! any) return;
+            std::vector<double> out ((size_t) n);
+            for (int k = 0; k < n; ++k) out[(size_t) k] = refAtFrac ((double) k - lagField[(size_t) k]);
+            for (int k = 1; k < n; ++k) out[(size_t) k] = std::max (out[(size_t) k], out[(size_t) (k - 1)]);     // time never runs back
+            a.refFrameOfUser = out;
+        }
+
         void findOrnaments (MatchAnalysis& a)
         {
             const int n = (int) a.user.frames.size();
@@ -782,6 +881,122 @@ namespace maxdsp::vocal
         }
     }
 
+    // The tracker's stray frames taken out of a track (2026-12-10, the online service - no neural pitch there; the user's
+    // 62 s excerpt: about 60 short pieces in the vocal's track and 50 in the reference's, 1.2-1.3 s each, mostly at
+    // a note's first or last frames and mostly near the tracker's floor, 55-70 Hz, some of them with full confidence).
+    // What they did: a reference slip became an ornament's target (the render pulled 350 c down at a note's start),
+    // the 150 ms average of Expression took one in (a note's end moved 110-140 c up), Steady's 200 ms average took
+    // the vocal's own in (a note's start moved 120 c up), and each became a "note" of its own.
+    //   - the track is cut where the pitch steps more than 120 c between two hops (no voice does);
+    //   - the voice's range is read from the pieces of 100 ms and more (5th..95th percentile, a fifth more each side);
+    //   - a piece outside the range goes an octave (or two, or an octave and a fifth) back where that puts it in the
+    //     range and right at its neighbour's edge (within 200 c); else it is taken out;
+    //   - a piece under 40 ms inside the range stays only when it meets a neighbour within 400 c;
+    //   - a hole made this way inside the voice (60 ms at most, its two edges within 300 c) is bridged, so a note is
+    //     not cut in two; at a note's start or end the frames are simply unvoiced.
+    // Returns the number of frames changed.
+    int repairTrack (F0Track& t)
+    {
+        const int n = (int) t.frames.size();
+        const double hop = t.hopSeconds;
+        if (n < 40 || hop <= 0) return 0;
+        auto fr = [&] (double sec) { return std::max (1, (int) std::lround (sec / hop)); };
+        std::vector<double> c ((size_t) n, 0.0);
+        for (int k = 0; k < n; ++k) if (t.frames[(size_t) k].voiced && t.frames[(size_t) k].cents > 0) c[(size_t) k] = t.frames[(size_t) k].cents;
+        struct Seg { int a = 0, b = 0; bool inRange = true, keep = true; double shift = 0.0; };
+        std::vector<Seg> segs;
+        const double jump = 120.0 * hop / 0.005;
+        for (int k = 0; k < n;)
+        {
+            if (c[(size_t) k] <= 0) { ++k; continue; }
+            int e = k;
+            while (e + 1 < n && c[(size_t) (e + 1)] > 0 && std::abs (c[(size_t) (e + 1)] - c[(size_t) e]) <= jump) ++e;
+            Seg sg; sg.a = k; sg.b = e;
+            segs.push_back (sg);
+            k = e + 1;
+        }
+        std::vector<double> body;
+        for (auto& sg : segs)
+            if (sg.b - sg.a + 1 >= fr (0.1))
+                for (int k = sg.a; k <= sg.b; ++k) body.push_back (c[(size_t) k]);
+        if (body.size() < 200) return 0;                      // under a second of sure voice: nothing to judge by
+        std::sort (body.begin(), body.end());
+        const double lo = body[body.size() * 5 / 100] - 700.0, hi = body[body.size() * 95 / 100] + 700.0;
+        auto med = [&] (const Seg& sg) { std::vector<double> v (c.begin() + sg.a, c.begin() + sg.b + 1); return median (v); };
+        for (auto& sg : segs) { const double m = med (sg); sg.inRange = m >= lo && m <= hi; }
+        const int near = fr (0.03);
+        // a neighbour's edge next to piece i (the piece before: its last frame; after: its first), NaN when there is
+        // none close by or it is out of the range itself
+        auto edge = [&] (size_t i, int dir) -> double
+        {
+            const long j = (long) i + dir;
+            if (j < 0 || j >= (long) segs.size()) return std::numeric_limits<double>::quiet_NaN();
+            const auto& o = segs[(size_t) j];
+            if (! o.inRange || ! o.keep) return std::numeric_limits<double>::quiet_NaN();
+            const int gap = dir < 0 ? segs[i].a - o.b : o.a - segs[i].b;
+            if (gap > near) return std::numeric_limits<double>::quiet_NaN();
+            return dir < 0 ? c[(size_t) o.b] : c[(size_t) o.a];
+        };
+        for (size_t i = 0; i < segs.size(); ++i)
+        {
+            auto& sg = segs[i];
+            if (sg.inRange) continue;
+            sg.keep = false;
+            const double m = med (sg);
+            const double before = edge (i, -1), after = edge (i, 1);
+            double best = 1e18;
+            for (double o : { 1200.0, -1200.0, 2400.0, -2400.0, 1902.0, -1902.0 })
+            {
+                if (m + o < lo + 700.0 - 200.0 || m + o > hi - 700.0 + 200.0) continue;     // into the sung range itself
+                double d = 1e18;
+                if (! std::isnan (before)) d = std::min (d, std::abs (c[(size_t) sg.a] + o - before));
+                if (! std::isnan (after)) d = std::min (d, std::abs (c[(size_t) sg.b] + o - after));
+                if (d <= 200.0 && d < best) { best = d; sg.shift = o; sg.keep = true; }
+            }
+        }
+        for (size_t i = 0; i < segs.size(); ++i)
+        {
+            auto& sg = segs[i];
+            if (! sg.inRange || sg.b - sg.a + 1 >= fr (0.04)) continue;
+            const double before = edge (i, -1), after = edge (i, 1);
+            const bool lone = (i == 0 || sg.a - segs[i - 1].b > near) && (i + 1 >= segs.size() || segs[i + 1].a - sg.b > near);
+            if (lone) { if (sg.b - sg.a + 1 <= 3) sg.keep = false; continue; }
+            const bool meets = (! std::isnan (before) && std::abs (c[(size_t) sg.a] - before) <= 400.0)
+                            || (! std::isnan (after) && std::abs (c[(size_t) sg.b] - after) <= 400.0);
+            if (! meets) sg.keep = false;
+        }
+        int changed = 0;
+        std::vector<char> removed ((size_t) n, 0);
+        for (auto& sg : segs)
+            for (int k = sg.a; k <= sg.b; ++k)
+            {
+                if (! sg.keep) { c[(size_t) k] = 0.0; removed[(size_t) k] = 1; ++changed; }
+                else if (sg.shift != 0.0) { c[(size_t) k] += sg.shift; ++changed; }
+            }
+        // holes made inside the voice: bridged when short and the two sides meet
+        for (int k = 0; k < n;)
+        {
+            if (! removed[(size_t) k]) { ++k; continue; }
+            int e = k;
+            while (e + 1 < n && removed[(size_t) (e + 1)]) ++e;
+            if (k > 0 && e + 1 < n && c[(size_t) (k - 1)] > 0 && c[(size_t) (e + 1)] > 0 && e - k + 1 <= fr (0.06)
+                && std::abs (c[(size_t) (k - 1)] - c[(size_t) (e + 1)]) <= 300.0)
+                for (int q = k; q <= e; ++q)
+                    c[(size_t) q] = c[(size_t) (k - 1)] + (c[(size_t) (e + 1)] - c[(size_t) (k - 1)]) * (q - k + 1) / double (e - k + 2);
+            k = e + 1;
+        }
+        if (changed == 0) return 0;
+        for (int k = 0; k < n; ++k)
+        {
+            auto& f = t.frames[(size_t) k];
+            const double was = f.voiced ? f.cents : 0.0;
+            if (c[(size_t) k] == was) continue;
+            if (c[(size_t) k] <= 0) { f.voiced = false; f.cents = 0.0; f.hz = 0.0; f.confidence = 0.0; }
+            else { f.voiced = true; f.cents = c[(size_t) k]; f.hz = centsToHz (c[(size_t) k]); f.confidence = std::min (f.confidence, 0.3); }
+        }
+        return changed;
+    }
+
     F0Track withNeuralPitch (const F0Track& ours, const std::vector<double>& hz, double hop, int* changedFrames)
     {
         F0Track t = ours;
@@ -815,6 +1030,8 @@ namespace maxdsp::vocal
         a.user = neuralTrack (vocal, PYin().analyse (vocal), net(), NeuralMode::hybrid, net().voicingAssist,
                               [&] (double x) { return report (0.35 * x); });
         if (extras.vocalNeuralHz != nullptr) a.user = withNeuralPitch (a.user, *extras.vocalNeuralHz, extras.neuralHopSeconds);
+        static const bool noRepair = researchEnv ("VM_NO_REPAIR") != nullptr;      // (research switch)
+        if (! noRepair) repairTrack (a.user);
         if (extras.vocalFillHz != nullptr && ! extras.vocalFillHz->empty() && extras.neuralHopSeconds > 0)
         {
             const auto& hz = *extras.vocalFillHz;
@@ -830,6 +1047,7 @@ namespace maxdsp::vocal
         a.ref = neuralTrack (reference, PYin().analyse (reference), net(), NeuralMode::hybrid, net().voicingAssist,
                              [&] (double x) { return report (0.35 + 0.35 * x); });
         if (extras.referenceNeuralHz != nullptr) a.ref = withNeuralPitch (a.ref, *extras.referenceNeuralHz, extras.neuralHopSeconds);
+        if (! noRepair) repairTrack (a.ref);
         if (! report (0.70)) return a;
         a.refFrameOfUser = alignTakes (vocal, a.user, reference, a.ref, &a.alignCost, extras.vocalContent, extras.referenceContent);
         if (! report (0.95)) return a;
@@ -1038,6 +1256,7 @@ namespace maxdsp::vocal
         }
 
         if (! researchEnv ("VM_NOREFINE")) refineByPitch (a);   // (research switch)
+        if (! researchEnv ("VM_NO_RUNLAG")) refineRuns (a);      // (research switch)
 
         // the notes and what the reference sings over each one
         const auto refNotes = splitNotes (a.ref);
@@ -1249,6 +1468,26 @@ namespace maxdsp::vocal
             }
             setTarget (m, s);
         }
+    }
+
+    MatchAccuracy matchAccuracy (const MatchAnalysis& a, const std::vector<double>& takeCents, double withinCents)
+    {
+        MatchAccuracy r;
+        int before = 0, after = 0;
+        const size_t n = std::min (a.user.frames.size(), takeCents.size());
+        auto dist = [] (double x) { const double y = std::remainder (x, 1200.0); return std::abs (y) <= 30.0 ? std::abs (y) : std::abs (x); };
+        for (size_t k = 0; k < n; ++k)
+        {
+            if (! a.user.frames[k].voiced || takeCents[k] <= 0) continue;
+            const long rk = std::lround (refFrameAt (a, (int) k));
+            if (rk < 0 || rk >= (long) a.ref.frames.size() || ! a.ref.frames[(size_t) rk].voiced) continue;
+            const double ref = a.ref.frames[(size_t) rk].cents + a.octaveCents;
+            ++r.hops;
+            if (dist (a.user.frames[k].cents - ref) <= withinCents) ++before;
+            if (dist (takeCents[k] - ref) <= withinCents) ++after;
+        }
+        if (r.hops > 0) { r.before = (double) before / r.hops; r.after = (double) after / r.hops; }
+        return r;
     }
 
     void toggleMatchNote (MatchAnalysis& a, int index, const MatchSettings& s)
@@ -1485,6 +1724,168 @@ namespace maxdsp::vocal
                 }
             }
         }
+        // Follow (2026-12-10, the online service; the user after his first run there: "maksimal kuchaytir ... tozalik,
+        // melizmalar"). After all of the above the line the render would sing is laid against the reference's line over
+        // the lined-up time, hop by hop, and where it is still further away than a listener lets pass it goes onto the
+        // reference's line. What the note-by-note tuning and the ornaments left on the user's 62 s excerpt (measured,
+        // tools/vocalmatch/follow.py): 19.5 % of the frames over 25 c from the reference, 9.3 % over 50 c -
+        //   - a short "note" inside a run kept as sung another way and put on its own semitone: the run went down with
+        //     the reference, back up 200 c for 60 ms, and down again;
+        //   - a grace note a semitone under the note, split into the same note and moved with it (50-70 c sharp for 100 ms);
+        //   - a way into a note from 2-4 semitones off where the reference is on the note at once;
+        //   - a turn the singer sang another way (down a third and back up where the reference steps down twice).
+        // How:
+        //   - the two lines are the 12 ms averages; inside a note that follows the reference the reference's line is
+        //     counted from that note's target (reference centre -> our target: the song's degree), so the scale stays;
+        //   - where the singer holds a note (the 150 ms average of his line moves under 30 c in 100 ms, outside the
+        //     ornaments) it stays the note the tuning made of it, on the scale, with his own vibrato: only the
+        //     150 ms averages are compared and only another pitch moves it (from 35 c, all of it from 55 c);
+        //   - elsewhere under 12 c nothing moves, from 30 c on the whole difference goes (between: part of it); a
+        //     difference that lasts under 25 ms is left (two lines crossing);
+        //   - not followed: harmony notes, notes without a reference, a note held steadily another way for 150 ms or
+        //     more (10..90 % of its curve within 80 c) or switched by hand, anything over 500 c away (another octave or
+        //     line), and stretches where the two lines are over 120 c apart in the median of +-300 ms (another line, or
+        //     the alignment is not to be trusted there).
+        std::vector<char> followed (n, 0);
+        if (s.follow > 0.0 && n > 40)
+        {
+            const double hop = e.hopSeconds;
+            std::vector<double> uc (n, 0.0), rl (n, 0.0);
+            for (size_t k = 0; k < n; ++k)
+            {
+                uc[k] = clean[k];
+                const long rk = std::lround (refFrameAt (a, (int) k));
+                if (rk >= 0 && rk < (long) a.ref.frames.size() && a.ref.frames[(size_t) rk].voiced) rl[k] = a.ref.frames[(size_t) rk].cents + a.octaveCents;
+            }
+            const int h12 = std::max (1, (int) std::lround (0.006 / hop)), h75 = std::max (1, (int) std::lround (0.075 / hop));
+            const auto us = boxSmooth (uc, h12), rs = boxSmooth (rl, h12), usl = boxSmooth (uc, h75), rsl = boxSmooth (rl, h75);
+            std::vector<double> shs (n, 0.0);
+            {
+                std::vector<double> cum (n + 1, 0.0);
+                for (size_t k = 0; k < n; ++k) cum[k + 1] = cum[k] + e.shiftCents[k];
+                for (long k = 0; k < (long) n; ++k)
+                {
+                    const long q0 = std::max (0L, k - h75), q1 = std::min ((long) n - 1, k + h75);
+                    shs[(size_t) k] = (cum[(size_t) (q1 + 1)] - cum[(size_t) q0]) / (double) (q1 - q0 + 1);
+                }
+            }
+            std::vector<char> can (n, 0), sameNote (n, 0);
+            std::vector<double> off (n, 0.0);
+            for (auto& m : a.notes)
+            {
+                if (m.userChoice && m.decision == MatchDecision::kept) continue;
+                if (m.decision == MatchDecision::harmony || m.decision == MatchDecision::noReference) continue;
+                const int k0 = m.note.firstFrame, k1 = std::min (m.note.lastFrame, (int) n - 1);
+                const bool same = m.decision == MatchDecision::tuned || m.decision == MatchDecision::inTune;
+                if (m.decision == MatchDecision::kept && m.note.end - m.note.start >= 0.2)
+                {
+                    std::vector<double> v;
+                    for (int k = k0; k <= k1; ++k) if (uc[(size_t) k] > 0) v.push_back (uc[(size_t) k]);
+                    if (v.size() >= 8)
+                    {
+                        std::sort (v.begin(), v.end());
+                        if (v[v.size() * 9 / 10] - v[v.size() / 10] <= 80.0) continue;      // held steadily another way: stays
+                    }
+                }
+                // the note's own target against the reference's centre (the song's degree): only where the reference
+                // really holds one note there. Where its line swings (a slow trill between two notes counted as one
+                // "note" - the user's excerpt at 34.0 s: Db and C, the centre between them put on C, and a passage
+                // the singer had sung with the reference came out 40 c flat) the line itself is the target.
+                double o = 0.0;
+                if (same && std::isnan (m.manualCents))
+                {
+                    std::vector<double> v;
+                    for (int k = k0; k <= k1; ++k) if (rs[(size_t) k] > 0) v.push_back (rs[(size_t) k]);
+                    if (v.size() >= 6)
+                    {
+                        std::sort (v.begin(), v.end());
+                        if (v[v.size() * 9 / 10] - v[v.size() / 10] <= 70.0) o = std::clamp (m.targetCents - m.refCents, -60.0, 60.0);
+                    }
+                }
+                for (int k = k0; k <= k1; ++k)
+                {
+                    can[(size_t) k] = 1;
+                    sameNote[(size_t) k] = same ? 1 : 0;
+                    off[(size_t) k] = o;
+                }
+            }
+            // where the two voices do not sing the same line at all (of the second each side under half of the frames
+            // within 100 c of each other, or under 0.2 s to judge by): another line, or an alignment not to be trusted
+            const int wide = std::max (1, (int) std::lround (1.0 / hop));
+            std::vector<char> apart (n, 0);
+            {
+                std::vector<int> both (n + 1, 0), close (n + 1, 0);
+                for (size_t k = 0; k < n; ++k)
+                {
+                    const bool b = us[k] > 0 && rs[k] > 0;
+                    both[k + 1] = both[k] + (b ? 1 : 0);
+                    close[k + 1] = close[k] + (b && std::abs (us[k] - rs[k]) <= 100.0 ? 1 : 0);
+                }
+                const int need = std::max (1, (int) std::lround (0.2 / hop));
+                for (long k = 0; k < (long) n; ++k)
+                {
+                    const long q0 = std::max (0L, k - wide), q1 = std::min ((long) n - 1, k + wide);
+                    const int nb = both[(size_t) (q1 + 1)] - both[(size_t) q0], nc = close[(size_t) (q1 + 1)] - close[(size_t) q0];
+                    apart[(size_t) k] = (nb < need || nc * 2 < nb) ? 1 : 0;
+                }
+            }
+            const int w = std::max (1, (int) std::lround (0.05 / hop));
+            // dev: how far the render's line is from the line it should be on; lo / hi: from where it starts to move and
+            // from where the whole difference goes
+            std::vector<double> dev (n, 0.0), lo (n, 12.0), hi (n, 30.0);
+            if (s.followLineOut != nullptr) s.followLineOut->assign (n, 0.0);
+            for (long k = 0; k < (long) n; ++k)
+            {
+                if (! can[(size_t) k] || apart[(size_t) k] || us[(size_t) k] <= 0 || rs[(size_t) k] <= 0) continue;
+                const bool inOrn = k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k]);
+                const double o = inOrn ? 0.0 : off[(size_t) k];
+                double d = us[(size_t) k] + e.shiftCents[(size_t) k] - (rs[(size_t) k] + o);
+                if (std::abs (d) > 500.0) continue;
+                // a note the singer holds (the 150 ms average of his own line moves under 30 c in 100 ms, outside the
+                // ornaments, a note that follows the reference): it is a note, and the note-by-note tuning has put
+                // it on the song's scale - the reference's own slow bends are not laid over it (the user's second
+                // pair: the reference itself has 12 % of its steady 200 ms off the scale by 15 c and more, 6.5 % by
+                // 25 c; following its slow line there took the render's from 0.6 % to 3.8 % over 25 c). Only the
+                // 150 ms averages are compared, so the vibrato stays, and only a difference that is another pitch
+                // moves it (from 35 c, all of it from 55 c): the reference went to the next note while he held.
+                const bool held = sameNote[(size_t) k] && ! inOrn && k - w >= 0 && k + w < (long) n
+                               && usl[(size_t) (k - w)] > 0 && usl[(size_t) (k + w)] > 0 && usl[(size_t) k] > 0 && rsl[(size_t) k] > 0
+                               && std::abs (usl[(size_t) (k + w)] - usl[(size_t) (k - w)]) < 30.0;
+                if (held)
+                {
+                    d = usl[(size_t) k] + shs[(size_t) k] - (rsl[(size_t) k] + o);
+                    lo[(size_t) k] = 35.0; hi[(size_t) k] = 55.0;
+                }
+                dev[(size_t) k] = d;
+                if (s.followLineOut != nullptr) (*s.followLineOut)[(size_t) k] = rs[(size_t) k] + o;
+            }
+            // a difference that lasts under 25 ms is two lines crossing, not a place to move
+            const int minRun = std::max (1, (int) std::lround (0.025 / hop));
+            for (long k = 0; k < (long) n;)
+            {
+                if (std::abs (dev[(size_t) k]) <= lo[(size_t) k]) { dev[(size_t) k] = 0.0; ++k; continue; }
+                long q = k;
+                while (q + 1 < (long) n && std::abs (dev[(size_t) (q + 1)]) > lo[(size_t) (q + 1)]) ++q;
+                if (q - k + 1 < minRun) for (long j = k; j <= q; ++j) dev[(size_t) j] = 0.0;
+                k = q + 1;
+            }
+            std::vector<double> corr (n, 0.0);
+            for (size_t k = 0; k < n; ++k)
+            {
+                const double ad = std::abs (dev[k]);
+                if (ad <= lo[k]) continue;
+                const double x = std::min (1.0, (ad - lo[k]) / (hi[k] - lo[k]));
+                corr[k] = -s.follow * (x * x * (3.0 - 2.0 * x)) * dev[k];
+            }
+            const int sm = std::max (1, (int) std::lround (0.015 / hop));
+            for (long k = 0; k < (long) n; ++k)
+            {
+                double sum = 0; int cnt = 0;
+                for (long q = std::max (0L, k - sm); q <= std::min ((long) n - 1, k + sm); ++q) { sum += corr[(size_t) q]; ++cnt; }
+                const double v = sum / cnt;
+                if (std::abs (v) > 0.5 && uc[(size_t) k] > 0) { e.shiftCents[(size_t) k] += v; if (std::abs (v) > 3.0) followed[(size_t) k] = 1; }
+            }
+        }
         // the shift never changes faster than 15 c per 5 ms (300 c in 100 ms - faster than any sung turn's correction):
         // a step in the shift is heard as a click
         // (inside an ornament twice as fast, v14 part 3: with the v14 engine it adds no impulse - 7 -> 6 on the user's
@@ -1497,7 +1898,7 @@ namespace maxdsp::vocal
             for (long k = from; k != to; k += dir)
             {
                 const double prev = e.shiftCents[(size_t) (k - dir)];
-                const double lim = (k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k])) ? slewOrn : 15.0;
+                const double lim = ((k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k])) || followed[(size_t) k]) ? slewOrn : 15.0;
                 e.shiftCents[(size_t) k] = std::clamp (e.shiftCents[(size_t) k], prev - lim, prev + lim);
             }
         }

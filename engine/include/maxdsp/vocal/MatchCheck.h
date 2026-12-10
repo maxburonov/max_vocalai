@@ -31,6 +31,7 @@ namespace maxdsp::vocal
         int steps = 0;                      // note-to-note steps found in the render
         int robots = 0;
         std::vector<CheckMark> marks;       // by time
+        std::vector<double> renderCents;    // the render's own pitch per 5 ms hop (0 = unvoiced), as tracked for the check
         bool ok = false;
     };
 

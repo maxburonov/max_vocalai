@@ -72,6 +72,12 @@ namespace maxdsp::vocal
         bool tuneByKey = true;          // a note where the reference is silent is cleaned by the song's key (off: left as sung)
         bool partOrnaments = true;      // an ornament covering part of a note is taken over where the singer sings it too
         double driftCapCents = 5.0;     // the slow wander left inside a note after Steady is held to about this (0 = off)
+        double follow = 0.0;            // 0..1 (the online service: 1): after the note-by-note tuning and the ornaments, wherever
+                                        // the render's line is still more than a listener lets pass (12-30 c) from the
+                                        // reference's line over the lined-up time it goes onto that line - runs, turns and
+                                        // ways into a note sung another way, short notes "kept"; a held note's own vibrato
+                                        // stays (VocalMatch.cpp, "Follow"). 0 = off (Max Studio: the singer's own way stays)
+        std::vector<double>* followLineOut = nullptr;   // (research) per hop the line Follow heads for (cents, 0 = none)
         bool toReferenceKey = false;    // the vocal sings in another key than the reference (MatchAnalysis::keyShiftCents):
                                         // off = it keeps its own key (the beat it was sung to) and follows the reference
                                         // moved by that much; on = the whole vocal is moved into the reference's key
@@ -204,6 +210,18 @@ namespace maxdsp::vocal
     // a time warp of the same length: output time -> input time through the anchors (linear between them), done with
     // WSOLA on `guide` (25 ms windows, +-6 ms search); every channel takes the guide's grain positions, so they stay together
     std::vector<Signal> timeWarp (const Signal& guide, const std::vector<Signal>& channels, const std::vector<TimingAnchor>& anchors);
+
+    // How close a take is to the reference's line: the share of the hops (the vocal, the reference at the lined-up time
+    // and the take all voiced) whose pitch is within `withinCents` of the reference's there, in the vocal's octave and
+    // key - a tracker's octave slip folded out. `takeCents`: the take's own pitch per hop of the analysis (0 = unvoiced),
+    // on the vocal's timeline (a render without Timing); before = the vocal itself, the same hops.
+    struct MatchAccuracy { double before = 0.0, after = 0.0; int hops = 0; };
+    MatchAccuracy matchAccuracy (const MatchAnalysis& a, const std::vector<double>& takeCents, double withinCents = 25.0);
+
+    // the tracker's stray frames taken out of a pitch track (octave slips folded back, pieces at the tracker's floor and
+    // lone blips unvoiced, short holes inside the voice bridged); analyseMatch does it to both voices. Returns the
+    // number of frames changed.
+    int repairTrack (F0Track& track);
 
     // the pieces, for the tests and the training tool
     NoteFeatures noteFeatures (const MatchAnalysis& a, int index);

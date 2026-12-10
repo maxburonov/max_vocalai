@@ -104,7 +104,7 @@ uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang:
  working:"Ishlanyapti...",st_converting:"Fayllar tayyorlanyapti",st_waiting:"Navbatda",st_analysing:"Ovozlar tahlil qilinyapti",st_rendering:"Ovoz tuzatilyapti",
  queue:"Navbatda: ",before:"Oldin",after:"Keyin",dl:"Tuzatilgan ovozni yuklab olish",again:"Boshqa juftlik",found:"Nima topildi",places:"Tinglab ko'rish kerak joylar",
  places_note:"Dastur xavotirli deb topgan joylar. Ustiga bosing: o'sha joydan eshitasiz. Natijani doim quloq bilan tekshiring.",
- key:"Kalit",notes:"Nota",tuned:"tuzatildi",kept:"ataylab qoldirildi",harmony:"harmoniya","in tune":"toza edi","no reference":"originalda yo'q",
+ acc:"Originalga yaqinlik (25 sent ichida)",key:"Kalit",notes:"Nota",tuned:"tuzatildi",kept:"ataylab qoldirildi",harmony:"harmoniya","in tune":"toza edi","no reference":"originalda yo'q",
  off_grid:"nota qatordan chiqqan",crackle:"chirsillash",robot:"robot kabi qadam",none:"Xavotirli joy topilmadi.",took:"Vaqt",sec:"son.",
  upfail:"Yuklashda xato: ",net:"Aloqa xatosi"},
 ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузите два выделенных вокала: свой и оригинальный. Ваш голос будет подстроен под оригинал.",
@@ -113,7 +113,7 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  working:"Обработка...",st_converting:"Готовим файлы",st_waiting:"В очереди",st_analysing:"Анализ голосов",st_rendering:"Подстройка голоса",
  queue:"В очереди: ",before:"До",after:"После",dl:"Скачать обработанный голос",again:"Другая пара",found:"Что найдено",places:"Места, которые стоит послушать",
  places_note:"Места, которые программа сочла сомнительными. Нажмите: прослушаете с этого места. Результат всегда проверяйте на слух.",
- key:"Тональность",notes:"Нот",tuned:"исправлено",kept:"оставлено намеренно",harmony:"гармония","in tune":"были чистыми","no reference":"нет в оригинале",
+ acc:"Близость к оригиналу (в пределах 25 центов)",key:"Тональность",notes:"Нот",tuned:"исправлено",kept:"оставлено намеренно",harmony:"гармония","in tune":"были чистыми","no reference":"нет в оригинале",
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
  upfail:"Ошибка загрузки: ",net:"Ошибка связи"}};
 let L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz"),S=null,files={},job=null,poll=null,place="after",report=null;
@@ -150,7 +150,7 @@ function render(s){
 function done(s){report=s.report;show("s_res");place="after";setupAudio();showReport()}
 function showReport(){
  const r=report;if(!r)return;const n=r.notes||{};
- const chips=[[t("key"),r.key],[t("notes"),n.total]];for(const k of["tuned","in tune","kept","harmony","no reference"])if(n[k])chips.push([t(k),n[k]]);
+ const chips=[];if(r.accuracy&&r.accuracy.hops)chips.push([t("acc"),Math.round(r.accuracy.before*100)+" % → "+Math.round(r.accuracy.after*100)+" %"]);chips.push([t("key"),r.key],[t("notes"),n.total]);for(const k of["tuned","in tune","kept","harmony","no reference"])if(n[k])chips.push([t(k),n[k]]);
  chips.push([t("took"),Math.round(S&&S.seconds||r.seconds_taken)+" "+t("sec")]);
  $("stats").innerHTML=chips.map(c=>`<span class=chip>${c[0]}: <b>${c[1]}</b></span>`).join("");
  const p=r.places_to_listen||[];

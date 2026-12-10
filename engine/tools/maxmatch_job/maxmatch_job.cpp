@@ -2,13 +2,16 @@
 //   The worker of the planned online service (and a handy command by itself): the customer's separated vocal and the
 //   reference vocal go in; out come  <outdir>/tuned.wav  (the vocal tuned toward the reference: same channels as the
 //   input, 24 bit) and  <outdir>/report.json  (what was found, what was checked, the places to listen to).
-//   The same engine as Match to Reference in the DAW (maxdsp/vocal), default settings. Progress goes to stderr as
+//   The same engine as Match to Reference in the DAW (maxdsp/vocal), default settings plus Follow (the render goes all
+//   the way onto the reference's line; report.json "accuracy": the share of the sung hops within 25 c of the
+//   reference's line, before and after). Progress goes to stderr as
 //   "PROGRESS <0..100>" lines. Both files: same sample rate, both start together (the vocal is placed at the start of the reference).
 //   --timing: the gentle timing mode of the engine as well (writes tuned_timing.wav too).
 // Exit code 0 = done, 1 = failed (report.json then holds {"ok": false, "error": ...}).
 #include "maxdsp/vocal/MatchCheck.h"
 #include "maxdsp/vocal/VocalMatch.h"
 #include "maxdsp/vocal/WavIO.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <fstream>
@@ -47,14 +50,15 @@ int main (int argc, char** argv)
     if (v.sampleRate != r.sampleRate) return failWith (dir, "the two files must have the same sample rate (vocal " + std::to_string ((int) v.sampleRate) + " Hz, reference " + std::to_string ((int) r.sampleRate) + " Hz)");
     if (v.durationSeconds() < 3.0 || r.durationSeconds() < 3.0) return failWith (dir, "a file is shorter than 3 seconds");
 
-    std::vector<Signal> chans;     // every channel of the vocal (as the DAW does), the mono mix is the guide
-    for (int ch = 0; ch < 2; ++ch) { Signal c; if (readWav (vocalPath, c, ch, nullptr)) chans.push_back (c); }
+    std::vector<Signal> chans;     // every channel of the vocal (as the DAW does; a mono file stays mono), the mono mix is the guide
+    for (int ch = 0; ch < std::min (2, wavChannelCount (vocalPath)); ++ch) { Signal c; if (readWav (vocalPath, c, ch, nullptr)) chans.push_back (c); }
     if (chans.empty()) chans.push_back (v);
 
     int lastPct = -1;
     auto a = analyseMatch (v, r, [&] (double x) { const int p = (int) (x * 90); if (p != lastPct) { lastPct = p; std::fprintf (stderr, "PROGRESS %d\n", p); } return true; });
     a.refStartInVocal = 0.0;
     MatchSettings s;
+    s.follow = 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
     decideMatch (a, s);
     if (a.notes.empty()) return failWith (dir, "no sung notes were found in the vocal");
 
@@ -75,6 +79,7 @@ int main (int argc, char** argv)
     Signal mono = out[0];          // the check listens to the mono mix of the render
     if (out.size() > 1) for (size_t i = 0; i < mono.samples.size(); ++i) { float m = 0; for (auto& c : out) m += c.samples[i]; mono.samples[i] = m / (float) out.size(); }
     const auto ck = checkMatch (v, mono, a.tuningCents);
+    const auto acc = matchAccuracy (a, ck.renderCents);      // how close to the reference's line, before and after
     std::fprintf (stderr, "PROGRESS 100\n");
 
     const double secs = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
@@ -85,7 +90,8 @@ int main (int argc, char** argv)
       << ",\n  \"notes\": { \"total\": " << a.notes.size();
     for (auto& kv : count) j << ", \"" << esc (kv.first) << "\": " << kv.second;
     j << " },\n  \"check\": { \"steady_stretches\": " << ck.steadyStretches << ", \"off_grid_stretches\": " << ck.falshStretches << ", \"off_grid_share\": " << ck.falshShare
-      << ", \"crackles\": " << ck.crackles << ", \"steps\": " << ck.steps << ", \"robot_steps\": " << ck.robots << " },\n  \"places_to_listen\": [";
+      << ", \"crackles\": " << ck.crackles << ", \"steps\": " << ck.steps << ", \"robot_steps\": " << ck.robots << " },\n"
+      << "  \"accuracy\": { \"within_cents\": 25, \"before\": " << acc.before << ", \"after\": " << acc.after << ", \"hops\": " << acc.hops << " },\n  \"places_to_listen\": [";
     for (size_t i = 0; i < ck.marks.size(); ++i)
     {
         const auto& m = ck.marks[i];
