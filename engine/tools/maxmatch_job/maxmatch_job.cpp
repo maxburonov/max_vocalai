@@ -13,8 +13,10 @@
 #include "maxdsp/vocal/WavIO.h"
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <string>
 
@@ -69,34 +71,137 @@ int main (int argc, char** argv)
     std::map<std::string, int> count;
     for (auto& n : a.notes) ++count[decisionName (n.decision)];
 
-    s.timing = (timing && ! noRef) ? 1 : 0;       // gentle: note starts half way to the reference's
-    const auto out = renderMatchChannels (v, chans, a, s);
-    if (out.empty() || ! writeWavChannels (dir + "/tuned.wav", out, 24)) return failWith (dir, "could not write tuned.wav");
+    // the pitch first, on the vocal's own timeline: everything is checked, fixed and measured on that render; the
+    // timing (when asked for) is laid over it at the very end
+    const bool timingOn = timing && ! noRef;
+    s.timing = 0;
+    auto out = renderMatchChannels (v, chans, a, s);
+    if (out.empty()) return failWith (dir, "the render failed");
     std::fprintf (stderr, "PROGRESS 95\n");
 
-    Signal mono = out[0];          // the check listens to the mono mix of the render
-    if (out.size() > 1) for (size_t i = 0; i < mono.samples.size(); ++i) { float m = 0; for (auto& c : out) m += c.samples[i]; mono.samples[i] = m / (float) out.size(); }
-    const auto ck = checkMatch (v, mono, a.tuningCents);
-    const auto acc = (s.timing == 0 && ! noRef) ? matchAccuracy (a, ck.renderCents) : MatchAccuracy {};      // how close to the reference's line, before and after
+    // The check, and what it found fixed by the engine itself (as the DAW does, 2026-11-23): a held stretch off the
+    // scale is moved onto it, the shift is smoothed around a crackle; rendered and checked again - two rounds at most
+    // and only while it helps. The render with the fewest of the two is the one kept.
+    auto monoOf = [] (const std::vector<Signal>& o)
+    {
+        Signal m = o[0];
+        if (o.size() > 1) for (size_t i = 0; i < m.samples.size(); ++i) { float x = 0; for (auto& c : o) x += c.samples[i]; m.samples[i] = x / (float) o.size(); }
+        return m;
+    };
+    auto ck = checkMatch (v, monoOf (out), a.tuningCents, {}, &a.user);
+    const int found = ck.falshStretches + ck.crackles;
+    int rounds = 0;
+    std::vector<MatchSettings::Patch> patches;
+    {
+        auto cur = ck;
+        for (int round = 1; round <= 2 && cur.ok && cur.falshStretches + cur.crackles > 0; ++round)
+        {
+            std::fprintf (stderr, "PROGRESS %d\n", 95 + round);
+            for (auto& m : cur.marks)
+            {
+                if (m.kind == CheckMark::falsh) patches.push_back ({ m.time, m.time + 0.2, -m.value, 0 });
+                else if (m.kind == CheckMark::crackle) patches.push_back ({ m.time - 0.05, m.time + 0.05, 0.0, 1 });
+            }
+            auto s2 = s; s2.patches = &patches;
+            auto out2 = renderMatchChannels (v, chans, a, s2);
+            if (out2.empty()) break;
+            const auto ck2 = checkMatch (v, monoOf (out2), a.tuningCents, {}, &a.user);
+            if (! ck2.ok || ck2.falshStretches + ck2.crackles >= ck.falshStretches + ck.crackles) break;      // no better: the earlier render stays
+            ck = ck2; cur = ck2; rounds = round;
+            out = std::move (out2);
+        }
+    }
+    {
+        // the render's own pitch with the tracker's stray frames out (as the analysis does for both voices)
+        F0Track rt; rt.hopSeconds = a.user.hopSeconds; rt.frames.resize (ck.renderCents.size());
+        for (size_t k = 0; k < rt.frames.size(); ++k) { auto& f = rt.frames[k]; f.time = k * rt.hopSeconds; f.voiced = ck.renderCents[k] > 0; f.cents = ck.renderCents[k]; f.confidence = f.voiced ? 1.0 : 0.0; }
+        repairTrack (rt);
+        for (size_t k = 0; k < rt.frames.size(); ++k) ck.renderCents[k] = rt.frames[k].voiced ? rt.frames[k].cents : 0.0;
+    }
+    const int left = ck.falshStretches + ck.crackles;
+    const int robotsFound = ck.robots;
+    dropReferenceSteps (ck, a);          // a fast step that is the reference's own is no fault
+    const auto acc = noRef ? MatchAccuracy {} : matchAccuracy (a, ck.renderCents);
+    // Timing (gentle: note starts half way to the reference's), then the file
+    if (timingOn)
+    {
+        auto st = s; st.timing = 1;
+        const auto anchors = matchTiming (a, st, v.durationSeconds());
+        if (! anchors.empty()) out = timeWarp (monoOf (out), out, anchors);
+    }
+    if (! writeWavChannels (dir + "/tuned.wav", out, 24)) return failWith (dir, "could not write tuned.wav");
+    // peaks.json: the two waveforms for the page (min / max per column in thousandths of full scale), so the browser
+    // need not fetch and decode whole files for a picture (on the user's PC that decode failed, 2026-12-10)
+    {
+        const int cols = 4000;
+        std::ofstream pk (dir + "/peaks.json");
+        auto put = [&] (const char* name, const Signal& sig, bool last)
+        {
+            pk << "  \"" << name << "\": [";
+            const double per = (double) sig.samples.size() / cols;
+            for (int c = 0; c < cols; ++c)
+            {
+                float lo = 0, hi = 0;
+                const size_t i0 = (size_t) (c * per), i1 = std::min (sig.samples.size(), (size_t) ((c + 1) * per) + 1);
+                for (size_t i = i0; i < i1; ++i) { lo = std::min (lo, sig.samples[i]); hi = std::max (hi, sig.samples[i]); }
+                pk << (c ? "," : "") << (int) std::lround (std::clamp (lo, -1.0f, 1.0f) * 1000.0f) << "," << (int) std::lround (std::clamp (hi, -1.0f, 1.0f) * 1000.0f);
+            }
+            pk << "]" << (last ? "\n" : ",\n");
+        };
+        pk << "{\n  \"columns\": " << cols << ", \"seconds\": " << v.durationSeconds() << ",\n";
+        put ("vocal", v, false);
+        put ("tuned", monoOf (out), true);
+        pk << "}\n";
+    }
     std::fprintf (stderr, "PROGRESS 100\n");
 
+    // curves.json: the three pitch lines every 10 ms for the page's pitch lane (cents, 0 = no voice): the vocal, the
+    // reference at the lined-up time in the vocal's octave and key, and the render's own pitch as the check tracked
+    // it (before Timing, on the vocal's own timeline); and the notes with what was decided for each.
+    {
+        std::ofstream c (dir + "/curves.json");
+        const size_t n = a.user.frames.size();
+        auto line = [&] (const char* name, const std::function<double (size_t)>& at, bool last)
+        {
+            c << "  \"" << name << "\": [";
+            for (size_t k = 0; k < n; k += 2) c << (k ? "," : "") << (long) std::lround (at (k));
+            c << "]" << (last ? "\n" : ",\n");
+        };
+        c << "{\n  \"hop\": " << 2.0 * a.user.hopSeconds << ", \"tuning_cents\": " << a.tuningCents << ",\n";
+        line ("vocal", [&] (size_t k) { return a.user.frames[k].voiced ? a.user.frames[k].cents : 0.0; }, false);
+        line ("reference", [&] (size_t k)
+        {
+            if (noRef || k >= a.refFrameOfUser.size()) return 0.0;
+            const long rk = std::lround (a.refFrameOfUser[k]);
+            return (rk >= 0 && rk < (long) a.ref.frames.size() && a.ref.frames[(size_t) rk].voiced) ? a.ref.frames[(size_t) rk].cents + a.octaveCents : 0.0;
+        }, false);
+        line ("tuned", [&] (size_t k) { return k < ck.renderCents.size() ? ck.renderCents[k] : 0.0; }, false);
+        c << "  \"notes\": [";
+        for (size_t i = 0; i < a.notes.size(); ++i)
+        {
+            const auto& m = a.notes[i];
+            c << (i ? "," : "") << "[" << m.note.start << "," << m.note.end << ",\"" << decisionName (m.decision) << "\"," << (long) std::lround (m.userCents) << "," << (long) std::lround (m.targetCents) << "]";
+        }
+        c << "]\n}\n";
+    }
     const double secs = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
     std::ofstream j (dir + "/report.json");
     j << "{\n  \"ok\": true, \"strength\": \"" << (natural ? "natural" : "strong") << "\",\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << r.durationSeconds()
       << ",\n  \"seconds_taken\": " << secs << ",\n  \"key\": \"" << esc (a.keyName()) << "\", \"tuning_cents\": " << a.tuningCents
       << ", \"octave_cents\": " << a.octaveCents << ", \"key_shift_cents\": " << a.keyShiftCents
-      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"timing\": " << (s.timing ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost
+      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost
       << ",\n  \"notes\": { \"total\": " << a.notes.size();
     for (auto& kv : count) j << ", \"" << esc (kv.first) << "\": " << kv.second;
     j << " },\n  \"check\": { \"steady_stretches\": " << ck.steadyStretches << ", \"off_grid_stretches\": " << ck.falshStretches << ", \"off_grid_share\": " << ck.falshShare
-      << ", \"crackles\": " << ck.crackles << ", \"steps\": " << ck.steps << ", \"robot_steps\": " << ck.robots << " },\n"
+      << ", \"crackles\": " << ck.crackles << ", \"steps\": " << ck.steps << ", \"robot_steps\": " << ck.robots << ", \"robot_steps_before_sorting\": " << robotsFound << " },\n"
+      << "  \"self_repair\": { \"found\": " << found << ", \"left\": " << left << ", \"rounds\": " << rounds << " },\n"
       << "  \"accuracy\": { \"within_cents\": 25, \"before\": " << acc.before << ", \"after\": " << acc.after << ", \"hops\": " << acc.hops << " },\n  \"places_to_listen\": [";
     for (size_t i = 0; i < ck.marks.size(); ++i)
     {
         const auto& m = ck.marks[i];
         j << (i ? ", " : "") << "\n    { \"time\": " << m.time << ", \"kind\": \"" << (m.kind == CheckMark::falsh ? "off_grid" : m.kind == CheckMark::crackle ? "crackle" : "robot") << "\", \"value\": " << m.value << " }";
     }
-    j << "\n  ],\n  \"files\": [\"tuned.wav\"]\n}\n";
+    j << "\n  ],\n  \"files\": [\"tuned.wav\"" << ", \"curves.json\", \"peaks.json\"]\n}\n";
     std::printf ("done in %.0f s: %s, %zu notes, tuned.wav + report.json in %s\n", secs, a.keyName().c_str(), a.notes.size(), dir.c_str());
     return 0;
 }

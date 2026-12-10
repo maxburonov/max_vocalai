@@ -7,6 +7,7 @@
 //            surroundings where the input has none within 3 ms (tools/vocalmatch/impulses.py)
 //   robot    a step between two notes (>= 80 c within 250 ms) that the render makes in less than half the time the
 //            singer's own step took (tools/vocalmatch/rise.py's step finder, render against input)
+#include "maxdsp/vocal/PYin.h"
 #include "maxdsp/vocal/Signal.h"
 #include <functional>
 #include <vector>
@@ -35,7 +36,14 @@ namespace maxdsp::vocal
         bool ok = false;
     };
 
+    // the note-to-note steps of a pitch track (>= 80 c within 250 ms between two voiced stretches of 60 ms): when, and
+    // the time from 10 % to 90 % of the way
+    struct PitchStep { double time = 0.0, ms = 0.0; };
+    std::vector<PitchStep> pitchSteps (const F0Track& track);
+
     // input: the vocal before, render: after (same length, same rate); tuningCents: the song's tuning against A=440
     // progress 0..1, return false to cancel
-    MatchCheck checkMatch (const Signal& input, const Signal& render, double tuningCents, const std::function<bool (double)>& progress = {});
+    // inputTrack (optional): the vocal's own pitch track when the caller has it already (the analysis'), so it is not tracked again
+    MatchCheck checkMatch (const Signal& input, const Signal& render, double tuningCents, const std::function<bool (double)>& progress = {},
+                           const F0Track* inputTrack = nullptr);
 }

@@ -18,7 +18,7 @@ MAX_MB = int(os.environ.get("MM_MAX_MB", "300"))
 MAX_SECONDS = int(os.environ.get("MM_MAX_SECONDS", "600"))
 KEEP_HOURS = float(os.environ.get("MM_KEEP_HOURS", "24"))
 ALLOWED_EXT = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".aif", ".aiff", ".ogg"}
-SERVED = {"tuned.wav", "tuned_timing.wav", "vocal.wav", "reference.wav", "report.json"}
+SERVED = {"tuned.wav", "tuned_timing.wav", "vocal.wav", "reference.wav", "report.json", "curves.json", "peaks.json"}
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 
@@ -209,6 +209,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         b = json.dumps(obj).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(b)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -267,6 +268,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 code = 206
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")      # a customer's audio is never kept in a cache
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(end - start + 1))
         if code == 206:

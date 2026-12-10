@@ -1,5 +1,6 @@
 #include "maxdsp/vocal/VocalMatch.h"
 #include "maxdsp/vocal/HarmonicNet.h"
+#include "maxdsp/vocal/MatchCheck.h"
 #include "maxdsp/vocal/Units.h"
 #include <algorithm>
 #include <cmath>
@@ -1490,6 +1491,34 @@ namespace maxdsp::vocal
         return r;
     }
 
+    int dropReferenceSteps (MatchCheck& check, const MatchAnalysis& a)
+    {
+        if (a.ref.frames.empty() || a.refFrameOfUser.empty() || a.user.frames.empty()) return 0;
+        const auto steps = pitchSteps (a.ref);
+        const double hop = a.user.hopSeconds, rhop = a.ref.hopSeconds;
+        const int n = (int) a.user.frames.size(), w = std::max (1, (int) std::lround (0.1 / hop));
+        int dropped = 0;
+        std::vector<CheckMark> keep;
+        for (auto& m : check.marks)
+        {
+            bool natural = false;
+            if (m.kind == CheckMark::robot)
+            {
+                const int k = std::clamp ((int) std::lround (m.time / hop), 0, n - 1);
+                const double tr = refFrameAt (a, k) * rhop;
+                // how fast the reference's time runs against the vocal's around there
+                const int k0 = std::max (0, k - w), k1 = std::min (n - 1, k + w);
+                const double tempo = std::clamp ((refFrameAt (a, k1) - refFrameAt (a, k0)) * rhop / std::max (1e-9, (k1 - k0) * hop), 0.5, 2.0);
+                const PitchStep* best = nullptr;
+                for (auto& st : steps) if (std::abs (st.time - tr) <= 0.2 && (best == nullptr || std::abs (st.time - tr) < std::abs (best->time - tr))) best = &st;
+                if (best != nullptr && m.value >= 0.6 * best->ms / tempo - 4.0) natural = true;
+            }
+            if (natural) { ++dropped; --check.robots; } else keep.push_back (m);
+        }
+        check.marks = std::move (keep);
+        return dropped;
+    }
+
     void toggleMatchNote (MatchAnalysis& a, int index, const MatchSettings& s)
     {
         if (index < 0 || index >= (int) a.notes.size()) return;
@@ -1543,9 +1572,12 @@ namespace maxdsp::vocal
                 for (int k = k0 + in; k <= k1 - out; ++k)
                 {
                     double sum = 0; int c = 0;
+                    // (a frame over 70 c from the note's centre is not wander: the singer touches the next note - a turn, a
+                    // grace note. Counted in, it pulled the average up and the turn came out halved, between two notes:
+                    // the user's excerpt at 25.8 s, a touch of Db on a held C left 40-60 c sharp. 2026-12-10)
                     for (int q = std::max (k0 + in, k - half); q <= std::min (k1 - out, k + half); ++q)
-                        if (a.user.frames[(size_t) q].voiced) { sum += a.user.frames[(size_t) q].cents; ++c; }
-                    if (c < half) continue;
+                        if (a.user.frames[(size_t) q].voiced && std::abs (a.user.frames[(size_t) q].cents - m.userCents) <= 70.0) { sum += a.user.frames[(size_t) q].cents; ++c; }
+                    if (c < half || std::abs (a.user.frames[(size_t) k].cents - m.userCents) > 70.0) continue;
                     const double drift = sum / c - m.userCents;
                     // a note that follows the reference follows its slow line too (how the reference itself swells and
                     // settles inside the note; 200 ms average, so neither singer's vibrato counts); measured on the user's
@@ -1740,7 +1772,7 @@ namespace maxdsp::vocal
         //     counted from that note's target (reference centre -> our target: the song's degree), so the scale stays;
         //   - where the singer holds a note (the 150 ms average of his line moves under 30 c in 100 ms, outside the
         //     ornaments) it stays the note the tuning made of it, on the scale, with his own vibrato: only the
-        //     150 ms averages are compared and only another pitch moves it (from 35 c, all of it from 55 c);
+        //     150 ms averages are compared and only another pitch moves it (from 60 c, all of it from 85 c);
         //   - elsewhere under 12 c nothing moves, from 30 c on the whole difference goes (between: part of it); a
         //     difference that lasts under 25 ms is left (two lines crossing);
         //   - not followed: harmony notes, notes without a reference, a note held steadily another way for 150 ms or
@@ -1835,30 +1867,53 @@ namespace maxdsp::vocal
             // from where the whole difference goes
             std::vector<double> dev (n, 0.0), lo (n, 12.0), hi (n, 30.0);
             if (s.followLineOut != nullptr) s.followLineOut->assign (n, 0.0);
+            // first the plain difference of the two 12 ms lines, and where the singer holds a note
+            std::vector<double> raw (n, 0.0);
+            std::vector<char> valid (n, 0), heldAt (n, 0);
             for (long k = 0; k < (long) n; ++k)
             {
                 if (! can[(size_t) k] || apart[(size_t) k] || us[(size_t) k] <= 0 || rs[(size_t) k] <= 0) continue;
                 const bool inOrn = k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k]);
                 const double o = inOrn ? 0.0 : off[(size_t) k];
-                double d = us[(size_t) k] + e.shiftCents[(size_t) k] - (rs[(size_t) k] + o);
+                const double d = us[(size_t) k] + e.shiftCents[(size_t) k] - (rs[(size_t) k] + o);
                 if (std::abs (d) > 500.0) continue;
+                raw[(size_t) k] = d; valid[(size_t) k] = 1;
                 // a note the singer holds (the 150 ms average of his own line moves under 30 c in 100 ms, outside the
                 // ornaments, a note that follows the reference): it is a note, and the note-by-note tuning has put
                 // it on the song's scale - the reference's own slow bends are not laid over it (the user's second
                 // pair: the reference itself has 12 % of its steady 200 ms off the scale by 15 c and more, 6.5 % by
                 // 25 c; following its slow line there took the render's from 0.6 % to 3.8 % over 25 c). Only the
                 // 150 ms averages are compared, so the vibrato stays, and only a difference that is another pitch
-                // moves it (from 35 c, all of it from 55 c): the reference went to the next note while he held.
-                const bool held = sameNote[(size_t) k] && ! inOrn && k - w >= 0 && k + w < (long) n
-                               && usl[(size_t) (k - w)] > 0 && usl[(size_t) (k + w)] > 0 && usl[(size_t) k] > 0 && rsl[(size_t) k] > 0
-                               && std::abs (usl[(size_t) (k + w)] - usl[(size_t) (k - w)]) < 30.0;
-                if (held)
+                // moves it (from 60 c, all of it from 85 c): the reference went to the next note while he held. (35 / 55
+                // first: a bend of 50 c in the reference was still laid over a note held 20 c from its degree.)
+                heldAt[(size_t) k] = sameNote[(size_t) k] && ! inOrn && k - w >= 0 && k + w < (long) n
+                                  && usl[(size_t) (k - w)] > 0 && usl[(size_t) (k + w)] > 0 && usl[(size_t) k] > 0 && rsl[(size_t) k] > 0
+                                  && std::abs (usl[(size_t) (k + w)] - usl[(size_t) (k - w)]) < 30.0;
+                if (s.followLineOut != nullptr) (*s.followLineOut)[(size_t) k] = rs[(size_t) k] + o;
+            }
+            // ... but a swing of 75 c and more off the reference's line is no vibrato (the user's excerpt at 25.8 s: inside
+            // a held C one bump up to Db for 80 ms - its top stood still in the 150 ms average, so only the average was
+            // corrected and the bump stayed half way between the two notes, 40-60 c sharp). The whole swing - from where
+            // the lines part by 12 c to where they meet again - then follows the reference's line itself.
+            for (long k = 0; k < (long) n;)
+            {
+                if (! valid[(size_t) k] || std::abs (raw[(size_t) k]) <= 12.0) { ++k; continue; }
+                long q = k; double peak = std::abs (raw[(size_t) k]);
+                while (q + 1 < (long) n && valid[(size_t) (q + 1)] && std::abs (raw[(size_t) (q + 1)]) > 12.0) { ++q; peak = std::max (peak, std::abs (raw[(size_t) q])); }
+                if (peak >= 75.0) for (long j = k; j <= q; ++j) heldAt[(size_t) j] = 0;
+                k = q + 1;
+            }
+            for (long k = 0; k < (long) n; ++k)
+            {
+                if (! valid[(size_t) k]) continue;
+                double d = raw[(size_t) k];
+                if (heldAt[(size_t) k])
                 {
-                    d = usl[(size_t) k] + shs[(size_t) k] - (rsl[(size_t) k] + o);
-                    lo[(size_t) k] = 35.0; hi[(size_t) k] = 55.0;
+                    const bool inOrn = k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k]);
+                    d = usl[(size_t) k] + shs[(size_t) k] - (rsl[(size_t) k] + (inOrn ? 0.0 : off[(size_t) k]));
+                    lo[(size_t) k] = 60.0; hi[(size_t) k] = 85.0;
                 }
                 dev[(size_t) k] = d;
-                if (s.followLineOut != nullptr) (*s.followLineOut)[(size_t) k] = rs[(size_t) k] + o;
             }
             // a difference that lasts under 25 ms is two lines crossing, not a place to move
             const int minRun = std::max (1, (int) std::lround (0.025 / hop));
@@ -1932,14 +1987,31 @@ namespace maxdsp::vocal
         // second song - and the frames still over 50 c from the reference's shape fall from 23.9 to 19.6 %; at 60 c:
         // 18.2 %, 6 impulses - 30 taken as the smaller step until it has been heard)
         static const double slewOrn = researchEnv ("VM_SLEW") ? std::atof (researchEnv ("VM_SLEW")) : 30.0;   // (research switch)
+        // (with Follow 20 c: more places move at the fast limit then, and on the user's first song the check found 10 new
+        // crackles at 30 c against 5 at 20 c - the count of the engine before Follow; the frames over 25 c from the
+        // reference's line 11.3 -> 11.9 %. Smoothing the shift instead, 25-35 ms, left 9-10. 2026-12-10)
+        const double fastSlew = researchEnv ("VM_SLEW") ? slewOrn : (s.follow > 0.0 ? 20.0 : slewOrn);
         for (int pass = 0; pass < 2; ++pass)
         {
             const long from = pass == 0 ? 1 : (long) n - 2, to = pass == 0 ? (long) n : -1, dir = pass == 0 ? 1 : -1;
             for (long k = from; k != to; k += dir)
             {
                 const double prev = e.shiftCents[(size_t) (k - dir)];
-                const double lim = ((k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k])) || followed[(size_t) k]) ? slewOrn : 15.0;
+                const double lim = ((k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k])) || followed[(size_t) k]) ? fastSlew : 15.0;
                 e.shiftCents[(size_t) k] = std::clamp (e.shiftCents[(size_t) k], prev - lim, prev + lim);
+            }
+        }
+        {
+            static const int smoothHops = researchEnv ("VM_SHIFT_SMOOTH") ? std::atoi (researchEnv ("VM_SHIFT_SMOOTH")) : 0;   // (research switch)
+            if (smoothHops > 0)
+            {
+                const auto src = e.shiftCents;
+                for (long k = 0; k < (long) n; ++k)
+                {
+                    double sum = 0; int c = 0;
+                    for (long q = std::max (0L, k - smoothHops); q <= std::min ((long) n - 1, k + smoothHops); ++q) { sum += src[(size_t) q]; ++c; }
+                    e.shiftCents[(size_t) k] = sum / c;
+                }
             }
         }
         // Glide: the pitch the render sings never changes faster than the singer's own did around that place (robot-like steps

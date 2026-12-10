@@ -120,7 +120,14 @@ namespace maxdsp::vocal
         }
     }
 
-    MatchCheck checkMatch (const Signal& input, const Signal& render, double tuningCents, const std::function<bool (double)>& progress)
+    std::vector<PitchStep> pitchSteps (const F0Track& track)
+    {
+        std::vector<PitchStep> out;
+        for (auto& st : stepsOf (track)) out.push_back ({ st.time, st.ms });
+        return out;
+    }
+
+    MatchCheck checkMatch (const Signal& input, const Signal& render, double tuningCents, const std::function<bool (double)>& progress, const F0Track* inputTrack)
     {
         MatchCheck res;
         auto prog = [&] (double x) { return ! progress || progress (x); };
@@ -164,7 +171,7 @@ namespace maxdsp::vocal
         }
         // robot steps: the render's against the singer's own
         {
-            const auto ti = track (x, 0.25, 0.5);
+            const auto ti = inputTrack != nullptr ? *inputTrack : track (x, 0.25, 0.5);
             if (! prog (0.5)) return res;
             const auto sr1 = stepsOf (tr), si = stepsOf (ti);
             res.steps = (int) sr1.size();

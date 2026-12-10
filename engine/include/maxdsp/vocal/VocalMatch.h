@@ -218,6 +218,14 @@ namespace maxdsp::vocal
     struct MatchAccuracy { double before = 0.0, after = 0.0; int hops = 0; };
     MatchAccuracy matchAccuracy (const MatchAnalysis& a, const std::vector<double>& takeCents, double withinCents = 25.0);
 
+    // The check's "robot" marks sorted out with the reference at hand (MatchCheck knows only the vocal and the render): a
+    // step the render makes faster than the singer did is no fault when the reference makes that step as fast - it is
+    // the reference's own way into the note, which is what was asked for. A mark stays only when the render's step is
+    // also clearly faster than the reference's own there (under 0.6 of its time, the alignment's local tempo counted
+    // in) or the reference has no step there at all. Returns how many marks were taken off.
+    struct MatchCheck;
+    int dropReferenceSteps (MatchCheck& check, const MatchAnalysis& a);
+
     // the tracker's stray frames taken out of a pitch track (octave slips folded back, pieces at the tracker's floor and
     // lone blips unvoiced, short holes inside the voice bridged); analyseMatch does it to both voices. Returns the
     // number of frames changed.
