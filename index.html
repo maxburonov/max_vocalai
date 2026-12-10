@@ -61,11 +61,17 @@ button.main:disabled{background:var(--line);color:var(--faint);cursor:not-allowe
 .lanerow{position:relative;border-bottom:1px solid var(--line)}
 .lanerow:last-of-type{border-bottom:0}
 .lanerow canvas{height:104px}
-.lanerow{display:flex}.lanerow .th{width:112px;flex:none;border-right:1px solid var(--line);background:var(--panel);padding:10px 10px 10px 14px;position:relative;font-size:13px;font-weight:700}
+.lanerow{display:flex}.lanerow .th{width:150px;flex:none;border-right:1px solid var(--line);background:var(--panel);padding:10px 10px 10px 14px;position:relative;font-size:13px;font-weight:700}
 .lanerow .th::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
 .lanerow .th small{display:block;color:var(--dim);font:10px var(--mono);font-weight:400;margin-top:2px}
 .lanerow .cv{flex:1;position:relative;min-width:0}
-#ruler{margin-left:112px;width:calc(100% - 112px)!important}
+.mx{display:flex;align-items:center;gap:6px;margin-top:8px}
+.mx button{width:22px;height:20px;border-radius:4px;border:1px solid var(--line);background:#0a0c10;color:var(--dim);font:700 10px var(--mono);cursor:pointer;padding:0}
+.mx button.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.mx input{width:84px;accent-color:var(--c);height:14px}
+.addm{position:absolute;inset:4px 2px;border:1px dashed var(--line);border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px;cursor:pointer;background:none;width:calc(100% - 4px)}
+.addm:hover{color:var(--txt);border-color:var(--dim)}
+#ruler{margin-left:150px;width:calc(100% - 150px)!important}
 .lanerow .tag{position:absolute;left:8px;top:6px;font:600 10px var(--mono);letter-spacing:1.2px;padding:2px 7px;border-radius:4px;background:rgba(9,11,14,.8);border:1px solid var(--line);color:var(--dim);pointer-events:none;text-transform:uppercase}
 .lanerow.on .tag{color:var(--c);border-color:var(--c)}
 .lanerow .cv{opacity:.55;transition:opacity .15s}.lanerow.on .cv{opacity:1}.lanerow.on .th{background:var(--panel2)}
@@ -125,11 +131,12 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
     </div>
     <div class="tl" id="tl">
       <canvas id="ruler"></canvas>
-      <div class="lanerow" id="r_before" style="--c:var(--b)"><div class="th"><span data-t="before"></span><small>vocal</small></div><div class="cv"><canvas id="c_before"></canvas></div></div>
-      <div class="lanerow on" id="r_after" style="--c:var(--a)"><div class="th"><span data-t="after"></span><small>tuned</small></div><div class="cv"><canvas id="c_after"></canvas></div></div>
+      <div class="lanerow" id="r_before" style="--c:var(--b)"><div class="th"><span data-t="voice"></span><small data-t="before"></small></div><div class="cv"><canvas id="c_before"></canvas></div></div>
+      <div class="lanerow on" id="r_after" style="--c:var(--a)"><div class="th"><span data-t="voice"></span><small data-t="after"></small><div class="mx"><button id="m_voice" onclick="mute('voice')">M</button><input type="range" id="v_voice" min="0" max="100" value="100" oninput="vol()"></div></div><div class="cv"><canvas id="c_after"></canvas></div></div>
+      <div class="lanerow on" id="r_minus" style="--c:#ff4d8d"><div class="th"><span data-t="minus"></span><small data-t="minus_s"></small><div class="mx"><button id="m_minus" onclick="mute('minus')">M</button><input type="range" id="v_minus" min="0" max="100" value="70" oninput="vol()"></div></div><div class="cv"><canvas id="c_minus"></canvas><button class="addm" id="addm" onclick="event.stopPropagation();$('f_minus').click()" data-t="addminus"></button></div></div>
       <div id="head"></div>
     </div>
-    <audio id="au" preload="auto"></audio>
+    <audio id="au" preload="auto"></audio><audio id="au2" preload="auto"></audio><input type="file" id="f_minus" class="hide" accept="audio/*,.wav,.mp3,.m4a,.flac">
     <div class="acts"><a class="dl" id="dl" data-t="dl"></a><button class="again" onclick="again()" data-t="again"></button></div>
   </div>
   <div class="panel">
@@ -147,7 +154,7 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 <script>
 const T={
 uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang: o'zingizniki va original. Ovozingiz originalga moslab tuzatiladi.",
- strong:"Originalga yaqin",natural:"Tabiiyroq",o_timing:"Ritmni ham to'g'rilash",o_refkey:"Original tonalligiga ko'chirish",noref:"Original bo'lmasa ham bo'ladi: ovoz qo'shiq tonalligi bo'yicha tozalanadi.",shift:"Tonallik farqi",semi:"yarim ton",mode:"Rejim",m_noref:"originalsiz",m_timing:"ritm",tracks:"Treklar",drop:"Faylni shu yerga tashlang yoki bosing",
+ voice:"Ovoz",minus:"Minus",minus_s:"faqat tinglash uchun",addminus:"+ Minus (fonogramma) qo'shish: ovoz bilan birga eshitasiz",strong:"Originalga yaqin",natural:"Tabiiyroq",o_timing:"Ritmni ham to'g'rilash",o_refkey:"Original tonalligiga ko'chirish",noref:"Original bo'lmasa ham bo'ladi: ovoz qo'shiq tonalligi bo'yicha tozalanadi.",shift:"Tonallik farqi",semi:"yarim ton",mode:"Rejim",m_noref:"originalsiz",m_timing:"ritm",tracks:"Treklar",drop:"Faylni shu yerga tashlang yoki bosing",
  mine:"Mening ovozim",mine_s:"ajratilgan vokal, musiqasiz",orig:"Original vokal",orig_s:"reference, ajratilgan vokal",go:"Boshlash",
  limits:"wav, mp3, m4a, flac. Har fayl 10 daqiqagacha. Fayllar 24 soatdan keyin o'chiriladi.",
  working:"Ishlanyapti",st_converting:"Fayllar tayyorlanyapti",st_waiting:"Navbatda",st_analysing:"Ovozlar tahlil qilinyapti",st_rendering:"Ovoz tuzatilyapti",
@@ -157,7 +164,7 @@ uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang:
  off_grid:"nota qatordan chiqqan",crackle:"chirsillash",robot:"robot kabi qadam",none:"Xavotirli joy topilmadi.",took:"Vaqt",sec:"son.",
  upfail:"Yuklashda xato: ",net:"Aloqa xatosi"},
 ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузите два выделенных вокала: свой и оригинальный. Ваш голос будет подстроен под оригинал.",
- strong:"Ближе к оригиналу",natural:"Естественнее",o_timing:"Исправить и ритм",o_refkey:"Перенести в тональность оригинала",noref:"Можно и без оригинала: голос очищается по тональности песни.",shift:"Разница тональности",semi:"полутон.",mode:"Режим",m_noref:"без оригинала",m_timing:"ритм",tracks:"Дорожки",drop:"Перетащите файл сюда или нажмите",
+ voice:"Голос",minus:"Минус",minus_s:"только для прослушивания",addminus:"+ Добавить минус (фонограмму): слушать вместе с голосом",strong:"Ближе к оригиналу",natural:"Естественнее",o_timing:"Исправить и ритм",o_refkey:"Перенести в тональность оригинала",noref:"Можно и без оригинала: голос очищается по тональности песни.",shift:"Разница тональности",semi:"полутон.",mode:"Режим",m_noref:"без оригинала",m_timing:"ритм",tracks:"Дорожки",drop:"Перетащите файл сюда или нажмите",
  mine:"Мой голос",mine_s:"выделенный вокал, без музыки",orig:"Оригинальный вокал",orig_s:"референс, выделенный вокал",go:"Начать",
  limits:"wav, mp3, m4a, flac. До 10 минут каждый файл. Файлы удаляются через 24 часа.",
  working:"Обработка",st_converting:"Готовим файлы",st_waiting:"В очереди",st_analysing:"Анализ голосов",st_rendering:"Подстройка голоса",
@@ -167,7 +174,7 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
  upfail:"Ошибка загрузки: ",net:"Ошибка связи"}};
 let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz")}catch(_){}
-let S=null,files={},job=null,poll=null,place="after",report=null,peaks={},dur=0;
+let S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0;
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
 function setLang(l){L=l;try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
@@ -214,7 +221,7 @@ function showReport(){
  draw()}
 const au=()=>$("au");
 function setupAudio(){const a=au();a.src="/api/job/"+job+"/file/tuned.wav";place="after";ab("after",true);$("dl").href="/api/job/"+job+"/file/tuned.wav?dl=1";$("dl").setAttribute("download","tuned.wav");
- a.onloadedmetadata=()=>{dur=a.duration||dur;upd();draw()};a.ontimeupdate=upd;a.onended=()=>$("pp").innerHTML="&#9654;"}
+ a.onloadedmetadata=()=>{dur=a.duration||dur;upd();draw()};a.ontimeupdate=upd;a.onended=()=>{$("pp").innerHTML="&#9654;";sync()};a.onseeked=()=>sync(true);a.onpause=()=>sync();a.onplay=()=>{sync(true);tickHead()};vol()}
 function ab(w,quiet){const a=au(),was=!a.paused,pos=a.currentTime;place=w;
  $("b_before").classList.toggle("on",w=="before");$("b_after").classList.toggle("on",w=="after");
  $("r_before").classList.toggle("on",w=="before");$("r_after").classList.toggle("on",w=="after");
@@ -227,26 +234,48 @@ function jump(x){if(place!="after")ab("after");const a=au();const go=()=>{a.curr
 function upd(){const a=au(),c=a.currentTime||0,d=a.duration||dur||0;
  $("tm").textContent=(c/60|0)+":"+String(c%60|0).padStart(2,"0")+"."+((c*10|0)%10);$("td").textContent="/ "+mmss(d);
  const cv=$("c_after").parentNode;$("head").style.left=(cv.offsetLeft+(d?c/d*cv.clientWidth:0))+"px"}
-function tickHead(){upd();if(!au().paused)requestAnimationFrame(tickHead)}
+function tickHead(){upd();sync();if(!au().paused)requestAnimationFrame(tickHead);else sync()}
 // the waveforms: each file decoded once, min / max per pixel column
+// A WAV file read here (PCM 16 / 24 / 32 bit and 32-bit float): min / max per column, no browser decoder needed.
+function wavPeaks(buf,n){const d=new DataView(buf);if(d.byteLength<44||d.getUint32(0,false)!=0x52494646||d.getUint32(8,false)!=0x57415645)return null;
+ let p=12,fmt=0,ch=0,sr=0,bits=0,off=0,len=0;
+ while(p+8<=d.byteLength){const id=d.getUint32(p,false),l=d.getUint32(p+4,true);
+  if(id==0x666d7420){fmt=d.getUint16(p+8,true);ch=d.getUint16(p+10,true);sr=d.getUint32(p+12,true);bits=d.getUint16(p+22,true);if(fmt==0xFFFE&&l>=26)fmt=d.getUint16(p+32,true)}
+  else if(id==0x64617461){off=p+8;len=Math.min(l,d.byteLength-off);break}
+  p+=8+l+(l&1)}
+ if(!off||!ch||!sr||!((fmt==1&&(bits==16||bits==24||bits==32))||(fmt==3&&bits==32)))return null;
+ const bps=bits/8,fr=Math.floor(len/(bps*ch));if(!fr)return null;
+ const get=fmt==3?i=>d.getFloat32(i,true):bits==16?i=>d.getInt16(i,true)/32768:bits==24?i=>((d.getUint8(i)|d.getUint8(i+1)<<8|d.getInt8(i+2)<<16))/8388608:i=>d.getInt32(i,true)/2147483648;
+ const pk=new Float32Array(n*2),per=fr/n,st=Math.max(1,Math.floor(per/200));
+ for(let c=0;c<n;c++){let lo=0,hi=0;const a=Math.floor(c*per),b=Math.min(fr,Math.floor((c+1)*per)+1);
+  for(let j=a;j<b;j+=st){const v=get(off+j*bps*ch);if(v<lo)lo=v;if(v>hi)hi=v}pk[c*2]=lo;pk[c*2+1]=hi}
+ return{pk,dur:fr/sr}}
+async function bufPeaks(buf,n){const w=wavPeaks(buf,n);if(w)return w;
+ const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const a2=await ac.decodeAudioData(buf);ac.close&&ac.close();
+ const ch=a2.getChannelData(0),step=ch.length/n,pk=new Float32Array(n*2);
+ for(let i=0;i<n;i++){let lo=0,hi=0;const a=i*step|0,b=Math.min(ch.length,(i+1)*step|0);for(let j=a;j<b;j+=4){const v=ch[j];if(v<lo)lo=v;if(v>hi)hi=v}pk[i*2]=lo;pk[i*2+1]=hi}
+ return{pk,dur:a2.duration}}
 async function loadWave(which,name){
- const id=job;try{const r=await fetch("/api/job/"+id+"/file/"+name);const buf=await r.arrayBuffer();
-  const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const au2=await ac.decodeAudioData(buf);ac.close&&ac.close();
-  if(id!=job)return;const n=2000,ch=au2.getChannelData(0),ch2=au2.numberOfChannels>1?au2.getChannelData(1):null,step=ch.length/n,pk=new Float32Array(n*2);
-  for(let i=0;i<n;i++){let lo=0,hi=0;const a=i*step|0,b=Math.min(ch.length,(i+1)*step|0);
-   for(let j=a;j<b;j+=4){let v=ch[j];if(ch2)v=(v+ch2[j])/2;if(v<lo)lo=v;if(v>hi)hi=v}pk[i*2]=lo;pk[i*2+1]=hi}
-  peaks[which]=pk;if(!dur)dur=au2.duration;draw()}catch(_){}}
+ const id=job;try{const r=await fetch("/api/job/"+id+"/file/"+name);if(!r.ok)throw new Error("HTTP "+r.status);const w=await bufPeaks(await r.arrayBuffer(),2400);
+  if(id!=job)return;peaks[which]=w.pk;if(!dur)dur=w.dur;draw()}catch(e){console.error("waveform "+name+": "+e);waveErr[which]=String(e);draw()}}
+const au2=()=>$("au2");let minusOn=false,muted={voice:false,minus:false};
+$("f_minus").onchange=async e=>{const f=e.target.files[0];if(!f)return;const a=au2();if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(f);minusOn=true;$("addm").classList.add("hide");vol();
+ try{const w=await bufPeaks(await f.arrayBuffer(),2400);peaks.minus=w.pk;peaks.minusDur=w.dur}catch(x){waveErr.minus=String(x)}draw();sync(true)};
+function vol(){au().volume=muted.voice?0:$("v_voice").value/100;au2().volume=muted.minus?0:$("v_minus").value/100}
+function mute(k){muted[k]=!muted[k];$("m_"+k).classList.toggle("on",muted[k]);vol()}
+function sync(force){if(!minusOn)return;const a=au(),b=au2();if(force||Math.abs(b.currentTime-a.currentTime)>0.08){try{b.currentTime=Math.min(a.currentTime,(b.duration||1e9)-0.01)}catch(_){}}
+ if(a.paused!=b.paused){if(a.paused)b.pause();else if(a.currentTime<(b.duration||1e9))b.play().catch(()=>{})}}
 function fit(c){const r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=w*r||c.height!=h*r){c.width=w*r;c.height=h*r}const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
 function draw(){
  if($("s_res").classList.contains("hide"))return;
  const css=getComputedStyle(document.documentElement),col={before:css.getPropertyValue("--b").trim(),after:css.getPropertyValue("--a").trim()};
- const body={before:"#2f6fe8",after:"#0fb98a"},ink={before:"#dce8ff",after:"#dffff4"},nm={before:t("before"),after:t("after")};
- for(const k of["before","after"]){const[g,w,h]=fit($("c_"+k));const pk=peaks[k];
+ const body={before:"#2f6fe8",after:"#0fb98a",minus:"#d63a77"},ink={before:"#dce8ff",after:"#dffff4",minus:"#ffe3ee"},nm={before:t("before"),after:t("after"),minus:t("minus")};
+ for(const k of["before","after","minus"]){if(k=="minus"&&!minusOn){fit($("c_minus"));continue}const[g,w,h]=fit($("c_"+k));const pk=peaks[k];
   // the clip: a rounded body in the track's colour, its name on it, the waveform a light tint of the colour
-  const x0=2,y0=4,cw=w-4,chh=h-8,rad=5;g.fillStyle=body[k];g.beginPath();g.roundRect?g.roundRect(x0,y0,cw,chh,rad):g.rect(x0,y0,cw,chh);g.fill();
+  const x0=2,y0=4,cw=(k=="minus"&&dur&&peaks.minusDur?Math.min(1,peaks.minusDur/dur):1)*(w-4),chh=h-8,rad=5;g.fillStyle=body[k];g.beginPath();g.roundRect?g.roundRect(x0,y0,cw,chh,rad):g.rect(x0,y0,cw,chh);g.fill();
   g.fillStyle="rgba(0,0,0,.22)";g.beginPath();g.roundRect?g.roundRect(x0,y0,cw,16,[rad,rad,0,0]):g.rect(x0,y0,cw,16);g.fill();
   g.fillStyle="#fff";g.font="600 11px -apple-system,Segoe UI,sans-serif";g.fillText(nm[k],x0+8,y0+12);
-  if(!pk)continue;let mx=.05;for(let i=0;i<pk.length;i++)mx=Math.max(mx,Math.abs(pk[i]));
+  if(!pk){if(waveErr[k]){g.fillStyle="rgba(255,255,255,.8)";g.fillText(waveErr[k].slice(0,80),x0+8,y0+40)}continue}let mx=.05;for(let i=0;i<pk.length;i++)mx=Math.max(mx,Math.abs(pk[i]));
   const n=pk.length/2,top=y0+18,mid=top+(chh-20)/2,half=(chh-22)/2,cols=Math.max(2,Math.floor(cw)),hi=new Float32Array(cols),lo=new Float32Array(cols);
   for(let c=0;c<cols;c++){const a=c/cols*n|0,b=Math.max(a+1,(c+1)/cols*n|0);let l=0,u=0;for(let i=a;i<b&&i<n;i++){if(pk[i*2]<l)l=pk[i*2];if(pk[i*2+1]>u)u=pk[i*2+1]}
    let yt=mid-u/mx*half,yb=mid-l/mx*half;if(yb-yt<1){const m2=(yt+yb)/2;yt=m2-.5;yb=m2+.5}hi[c]=yt;lo[c]=yb}
@@ -259,11 +288,11 @@ function draw(){
   for(const p of(report&&report.places_to_listen||[])){const x=p.time/d*w;g.beginPath();g.moveTo(x-4,h-8);g.lineTo(x+4,h-8);g.lineTo(x,h-1);g.fill()}}
  upd()}
 $("tl").onclick=e=>{const a=au(),r=$("c_after").getBoundingClientRect(),d=a.duration||dur;if(!d)return;if(e.clientX<r.left&&!e.target.closest(".th"))return;
- const row=e.target.closest(".lanerow");if(row){const w=row.id=="r_before"?"before":"after";if(w!=place){const p=Math.max(0,(e.clientX-r.left)/r.width*d);ab(w);if(e.target.closest(".th"))return;au().addEventListener("loadedmetadata",()=>{au().currentTime=p;upd()},{once:true});return}}
+ const row=e.target.closest(".lanerow");if(e.target.closest(".mx"))return;if(row&&row.id!="r_minus"){const w=row.id=="r_before"?"before":"after";if(w!=place){const p=Math.max(0,(e.clientX-r.left)/r.width*d);ab(w);if(e.target.closest(".th"))return;au().addEventListener("loadedmetadata",()=>{au().currentTime=p;upd()},{once:true});return}}
  if(e.target.closest(".th"))return;a.currentTime=Math.max(0,(e.clientX-r.left)/r.width*d);upd()};
 window.addEventListener("resize",draw);
 document.addEventListener("keydown",e=>{if(e.code=="Space"&&!$("s_res").classList.contains("hide")&&e.target.tagName!="BUTTON"){e.preventDefault();toggle()}});
-async function again(){if(job)fetch("/api/job/"+job,{method:"DELETE"}).catch(()=>{});job=null;S=null;report=null;files={};peaks={};clearInterval(poll);au().pause();$("pp").innerHTML="&#9654;";
+async function again(){if(job)fetch("/api/job/"+job,{method:"DELETE"}).catch(()=>{});job=null;S=null;report=null;files={};peaks={};waveErr={};clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
  for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t("drop");$("f_"+k).value=""}$("go").disabled=true;show("s_up")}
 setLang(L);show("s_up");
 </script>
