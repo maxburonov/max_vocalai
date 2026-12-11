@@ -414,6 +414,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 line = "%s %d" % (cmd, int(body["index"]))
             elif cmd == "vibrato":
                 line = "vibrato %d %.3f" % (int(body["index"]), float(body["keep"]))
+            elif cmd == "drift":
+                line = "drift %d %.3f" % (int(body["index"]), float(body["keep"]))
             elif cmd == "formant":
                 line = "formant %d %d" % (int(body["index"]), int(round(float(body["cents"]))))
             elif cmd == "gain":

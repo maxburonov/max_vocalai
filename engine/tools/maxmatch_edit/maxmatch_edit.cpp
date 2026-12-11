@@ -73,7 +73,8 @@ int main (int argc, char** argv)
     auto cur = renderMatchChannels (v, chans, a, s);
     if (cur.empty()) { fail ("the render failed"); return 1; }
     auto writeOut = [&] { writeWavChannels (dir + "/tuned.wav", cur, 24); };
-    writeOut();
+    // (opening the editor does not touch tuned.wav: the user's result - with Timing, if it had it - stays as it is
+    // until the first edit; the editor works on the pitch render from then on)
 
     const double sr = v.sampleRate, hop = a.user.hopSeconds;
 
@@ -106,7 +107,7 @@ int main (int argc, char** argv)
             const int asSung = c > 0 && mid / c < 1.0 ? 1 : 0;
             o << (i ? "," : "") << "[" << m.note.start << "," << m.note.end << ",\"" << decisionName (m.decision) << "\","
               << (long) std::lround (m.userCents) << "," << (long) std::lround (m.targetCents) << "," << asSung
-              << "," << m.vibrato << "," << (long) std::lround (m.formantShift) << "," << m.gain << "]";
+              << "," << m.vibrato << "," << (long) std::lround (m.formantShift) << "," << m.gain << "," << m.drift << "]";
         }
         o << "]"; out = o.str();
     };
@@ -143,7 +144,7 @@ int main (int argc, char** argv)
         if (cmd == "quit") break;
         if (cmd == "reset")
         {
-            for (size_t i = 0; i < a.notes.size(); ++i) { a.notes[i].manualCents = std::numeric_limits<double>::quiet_NaN(); a.notes[i].userChoice = false; a.notes[i].vibrato = 1.0; a.notes[i].formantShift = 0.0; a.notes[i].gain = 0.0; }
+            for (size_t i = 0; i < a.notes.size(); ++i) { a.notes[i].manualCents = std::numeric_limits<double>::quiet_NaN(); a.notes[i].userChoice = false; a.notes[i].vibrato = 1.0; a.notes[i].drift = 1.0; a.notes[i].formantShift = 0.0; a.notes[i].gain = 0.0; }
             a.manualRegions.clear();
             decideMatch (a, s);
             cur = renderMatchChannels (v, chans, a, s); writeOut();
@@ -154,8 +155,9 @@ int main (int argc, char** argv)
         int index = -1;
         if (cmd == "note")   { double cents = 0; if (! (in >> index >> cents)) { fail ("note <index> <cents>"); continue; } setMatchNoteTarget (a, index, cents, s); rerender (index); }
         else if (cmd == "toggle") { if (! (in >> index)) { fail ("toggle <index>"); continue; } toggleMatchNote (a, index, s); rerender (index); }
-        else if (cmd == "clear")  { if (! (in >> index)) { fail ("clear <index>"); continue; } if (index >= 0 && index < (int) a.notes.size()) { setMatchNoteVibrato (a, index, 1.0); setMatchNoteFormant (a, index, 0.0); setMatchNoteGain (a, index, 0.0); } clearMatchNoteTarget (a, index, s); rerender (index); }
+        else if (cmd == "clear")  { if (! (in >> index)) { fail ("clear <index>"); continue; } if (index >= 0 && index < (int) a.notes.size()) { setMatchNoteVibrato (a, index, 1.0); setMatchNoteDrift (a, index, 1.0); setMatchNoteFormant (a, index, 0.0); setMatchNoteGain (a, index, 0.0); } clearMatchNoteTarget (a, index, s); rerender (index); }
         else if (cmd == "vibrato") { double x = 1; if (! (in >> index >> x)) { fail ("vibrato <index> <keep 0..1>"); continue; } setMatchNoteVibrato (a, index, x); rerender (index); }
+        else if (cmd == "drift")   { double x = 1; if (! (in >> index >> x)) { fail ("drift <index> <keep 0..1>"); continue; } setMatchNoteDrift (a, index, x); rerender (index); }
         else if (cmd == "formant") { double x = 0; if (! (in >> index >> x)) { fail ("formant <index> <cents>"); continue; } setMatchNoteFormant (a, index, x); rerender (index); }
         else if (cmd == "gain")    { double x = 0; if (! (in >> index >> x)) { fail ("gain <index> <db>"); continue; } setMatchNoteGain (a, index, x); rerender (index); }
         else if (cmd == "region")  { double t0 = 0, t1 = 0, cents = 0; if (! (in >> t0 >> t1 >> cents)) { fail ("region <t0> <t1> <cents>"); continue; } setMatchRegion (a, t0, t1, cents, false); emitSpan (-1, t0, t1); }

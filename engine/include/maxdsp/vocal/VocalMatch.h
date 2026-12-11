@@ -117,6 +117,7 @@ namespace maxdsp::vocal
         double manualCents = std::numeric_limits<double>::quiet_NaN();   // dragged by hand to this centre (NaN = not)
         double targetCents = 0.0;       // where the centre goes (with MatchSettings::amount)
         double vibrato = 1.0;           // the editor: keep this much of the note's own wiggle around its line (1 = all, 0 = flat)
+        double drift = 1.0;             // the editor: keep this much of the note's slow drift (its 150 ms line off its centre; 0 = held level)
         double formantShift = 0.0;      // the editor: the note's timbre moved by hand, cents (+ brighter)
         double gain = 0.0;              // the editor: the note's level moved by hand, dB
         double shiftCents() const { return targetCents - userCents; }
@@ -202,6 +203,7 @@ namespace maxdsp::vocal
     void clearMatchNoteTarget (MatchAnalysis& a, int index, const MatchSettings& s);
     // the editor's extra moves (no re-deciding needed): keep part of a note's wiggle (0..1), move its timbre / level
     void setMatchNoteVibrato (MatchAnalysis& a, int index, double keep);
+    void setMatchNoteDrift (MatchAnalysis& a, int index, double keep);
     void setMatchNoteFormant (MatchAnalysis& a, int index, double cents);
     void setMatchNoteGain (MatchAnalysis& a, int index, double db);
     // a part of the song moved by hand (a piece cut out of a note and nudged): cents on top, over t0..t1. Replaces any

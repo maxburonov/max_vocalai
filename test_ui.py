@@ -45,11 +45,12 @@ try:
 
         # --- the hand editor: open it (analyses once, ~a minute), drag a note, undo ---
         pg.evaluate("au().pause(); au().currentTime=0; drawPitch()"); pg.wait_for_timeout(200)
-        pg.click('#e_on')
+        md5_before = pg.evaluate("fetch('/api/job/'+job+'/raw/tuned',{cache:'no-store'}).then(r=>r.arrayBuffer()).then(b=>b.byteLength+':'+new Uint8Array(b).slice(-4000).reduce((a,x)=>(a*31+x)>>>0,0))")
         for _ in range(120):
             if pg.evaluate("edit.on"): break
             pg.wait_for_timeout(1000)
-        chk(pg.evaluate("edit.on") and pg.is_visible('#e_tools'), "editor opens (ready)")
+        chk(pg.evaluate("edit.on") and pg.is_visible('#tools'), "the editor gets ready by itself (no button)")
+        chk(pg.evaluate("fetch('/api/job/'+job+'/raw/tuned',{cache:'no-store'}).then(r=>r.arrayBuffer()).then(b=>b.byteLength+':'+new Uint8Array(b).slice(-4000).reduce((a,x)=>(a*31+x)>>>0,0))") == md5_before, "opening the editor leaves the result file as it was")
         coord = pg.evaluate("""() => { if(!PM) return null;
             let best=-1,bl=0; for(let i=0;i<curves.notes.length;i++){const n=curves.notes[i];if(n[0]<PM.t0+0.15||n[1]>PM.t1-0.15)continue;if(n[1]-n[0]>bl){bl=n[1]-n[0];best=i}}
             if(best<0) return null; const n=curves.notes[best], r=document.getElementById('c_pitch').getBoundingClientRect();
@@ -72,19 +73,29 @@ try:
             nt = pg.evaluate("curves.notes[%d]" % ti); tm = (nt[0] + nt[1]) / 2
             p0 = px(nt[4], tm); pg.mouse.move(p0['x'], p0['y']); pg.mouse.down()
             sel = pg.evaluate("edit.sel")
-            chk(sel == ti and pg.is_visible('#e_insp'), "pressing a note selects it and shows the inspector")
+            chk(sel == ti and len(pg.evaluate("document.getElementById('e_sel').textContent")) > 3, "pressing a note selects it and shows its values")
             pre = pg.evaluate("curves.notes[%d][4]" % sel)
             p1 = px(pre - 250, tm); pg.mouse.move(p1['x'], p1['y'], steps=2); pg.mouse.up(); settle()
             chk(abs(pg.evaluate("curves.notes[%d][4]" % sel) - pre) > 80, "dragging a note changes its pitch")
-            before_blob = pg.evaluate("mem.after")
-            pg.evaluate("document.getElementById('e_vib').value=20; editVib(20)"); pg.wait_for_timeout(300); settle()
-            chk(pg.evaluate("curves.notes[%d][6]" % sel) < 0.5, "vibrato control reduces the note's wiggle")
-            pg.evaluate("editForm(60)"); settle()
-            chk(abs(pg.evaluate("curves.notes[%d][7]" % sel) - 60) < 2, "timbre (formant) control moves the note")
-            pg.evaluate("editGain(-1.5)"); settle()
-            chk(abs(pg.evaluate("curves.notes[%d][8]" % sel) + 1.5) < 0.2, "volume control moves the note")
+            def tool_drag(key, dy):
+                pg.keyboard.press(key); nt2 = pg.evaluate("curves.notes[%d]" % sel); q = px(nt2[4], (nt2[0] + nt2[1]) / 2)
+                pg.mouse.move(q['x'], q['y']); pg.mouse.down(); pg.mouse.move(q['x'], q['y'] + dy, steps=4)
+                live = pg.evaluate("edit.drag && edit.drag.moved ? fmtVal(edit.drag) : ''"); pg.mouse.up(); pg.wait_for_timeout(150); settle(); return live
+            live = tool_drag("2", 110)
+            chk(pg.evaluate("curves.notes[%d][6]" % sel) < 0.5 and "%" in live, "tool 2: dragging down on a note takes vibrato out (" + live + ")")
+            live = tool_drag("3", 110)
+            chk(pg.evaluate("curves.notes[%d][9]" % sel) < 0.5, "tool 3: dragging down flattens the drift (" + live + ")")
+            live = tool_drag("4", 40)
+            chk(pg.evaluate("curves.notes[%d][8]" % sel) < -1, "tool 4: dragging down lowers the level (" + live + ")")
+            live = tool_drag("5", -40)
+            chk(pg.evaluate("curves.notes[%d][7]" % sel) > 40, "tool 5: dragging up moves the timbre (" + live + ")")
+            pg.keyboard.press("Control+z"); pg.wait_for_timeout(150); settle()
+            chk(abs(pg.evaluate("curves.notes[%d][7]" % sel)) < 1, "Ctrl+Z undoes the last edit")
+            pg.keyboard.press("1")
             # cut the note in the middle and drag the 2nd piece up (fresh coords each time)
-            tc = pg.evaluate("(i)=>{const n=curves.notes[i];const tc=(n[0]+n[1])/2;edit.sel=i;addCut(i,tc);return tc;}", ti)
+            nt3 = pg.evaluate("curves.notes[%d]" % ti); tc = (nt3[0] + nt3[1]) / 2; pg.keyboard.press("6")
+            qc = px(nt3[4], tc); pg.mouse.click(qc['x'], qc['y']); pg.keyboard.press("1")
+            tc = pg.evaluate("(edit.cuts[%d]||[0])[0]" % ti)
             chk(pg.evaluate("!!edit.cuts[%d]" % ti), "a note can be cut into pieces")
             pg.evaluate("document.getElementById('c_pitch').scrollIntoView({block:'center'})"); settle(); pg.wait_for_timeout(200)
             n4 = pg.evaluate("curves.notes[%d][4]" % ti); segt = (tc + pg.evaluate("curves.notes[%d][1]" % ti)) / 2
@@ -93,9 +104,27 @@ try:
             q1 = px(n4 + 200, segt); pg.mouse.move(q1['x'], q1['y'], steps=2); pg.mouse.up(); settle()
             chk(pg.evaluate("Object.keys(edit.regionOff).length") > 0, "dragging a cut piece moves just that piece")
             pg.screenshot(path='/tmp/mmshots/8_edit.png', full_page=True)
+            off = pg.evaluate("""()=>{const out=[];const h=curves.hop;for(let i=0;i<curves.notes.length;i++){const n=curves.notes[i];const b=segBounds(i);
+                for(let si=0;si<b.length-1;si++){const cc=edit.cuts[i]?segC(i,b[si],b[si+1]):noteC(i);const v=[];for(let k=Math.round((b[si]+.05)/h);k<Math.round((b[si+1]-.05)/h);k++)if(curves.tuned[k]>0)v.push(curves.tuned[k]);
+                 if(v.length<5)continue;v.sort((x,y)=>x-y);out.push([i,si,Math.round(v[v.length>>1]-cc),b[si]])}}return out}""")
+            bad = [x for x in off if abs(x[2]) > 30]
+            print("   line vs block, worst:", sorted(off, key=lambda x: -abs(x[2]))[:5])
+            chk(len(bad) == 0, "the white line sits on its block (%d of %d pieces off by more than 30 c)" % (len(bad), len(off)))
             pg.evaluate("editReset()"); settle()
             chk(pg.evaluate("Object.keys(edit.cuts).length") == 0 and pg.evaluate("Object.keys(edit.regionOff).length") == 0, "reset clears every edit")
-        pg.click('#e_on'); pg.wait_for_timeout(300); chk(not pg.evaluate("edit.on") and not pg.is_visible('#e_tools'), "editor closes")
+        for _ in range(60):
+            if not pg.evaluate("edit.busy") and pg.evaluate("heldPos===null && au().readyState>0"): break
+            pg.wait_for_timeout(200)
+        cur0 = pg.evaluate("au().currentTime"); pg.keyboard.press("Space"); pg.wait_for_timeout(600);
+        chk(not pg.evaluate("au().paused"), "Space plays");
+        nn = pg.evaluate("curves.notes.findIndex(n=>n[0]>au().currentTime+1)")
+        pg.evaluate("(i)=>{edit.sel=i;sendEdit({cmd:'gain',index:i,db:-2})}", nn); pg.wait_for_timeout(200); settle()
+        for _ in range(30):
+            if pg.evaluate("heldPos===null"): break
+            pg.wait_for_timeout(100)
+        t_a = pg.evaluate("au().currentTime"); pg.wait_for_timeout(700)
+        chk(not pg.evaluate("au().paused") and pg.evaluate("au().currentTime") > t_a + 0.4, "an edit while playing: playback goes on")
+        pg.keyboard.press("Space"); pg.wait_for_timeout(200); chk(pg.evaluate("au().paused"), "Space stops")
         pg.set_input_files('#f_minus', R); pg.wait_for_timeout(1500)
         chk(pg.evaluate("minusOn && !!peaks.minus"), "minus added: waveform drawn")
         if pg.evaluate("au().paused"): pg.click('#pp')

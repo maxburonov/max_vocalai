@@ -1552,6 +1552,10 @@ namespace maxdsp::vocal
     {
         if (index >= 0 && index < (int) a.notes.size()) a.notes[(size_t) index].vibrato = std::clamp (keep, 0.0, 1.0);
     }
+    void setMatchNoteDrift (MatchAnalysis& a, int index, double keep)
+    {
+        if (index >= 0 && index < (int) a.notes.size()) a.notes[(size_t) index].drift = std::clamp (keep, 0.0, 1.0);
+    }
     void setMatchNoteFormant (MatchAnalysis& a, int index, double cents)
     {
         if (index >= 0 && index < (int) a.notes.size()) a.notes[(size_t) index].formantShift = std::clamp (cents, -1200.0, 1200.0);
@@ -2024,18 +2028,27 @@ namespace maxdsp::vocal
             const int win = std::max (1, (int) std::lround (0.075 / e.hopSeconds)), rmp = std::max (1, (int) std::lround (0.03 / e.hopSeconds));
             for (const auto& m : a.notes)
             {
-                if (m.vibrato >= 0.999) continue;
+                if (m.vibrato >= 0.999 && m.drift >= 0.999) continue;
                 const int k0 = std::max (0, m.note.firstFrame), k1 = std::min (m.note.lastFrame, (int) n - 1);
+                // Drift (the editor) is measured on the render's line as it stands (Steady has already taken some drift
+                // out - counted from the raw voice it would be taken out twice): its 150 ms line off its own centre
+                std::vector<double> rc ((size_t) (k1 - k0 + 1), 0.0); std::vector<char> rv ((size_t) (k1 - k0 + 1), 0);
+                std::vector<double> cc;
+                for (int k = k0; k <= k1; ++k) if (a.user.frames[(size_t) k].voiced)
+                { rc[(size_t) (k - k0)] = a.user.frames[(size_t) k].cents + e.shiftCents[(size_t) k]; rv[(size_t) (k - k0)] = 1; cc.push_back (rc[(size_t) (k - k0)]); }
+                if (cc.empty()) continue;
+                std::nth_element (cc.begin(), cc.begin() + (long) cc.size() / 2, cc.end());
+                const double centre = cc[cc.size() / 2];
                 for (int k = k0; k <= k1; ++k)
                 {
                     if (! a.user.frames[(size_t) k].voiced) continue;
-                    double sum = 0; int c = 0;
+                    double sum = 0, rsum = 0; int c = 0;
                     for (int q = std::max (k0, k - win); q <= std::min (k1, k + win); ++q)
-                        if (a.user.frames[(size_t) q].voiced) { sum += a.user.frames[(size_t) q].cents; ++c; }
+                        if (a.user.frames[(size_t) q].voiced) { sum += a.user.frames[(size_t) q].cents; rsum += rc[(size_t) (q - k0)]; ++c; }
                     if (c < 2) continue;
-                    const double dev = a.user.frames[(size_t) k].cents - sum / c;
+                    const double rline = rsum / c, dev = rc[(size_t) (k - k0)] - rline;   // both act on the line the user sees (the render), as in the editor
                     const double w = std::min ({ 1.0, (double) (k - k0 + 1) / rmp, (double) (k1 - k + 1) / rmp });
-                    e.shiftCents[(size_t) k] += w * (m.vibrato - 1.0) * dev;   // move the render toward the line by (1-vibrato) of the wiggle
+                    e.shiftCents[(size_t) k] += w * ((m.vibrato - 1.0) * dev + (m.drift - 1.0) * (rline - centre));   // (1-vibrato) of the wiggle, (1-drift) of the slow wander
                 }
             }
         }
@@ -2115,7 +2128,7 @@ namespace maxdsp::vocal
             std::vector<double> v;
             for (auto& m : a.notes)
             {
-                if (! std::isnan (m.manualCents) || m.userChoice || m.vibrato < 0.999) continue;
+                if (! std::isnan (m.manualCents) || m.userChoice || m.vibrato < 0.999 || m.drift < 0.999) continue;
                 const long k0 = std::max (0, m.note.firstFrame), k1 = std::min ((long) m.note.lastFrame, (long) n - 1);
                 v.clear();
                 for (long k = k0; k <= k1; ++k) if (e.sourceHz[(size_t) k] > 0.0) v.push_back (e.shiftCents[(size_t) k]);
