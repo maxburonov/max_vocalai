@@ -34,7 +34,7 @@ try:
         pg.evaluate("tsSeek('dy',%f)"%(ids[5][1]-0.3)); pg.wait_for_timeout(300)
         i=ids[6][0]
         bb=pg.locator('#dy_lane').bounding_box()
-        pos=pg.evaluate("(()=>{const s=TS.dy,n=s.data.notes[%d],P=s.PM;return [P.left+(((n[0]+n[1])/2)-P.t0)/(P.t1-P.t0)*(P.w-P.left), P.h-10-((n[2]+n[4])-P.lo)/(P.hi-P.lo)*(P.h-20)]})()"%i)
+        pos=pg.evaluate("(()=>{const s=TS.dy,n=s.data.notes[%d],P=s.PM;return [P.left+(((n[0]+n[1])/2)-P.t0)/(P.t1-P.t0)*(P.w-P.left), P.h-10-(n[4]-P.lo)/(P.hi-P.lo)*(P.h-20)]})()"%i)
         x=bb['x']+pos[0]; y=bb['y']+pos[1]
         pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.move(x,y-25,steps=5); pg.mouse.up(); pg.wait_for_timeout(4000)
         m=pg.evaluate("TS.dy.data.notes[%d][5]"%i); chk(m is not None,"manual gain set by drag (%s)"%m)
