@@ -183,7 +183,7 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
  <a class="logo" href="#/"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M3 16h4l2-7 3 14 3-18 3 16 2-8 2 3h7" stroke="#00e0a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span>MAX <i>MATCH</i></span></a>
  <div class="nav"><a href="#/" data-r="home" data-t="nav_home"></a><a href="#/projects" data-r="projects" data-t="nav_proj"></a></div>
  <div class="sp"></div>
- <div class="lang"><button id="l_uz" onclick="setLang('uz')">UZ</button><button id="l_ru" onclick="setLang('ru')">RU</button></div>
+ <div class="lang"><button id="l_uz" onclick="setLang('uz')">UZ</button><button id="l_ru" onclick="setLang('ru')">RU</button><button id="l_en" onclick="setLang('en')">EN</button></div>
 </div>
 <div class="wrap view hide" id="v_tune">
 <div class="cap" data-t="t1_cap"></div>
@@ -296,14 +296,14 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  acc:"Близость к оригиналу",key:"Тональность",notes:"Нот",tuned:"Исправлено",kept:"Оставлено",tunednote:"Исправленная нота",pitchline:"Питч",assung:"Не тронуто",sung:"Осталось нетронутым",harmony:"Гармония","in tune":"Были чистыми","no reference":"Нет в оригинале",
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
  upfail:"Ошибка загрузки: ",net:"Ошибка связи",t_pitch:"Питч",drift:"Дрейф",rendering:"Обработка…",cuthint2:"Разрезано: тяните части отдельно",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",note_i:"Нота",vibrato:"Вибрато",tembr:"Тембр",ovoz:"Громк.",cut:"Разрез",clearnote:"Сброс ноты",cutpick:"Сначала выберите ноту.",cuthint:"Нажмите на ноту в месте разреза.",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту · протяжка по пустому месту — выбрать несколько · Shift+клик — добавить · ↑↓ полутон (Shift 10 c) · ←→ нота · C в центр · R как спето, но чисто · S разрез · L петля · N след. место · 2× в центр · Delete авто",centre:"В центр",own_tt:"Выбранные ноты как спето, только середина на свой полутон (R)",own:"Как спето",nota_s:"нот",fwopen:"На весь экран",fwback:"Результат",dlshort:"↓ Скачать",strength:"Сила",loop:"Петля",nextplace:"След. место",nsel:" нот выбрано",selfirst:"Сначала выберите ноты (Ctrl+A — все)."}};
-let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz")}catch(_){}
+let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":(navigator.language||"").startsWith("en")?"en":"uz")}catch(_){}
 let memPatched=0,memBuf={},heldPos=null,S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,opening:false,tool:"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:100,loop:null,mq:null};
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
 function setLang(l){L=l;try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
  document.querySelectorAll("[data-t]").forEach(e=>{if(!(e.classList.contains("lane")&&e.parentNode.classList.contains("has")))e.textContent=t(e.dataset.t)});
  document.querySelectorAll("[data-tt]").forEach(e=>e.title=t(e.dataset.tt));
- $("l_uz").className=l=="uz"?"on":"";$("l_ru").className=l=="ru"?"on":"";
+ $("l_uz").className=l=="uz"?"on":"";$("l_ru").className=l=="ru"?"on":"";$("l_en").className=l=="en"?"on":"";
  if(report)showReport();if(job&&S&&S.status!="done")render(S)}
 function mmss(x){x=Math.max(0,x|0);return(x/60|0)+":"+String(x%60).padStart(2,"0")}
 function pick(k){$("f_"+k).click()}
@@ -685,20 +685,20 @@ async function again(){job=null;tuneOpened=null;S=null;report=null;files={};peak
  for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t("drop");$("f_"+k).value=""}$("go").disabled=true;show("s_up")}
 /* ===================== v5: the shell - routes, projects, the three tools ===================== */
 Object.assign(T.uz,{nav_home:"Studiya",nav_proj:"Loyihalarim",
- h_cap:"Ovoz ishlov berish · avtomatik + qo'lda",h_sub:"Vokalni tozalang, ko'saklar balandligini tekislang, double yasang. Har asbob alohida oynada, natija keyingisiga o'tadi.",
+ h_cap:"Ovoz ishlov berish · avtomatik + qo'lda",h_sub:"Vokalni tozalang, bo'laklar balandligini tekislang, double yasang. Har asbob alohida oynada, natija keyingisiga o'tadi.",
  c1:"Ovoz tembri buzilmaydi",c2:"Tiqir va robot tekshiriladi",c3:"Fayllar 24 soatda o'chadi",home_tools:"Asboblar",home_proj:"Oxirgi loyihalar",
  tl1:"Tozalash",tl1d:"Ovozni originalga yoki tonallikka moslab tuzatadi. Xohlagan notani qo'lda to'g'rilaysiz.",
- tl2:"Dinamika",tl2d:"Baland va past ko'saklarni bir-biriga biroz yaqinlashtiradi. Kompressor emas: qo'lda fader bilan tekislash o'rnida.",
+ tl2:"Dinamika",tl2d:"Baland va past bo'laklarni bir-biriga biroz yaqinlashtiradi. Kompressor emas: qo'lda fader bilan tekislash o'rnida.",
  tl3:"Double",tl3d:"Bitta tozalangan ovozdan 2-3 ta double yasaydi: har biri biroz boshqa vaqtda, balandlikda va tembrda.",
  open:"Ochish →",flow:"Tavsiya etilgan tartib",
- t1_cap:"1 · Tozalash",t2_cap:"2 · Dinamika",t2_h1:"Ko'sak balandligini tekislash",t2_sub:"Har bir ko'sak o'z balandligidan maqsadga biroz yaqinlashtiriladi. Kompressor emas: tezkor cho'qqilarga va tembrga tegmaydi.",
+ t1_cap:"1 · Tozalash",t2_cap:"2 · Dinamika",t2_h1:"Bo'lak balandligini tekislash",t2_sub:"Har bir bo'lak o'z balandligidan maqsadga biroz yaqinlashtiriladi. Kompressor emas: tezkor cho'qqilarga va tembrga tegmaydi.",
  t3_cap:"3 · Double",t3_h1:"Ovozdan double yasash",t3_sub:"Bitta tozalangan ovozdan 2-3 nusxa: har biri biroz boshqa vaqtda, balandlikda va tembrda, chap va o'ngga taqsimlangan.",
  set:"Sozlamalar",src_t:"Ovoz",src_s:"tozalangan vokal tavsiya etiladi, musiqasiz",pick:"Faylni shu yerga tashlang",pick2:"yoki kompyuterdan tanlang",other:"Boshqa fayl tanlash",srcfrom:"Oldingi bosqich natijasi",start:"Boshlash",
- s_amount:"Kuch",s_amount_d:"0 % tegmaydi, 100 % hamma ko'sak maqsadga boradi",s_max:"Eng ko'p o'zgarish",s_keep:"Qo'shiq frazalarini saqlash",s_keep_d:"Yuqori bo'lsa baland va past qismlar o'z o'rnida qoladi",
+ s_amount:"Kuch",s_amount_d:"0 % tegmaydi, 100 % hamma bo'lak maqsadga boradi",s_max:"Eng ko'p o'zgarish",s_keep:"Qo'shiq frazalarini saqlash",s_keep_d:"Yuqori bo'lsa baland va past qismlar o'z o'rnida qoladi",
  d_copies:"Nusxalar soni",d_timing:"Vaqt farqi",d_pitch:"Balandlik farqi",d_formant:"Tembr farqi",d_level:"Ovoz balandligi farqi",d_width:"Kenglik",d_copylevel:"Double asosiy ovozdan",
  d_main:"Asosiy",d_mix:"Double bilan",d_only:"Faqat double",again2:"Boshidan",back:"Sozlamalarni o'zgartirish",newvar:"Boshqa variant",
- r_spread:"Ko'saklar tarqalishi",r_moved:"Tegilgan ko'saklar",r_gain:"O'zgarish",r_hint:"Binafsha blokni tepaga yoki pastga torting: ko'sak balandligini qo'lda belgilaysiz. Ikki marta bosing: avtomatikka qaytadi.",r_busy:"Qayta ishlanmoqda…",
- lane_target:"umumiy maqsad",lane_note:"ko'sak",r_timing:"Vaqt farqi",r_pitch:"Balandlik farqi",r_corr:"Asosiy bilan o'xshashlik",r_meas:"o'lchandi",copy:"Nusxa",pl:"chap",pr:"o'ng",pc:"o'rta",
+ r_spread:"Bo'laklar tarqalishi",r_moved:"Tegilgan bo'laklar",r_gain:"O'zgarish",r_hint:"Binafsha blokni tepaga yoki pastga torting: bo'lak balandligini qo'lda belgilaysiz. Ikki marta bosing: avtomatikka qaytadi.",r_busy:"Qayta ishlanmoqda…",
+ lane_target:"umumiy maqsad",lane_note:"bo'lak",r_timing:"Vaqt farqi",r_pitch:"Balandlik farqi",r_corr:"Asosiy bilan o'xshashlik",r_meas:"o'lchandi",copy:"Nusxa",pl:"chap",pr:"o'ng",pc:"o'rta",
  n_dyn:"Dinamika →",n_dbl:"Double →",dl_dyn:"Tekislangan ovozni yuklab olish",dl_mix:"Double bilan yuklab olish",dl_only:"Faqat double yuklab olish",
  p_none:"Hali loyiha yo'q",p_new:"Yangi tozalash",k_tune:"Tozalash",k_dyn:"Dinamika",k_double:"Double",p_done:"TAYYOR",p_wk:"ISHLANYAPTI",p_er:"XATO",p_gone:"o'chgan",p_del:"O'chirilsinmi?",
  c_raw:"Xom ovoz",c_tune:"Tozalangan",c_dyn:"Tekislangan",c_dbl:"Double",h_proj_t:"Loyihalarim",h_proj_s:"Oxirgi ishlaringiz. Fayllar 24 soatdan keyin o'chadi."
@@ -939,6 +939,63 @@ function dbDraw(){const s=TS.db;if(!s.peaks||$("db_res").classList.contains("hid
  rows.forEach(([k,col],i)=>{const[g,w,h]=fit($("db_c"+i)),pk=s.peaks[k];if(!pk)return;const n=pk.length/2;g.fillStyle=col;for(let x=0;x<w;x++){const c=Math.min(n-1,Math.floor(x/w*n)),lo=pk[c*2]/1000,hi=pk[c*2+1]/1000;g.fillRect(x,h/2-hi*h/2,1,Math.max(1,(hi-lo)*h/2))}
   const a=$("db_au"),d=a.duration||0,hd=$("db_w"+i).querySelector("i.hd");hd.style.left=(d?(a.currentTime/d*w):0)+"px"})}
 Object.assign(T.uz,{h_h1:"Vokalni tozalang, tekislang, double qiling"});Object.assign(T.ru,{h_h1:"Очистите, выровняйте и удвойте вокал"});
+
+Object.assign(T.uz,{
+ working:"Ishlanmoqda",st_converting:"Fayllar tayyorlanmoqda",st_analysing:"Ovozlar tahlil qilinmoqda",st_rendering:"Ovoz tuzatilmoqda",
+ places_note:"Dastur shubhali deb topgan joylar. Ustiga bosing: ovoz o'sha joydan boshlab eshitiladi. Natijani doim quloq bilan tekshiring.",
+ none:"Shubhali joy topilmadi.",sec:"s",drift:"Siljish",keep_toggle:"Asl holicha / Tortish",kept:"Asl holicha qoldi",sung:"O'zgartirilmadi",assung:"O'zgartirilmadi",
+ robot:"robotsimon qadam",off_grid:"nota tizimdan chiqib ketgan",crackle:"chirsillash",pitch:"Pitch (nota chizig'i)",
+ edithint:"Notani torting · bo'sh joyda sudrash — bir nechtasini tanlash · Shift+bosish — qo'shish · ↑↓ yarim ton (Shift — 10 sent) · ←→ nota · C — markazga · R — asl holiga qaytarib tozalash · S — kesish · L — takrorlash · N — keyingi joy · 2× — markazga · Delete — avtomatik",
+ h_cap:"Ovozga ishlov berish · avtomatik va qo'lda",h_h1:"Vokalni tozalang, tekislang va dubl qiling",h_sub:"Vokalni tozalang, bo'laklar balandligini tekislang, dubl yarating. Har bir asbob alohida oynada ishlaydi, natija keyingisiga o'tadi.",
+ c2:"Chirsillash va robotlashish tekshiriladi",c3:"Fayllar 24 soatdan keyin o'chiriladi",
+ tl1d:"Ovozni original yoki qo'shiq tonalligi bo'yicha tuzatadi. Istalgan notani qo'lda to'g'rilash mumkin.",
+ tl2d:"Baland va past bo'laklarni bir-biriga biroz yaqinlashtiradi. Bu kompressor emas: qo'lda fader bilan tekislashning o'rnini bosadi.",
+ tl3:"Dubl",tl3d:"Bitta tozalangan ovozdan 2–3 dubl yaratadi: har biri vaqti, balandligi va tembri jihatidan biroz farq qiladi.",
+ t2_h1:"Bo'laklar balandligini tekislash",t2_sub:"Har bir bo'lakning balandligi maqsadli darajaga biroz yaqinlashtiriladi. Bu kompressor emas: tez cho'qqilarga va tembrga tegilmaydi.",
+ t3_cap:"3 · Dubl",t3_h1:"Ovozdan dubl yaratish",t3_sub:"Bitta tozalangan ovozdan 2–3 nusxa yaratiladi: har biri vaqti, balandligi va tembri bo'yicha biroz farq qiladi va chap hamda o'ng tomonga taqsimlanadi.",
+ src_s:"tozalangan vokal tavsiya etiladi (musiqasiz)",s_amount_d:"0 % — o'zgarishsiz; 100 % — barcha bo'laklar maqsadli darajaga keltiriladi",s_max:"Eng katta o'zgarish",s_keep:"Qo'shiq iboralarini saqlash",s_keep_d:"Qiymat yuqori bo'lsa, baland va past qismlar o'z o'rnida qoladi",
+ d_level:"Ovoz balandligi farqi",d_copylevel:"Dublning asosiy ovozga nisbati",d_mix:"Dubl bilan",d_only:"Faqat dubl",again2:"Qaytadan boshlash",
+ r_spread:"Bo'laklar tarqoqligi",r_moved:"O'zgartirilgan bo'laklar",r_hint:"Binafsha blokni yuqoriga yoki pastga torting: bo'lakning balandligi qo'lda belgilanadi. Ikki marta bosilsa, avtomatik holatga qaytadi.",
+ lane_note:"bo'lak",r_meas:"o'lchangan",n_dbl:"Dubl →",dl_mix:"Dubl bilan yuklab olish",dl_only:"Faqat dubl yuklab olish",
+ k_double:"Dubl",p_wk:"ISHLANMOQDA",p_gone:"o'chirilgan",c_dbl:"Dubl",h_proj_s:"So'nggi ishlaringiz. Fayllar 24 soatdan keyin o'chiriladi.",home_proj:"So'nggi loyihalar"
+});
+Object.assign(T.ru,{t3_cap:"3 · Дабл",
+ h_h1:"Очистите, выровняйте и удвойте вокал",h_sub:"Очистите вокал, выровняйте громкость фрагментов, сделайте дабл. Каждый инструмент работает в своём окне, результат переходит к следующему.",
+ tl2d:"Немного сближает громкие и тихие фрагменты. Это не компрессор: заменяет ручную подводку фейдера.",
+ t2_h1:"Выравнивание громкости фрагментов",t2_sub:"Громкость каждого фрагмента немного приближается к целевой. Это не компрессор: быстрые пики и тембр не затрагиваются.",
+ s_amount_d:"0 % — без изменений, 100 % — все фрагменты приводятся к цели",s_keep_d:"Чем выше, тем лучше сохраняются громкие и тихие части",
+ r_spread:"Разброс фрагментов",r_moved:"Изменённые фрагменты",r_hint:"Тяните фиолетовый блок вверх или вниз: громкость фрагмента задаётся вручную. Двойной щелчок — вернуть автоматическое значение.",lane_note:"фрагмент"});
+
+T.en={h1:"Clean a voice against the original",sub:"Upload two separated vocals: yours and the original. Your voice is tuned to follow the original.",
+ pitch:"Pitch (note lane)",voice:"Voice",minus:"Backing",minus_s:"for listening only",addminus:"+ Add backing track: listen together with the voice",strong:"Closer to the original",natural:"More natural",o_timing:"Fix the timing too (beta)",o_refkey:"Move to the original's key",noref:"The original is optional: the voice is cleaned to the song's key.",shift:"Key difference",semi:"semitones",mode:"Mode",m_noref:"no original",m_timing:"timing",tracks:"Tracks",drop:"Drop a file here or click",
+ mine:"My voice",mine_s:"separated vocal, no music",orig:"Original vocal",orig_s:"reference, separated vocal",go:"Start",
+ limits:"wav, mp3, m4a, flac. Up to 10 minutes per file. Files are deleted after 24 hours.",
+ working:"Working",st_converting:"Preparing the files",st_waiting:"Waiting in the queue",st_analysing:"Analysing the voices",st_rendering:"Tuning the voice",
+ queue:"In queue: ",before:"Before",after:"After",dl:"Download the tuned voice",again:"Another pair",found:"Result",places:"Places worth listening to",
+ places_note:"Places the program found doubtful. Click one to listen from there. Always check the result by ear.",
+ acc:"Closeness to the original",key:"Key",notes:"Notes",tuned:"Tuned",kept:"Left as sung",tunednote:"Tuned note",pitchline:"Pitch",assung:"Untouched",sung:"Left untouched",harmony:"Harmony","in tune":"Already in tune","no reference":"Not in the original",
+ off_grid:"note off the grid",crackle:"crackle",robot:"robotic step",none:"No doubtful places found.",took:"Time",sec:"s",
+ upfail:"Upload error: ",net:"Connection error",t_pitch:"Pitch",drift:"Drift",rendering:"Rendering…",cuthint2:"Cut: drag the pieces separately",edit:"✎ Edit",keep_toggle:"As sung / Pull",undo:"Undo",resetall:"Reset",note_i:"Note",vibrato:"Vibrato",tembr:"Timbre",ovoz:"Level",cut:"Cut",clearnote:"Reset note",cutpick:"Select a note first.",cuthint:"Click the note where it should be cut.",editprep:"Preparing the editor… (one moment)",edithint:"Drag a note · drag on empty space — select several · Shift+click — add · ↑↓ semitone (Shift — 10 cents) · ←→ note · C — centre · R — as sung, but clean · S — cut · L — loop · N — next place · 2× — centre · Delete — automatic",centre:"Centre",own_tt:"Selected notes return to what was sung, only the middle goes to its own semitone (R)",own:"As sung",nota_s:"notes",fwopen:"Full window",fwback:"Result",dlshort:"↓ Download",strength:"Strength",loop:"Loop",nextplace:"Next place",nsel:" notes selected",selfirst:"Select notes first (Ctrl+A — all).",
+ nav_home:"Studio",nav_proj:"My projects",
+ h_cap:"Voice processing · automatic and by hand",h_h1:"Clean, level and double your vocal",h_sub:"Clean the vocal, even out the level of its segments, create a double. Each tool has its own window and passes its result on to the next.",
+ c1:"The voice timbre stays intact",c2:"Checked for crackle and robotic sound",c3:"Files are deleted after 24 hours",home_tools:"Tools",home_proj:"Recent projects",
+ tl1:"Cleaning",tl1d:"Tunes the voice to the original or to the song's key. Any note can be corrected by hand.",
+ tl2:"Dynamics",tl2d:"Brings loud and quiet segments slightly closer together. Not a compressor: it takes the place of riding the fader by hand.",
+ tl3:"Double",tl3d:"Makes 2–3 doubles from one cleaned vocal, each slightly different in timing, pitch and timbre.",
+ open:"Open →",flow:"Suggested order",
+ t1_cap:"1 · Cleaning",t2_cap:"2 · Dynamics",t2_h1:"Levelling the segments",t2_sub:"The level of each segment moves slightly toward the target. Not a compressor: fast peaks and the timbre are left alone.",
+ t3_cap:"3 · Double",t3_h1:"Make a double from the voice",t3_sub:"2–3 copies of one cleaned vocal, each slightly different in timing, pitch and timbre, spread to the left and right.",
+ set:"Settings",src_t:"Voice",src_s:"a cleaned vocal is best (no music)",pick:"Drop the file here",pick2:"or choose it on your computer",other:"Choose another file",srcfrom:"Result of the previous step",start:"Start",
+ s_amount:"Amount",s_amount_d:"0 % — no change; 100 % — every segment goes to the target",s_max:"Largest change",s_keep:"Keep the song's phrasing",s_keep_d:"The higher it is, the more loud and quiet parts stay where they are",
+ d_copies:"Number of copies",d_timing:"Timing difference",d_pitch:"Pitch difference",d_formant:"Timbre difference",d_level:"Level difference",d_width:"Width",d_copylevel:"Double relative to the main voice",
+ d_main:"Main",d_mix:"With double",d_only:"Double only",again2:"Start over",back:"Change the settings",newvar:"Another variant",
+ r_spread:"Segment spread",r_moved:"Segments changed",r_gain:"Change",r_hint:"Drag a violet block up or down to set a segment's level by hand. Double-click to return to automatic.",r_busy:"Processing…",
+ lane_target:"overall target",lane_note:"segment",r_timing:"Timing difference",r_pitch:"Pitch difference",r_corr:"Similarity to the main voice",r_meas:"measured",copy:"Copy",pl:"left",pr:"right",pc:"centre",
+ n_dyn:"Dynamics →",n_dbl:"Double →",dl_dyn:"Download the levelled voice",dl_mix:"Download with double",dl_only:"Download double only",
+ p_none:"No projects yet",p_new:"New cleaning",k_tune:"Cleaning",k_dyn:"Dynamics",k_double:"Double",p_done:"DONE",p_wk:"WORKING",p_er:"ERROR",p_gone:"deleted",p_del:"Delete?",
+ c_raw:"Raw voice",c_tune:"Cleaned",c_dyn:"Levelled",c_dbl:"Double",h_proj_t:"My projects",h_proj_s:"Your latest work. Files are deleted after 24 hours."};
+// the Uzbek text follows the official Latin spelling: oʻ and gʻ (U+02BB)
+for(const k in T.uz)if(typeof T.uz[k]=="string")T.uz[k]=T.uz[k].replace(/([oOgG])'/g,"$1ʻ");
 buildShells();setLang(L);show("s_up");route();
 </script>
 </body>
