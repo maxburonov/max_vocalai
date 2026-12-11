@@ -16,7 +16,7 @@ try:
         b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         pg = b.new_page(viewport={'width': 1600, 'height': 1000}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text + ' @ ' + str(m.location.get('url'))) if m.type == 'error' else None); pg.on('response', lambda r: errs.append('%d %s' % (r.status, r.url)) if r.status >= 400 else None)
-        pg.goto("http://127.0.0.1:%d/" % port); pg.wait_for_timeout(300)
+        pg.goto("http://127.0.0.1:%d/#/tune" % port); pg.wait_for_timeout(300)
         chk(pg.is_disabled('#go'), "start disabled before files")
         pg.screenshot(path='/tmp/mmshots/1_empty.png')
         pg.set_input_files('#f_vocal', V); chk(not pg.is_disabled('#go'), "the vocal alone is enough to start (no reference)")
@@ -215,7 +215,7 @@ try:
         pg.click('#l_ru'); chk('Скачать' in pg.inner_text('#dl'), "RU language switch")
         pg.screenshot(path='/tmp/mmshots/5_ru.png', full_page=True)
         pg.click('#l_uz')
-        pg.click('#s_res .again'); pg.wait_for_timeout(500)
+        pg.click('#s_res button[onclick="again()"]'); pg.wait_for_timeout(500)
         chk(not pg.evaluate("document.getElementById('s_up').classList.contains('hide')") and pg.is_disabled('#go'), "'another pair' resets the form")
         # error path in the UI: a text file renamed .wav
         open(data + '/bad.wav', 'wb').write(b'not audio' * 500)

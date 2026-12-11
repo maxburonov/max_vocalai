@@ -123,16 +123,73 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 .places div:hover{background:var(--panel2)}
 .places b{font:600 13px var(--mono);color:var(--a);min-width:44px}.places span{color:var(--dim)}
 @media(max-width:620px){.lanerow .th{width:64px;padding:8px 6px 8px 10px;font-size:12px}#ruler{margin-left:64px;width:calc(100% - 64px)!important}.trk .hd{width:118px;padding:10px}.clock{font-size:17px;min-width:118px}.ab{margin-left:0;width:100%}.ab button{flex:1}.lanerow canvas{height:70px}}
+/* ---- v5: the tools, the home, the projects (design/Max Match v5 site.png) ---- */
+:root{--v:#7b5cff;--v2:#a08cff;--pink:#ff4d8a}
+.top{gap:26px;justify-content:flex-start}.top .sp{flex:1}
+.nav{display:flex;gap:4px}.nav a{color:var(--dim);text-decoration:none;font-size:13.5px;padding:15px 12px;border-bottom:2px solid transparent}.nav a:hover{color:var(--txt)}.nav a.on{color:var(--txt);font-weight:600;border-bottom-color:var(--a)}
+.logo{text-decoration:none;color:var(--txt)}
+.view.hide{display:none!important}
+.cap{font:700 10.5px var(--mono);letter-spacing:2.2px;color:var(--faint);text-transform:uppercase;margin-bottom:6px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:20px 0 28px}@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:46px;line-height:1.05;letter-spacing:-1.4px;margin:10px 0 14px;font-weight:800}.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:16px;color:var(--dim);max-width:560px;margin:0 0 20px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:12.5px;color:var(--dim);display:flex;gap:8px;align-items:center}.chip i{width:6px;height:6px;border-radius:50%;background:var(--a)}
+.demo{height:230px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#10141b,#0b0e13);position:relative;overflow:hidden}.demo canvas{position:absolute;inset:0;width:100%;height:100%}
+.lab{display:flex;align-items:center;gap:12px;margin:34px 0 14px}.lab .n{width:26px;height:26px;border-radius:8px;background:var(--a);color:#03140e;font:800 12px var(--mono);display:grid;place-items:center}.lab h2{margin:0;font:700 11px var(--mono);letter-spacing:2.4px;color:var(--dim);text-transform:uppercase}.lab i{flex:1;height:1px;background:var(--line)}
+.tools3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:900px){.tools3{grid-template-columns:1fr}}
+.tool{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel),#0f1217);text-decoration:none;color:var(--txt);transition:border-color .15s,transform .15s;position:relative}
+.tool:hover{border-color:var(--c);transform:translateY(-2px)}.tool .tn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 14px var(--mono);background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.tool h3{margin:4px 0 0;font-size:19px}.tool p{margin:0;color:var(--dim);font-size:13.5px;flex:1}.tool .go2{color:var(--c);font-weight:700;font-size:13.5px;margin-top:8px}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;color:var(--dim);font-size:13px}.flow b{color:var(--txt);font-weight:600}.flow s{text-decoration:none;color:var(--faint)}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.hc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;cursor:pointer;position:relative}.hc:hover{border-color:var(--dim)}
+.hc canvas{width:100%;height:54px;display:block;margin-bottom:10px}.hc b{font:600 13px var(--mono);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hc small{color:var(--dim);font-size:12px}
+.hc .row{display:flex;justify-content:space-between;align-items:center;margin-top:9px}.st{font:700 10px var(--mono);letter-spacing:1px;padding:4px 8px;border-radius:5px}.st.ok{color:var(--a);background:rgba(0,224,164,.12)}.st.wk{color:var(--b);background:rgba(61,139,255,.14)}.st.er{color:var(--bad);background:rgba(255,59,92,.12)}
+.hc .x{position:absolute;top:8px;right:10px;color:var(--faint);font-size:16px;line-height:1;padding:2px 5px;border-radius:5px}.hc .x:hover{color:var(--bad);background:rgba(255,59,92,.1)}
+.hc.new{text-decoration:none;border-style:dashed;display:grid;place-items:center;text-align:center;color:var(--dim);min-height:140px;background:none}
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;font-size:13px}.chain a,.chain span{padding:6px 12px;border-radius:20px;border:1px solid var(--line);color:var(--dim);text-decoration:none}
+.chain .cur{color:#03140e;background:var(--a);border-color:var(--a);font-weight:700}.chain a:hover{color:var(--txt);border-color:var(--dim)}.chain s{text-decoration:none;color:var(--faint)}.chain .future{opacity:.45}
+.up2{display:grid;grid-template-columns:1fr 400px;gap:16px;margin-bottom:14px}@media(max-width:900px){.up2{grid-template-columns:1fr}}
+.drop2{padding:20px 22px;min-height:250px;display:flex;flex-direction:column}.drop2 .hd2{display:flex;align-items:center;gap:12px}.drop2 .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--b) 15%,transparent);color:var(--b);font-size:18px}
+.drop2 h3{margin:0;font-size:16px}.drop2 small{color:var(--dim);font-size:12.5px}
+.empty2{margin-top:18px;flex:1;border:1.5px dashed #323946;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--dim);cursor:pointer;padding:20px;text-align:center}.empty2:hover,.empty2.over{border-color:var(--a)}
+.empty2 b{color:var(--txt);font-size:15px}.empty2 u{color:var(--a);text-decoration:none;font-weight:600}
+.empty2.has{border-style:solid;border-color:var(--line);background:var(--panel2);justify-content:flex-start;align-items:flex-start;text-align:left;font:13px var(--mono);color:var(--txt);flex-direction:row;align-items:center}
+.empty2.has::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--b);box-shadow:0 0 10px var(--b);flex:none}
+.side2{padding:20px 22px;display:flex;flex-direction:column;gap:13px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px}.sl b{font:600 13px var(--mono);color:var(--txt)}.sl input{grid-column:1/-1;width:100%;accent-color:var(--a)}.sl small{grid-column:1/-1;color:var(--faint);font-size:11.5px;margin-top:-2px}
+.seg2{display:grid;grid-template-columns:repeat(var(--n,2),1fr);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}.seg2 button{background:none;border:0;color:var(--dim);padding:8px;border-radius:8px;cursor:pointer;font:600 13px -apple-system,Segoe UI,sans-serif}.seg2 button.on{background:#1c212a;color:var(--a);box-shadow:inset 0 0 0 1px #323946}
+.go3{margin-top:auto;height:50px;border:0;border-radius:11px;background:var(--a);color:#03140e;font:700 15.5px -apple-system,Segoe UI,sans-serif;cursor:pointer;box-shadow:0 8px 28px -8px rgba(0,224,164,.5)}.go3:disabled{background:var(--line);color:var(--faint);box-shadow:none;cursor:not-allowed}
+.tpb{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pl3{width:46px;height:46px;border-radius:50%;border:0;background:var(--a);color:#03140e;font-size:17px;cursor:pointer;flex:none;box-shadow:0 6px 20px -6px rgba(0,224,164,.6)}
+.clk{font:600 22px var(--mono);letter-spacing:-.3px}.clk small{font-size:13px;color:var(--faint);font-weight:400}
+.sw3{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px;margin-left:8px}.sw3 button{background:none;border:0;color:var(--dim);padding:9px 18px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px}.sw3 button.on{background:var(--a);color:#03140e}.sw3 button.on.b{background:var(--b);color:#fff}
+.ovv{display:block;width:100%;height:46px;border-bottom:1px solid var(--line);background:#0b0e13;cursor:pointer}
+.lane3{display:block;width:100%;height:clamp(230px,38vh,420px);background:#0b0e13;cursor:default;touch-action:none}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:14px}
+.card4{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.card4 small{display:block;color:var(--dim);font:600 10px var(--mono);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}.card4 b{font:700 20px var(--mono)}.card4 em{display:block;font-style:normal;color:var(--faint);font-size:11.5px;margin-top:2px}.card4.g b{color:var(--a)}
+.nxt{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line);align-items:center}
+.btn3{height:44px;padding:0 18px;border-radius:10px;border:1px solid #323946;background:var(--panel2);color:var(--txt);font:600 14px -apple-system,Segoe UI,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}.btn3:hover{border-color:var(--dim)}
+.btn3.pri{background:var(--a);border-color:var(--a);color:#03140e;font-weight:700}.btn3.vio{border-color:rgba(123,92,255,.6);background:rgba(123,92,255,.14);color:#cfc5ff}
+.pkc{display:block;width:100%;height:58px}.rowlab{display:flex;align-items:center;gap:10px;padding:6px 14px;font:600 10.5px var(--mono);letter-spacing:1.2px;color:var(--dim);text-transform:uppercase;border-top:1px solid var(--line)}
+.wv{position:relative;cursor:pointer;background:#0b0e13}.wv i.hd{position:absolute;top:0;bottom:0;width:1px;background:#fff;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.6)}
+.hintb{padding:9px 16px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
+
+.lane3.wvl{height:200px;border-top:1px solid var(--line);cursor:pointer}
 </style>
 </head>
 <body>
 <div class="top">
- <div class="logo"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M3 16h4l2-7 3 14 3-18 3 16 2-8 2 3h7" stroke="#00e0a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span>MAX <i>MATCH</i></span></div>
+ <a class="logo" href="#/"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M3 16h4l2-7 3 14 3-18 3 16 2-8 2 3h7" stroke="#00e0a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span>MAX <i>MATCH</i></span></a>
+ <div class="nav"><a href="#/" data-r="home" data-t="nav_home"></a><a href="#/projects" data-r="projects" data-t="nav_proj"></a></div>
+ <div class="sp"></div>
  <div class="lang"><button id="l_uz" onclick="setLang('uz')">UZ</button><button id="l_ru" onclick="setLang('ru')">RU</button></div>
 </div>
-<div class="wrap">
+<div class="wrap view hide" id="v_tune">
+<div class="cap" data-t="t1_cap"></div>
 <h1 data-t="h1"></h1>
 <p class="sub" data-t="sub"></p>
+<div class="chain" id="tn_chain"></div>
 
 <div id="s_up" class="panel">
   <div class="ph"><span data-t="tracks"></span><span>48 kHz</span></div>
@@ -168,7 +225,7 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
       <div id="head"></div>
     </div>
     <audio id="au" preload="auto"></audio><audio id="au2" preload="auto"></audio><input type="file" id="f_minus" class="hide" accept="audio/*,.wav,.mp3,.m4a,.flac">
-    <div class="acts"><a class="dl" id="dl" data-t="dl"></a><button class="again" onclick="again()" data-t="again"></button></div>
+    <div class="acts"><a class="dl" id="dl" data-t="dl"></a><button class="again" style="border-color:rgba(123,92,255,.6);color:#cfc5ff" onclick="goNext('dyn','tuned',job)" data-t="n_dyn"></button><button class="again" style="border-color:rgba(61,139,255,.6);color:#a9ccff" onclick="goNext('double','tuned',job)" data-t="n_dbl"></button><button class="again" onclick="again()" data-t="again"></button></div>
   </div>
   <div class="panel" id="p_pitch">
     <div class="ph"><span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span data-t="pitch"></span><span class="lg"><i style="background:#8a7de2;height:9px;border-radius:3px"></i><span data-t="tunednote"></span><i style="background:#b0709f;height:9px;border-radius:3px"></i><span data-t="kept"></span><i style="background:#6a6886;height:9px;border-radius:3px"></i><span data-t="assung"></span><i style="background:#fff"></i><span data-t="pitchline"></span></span></span><span class="etb" id="tools"><button data-tool="pitch" class="on" onclick="setTool('pitch')"><kbd>1</kbd><span data-t="t_pitch"></span></button><button data-tool="vibrato" onclick="setTool('vibrato')"><kbd>2</kbd><span data-t="vibrato"></span></button><button data-tool="drift" onclick="setTool('drift')"><kbd>3</kbd><span data-t="drift"></span></button><button data-tool="gain" onclick="setTool('gain')"><kbd>4</kbd><span data-t="ovoz"></span></button><button data-tool="formant" onclick="setTool('formant')"><kbd>5</kbd><span data-t="tembr"></span></button><button data-tool="cut" onclick="setTool('cut')"><kbd>6</kbd><span data-t="cut"></span></button><i class="tsep"></i><button onclick="editCentre()" id="b_centre"><kbd>C</kbd><span data-t="centre"></span></button><label class="kuch"><span data-t="strength"></span><input type="range" id="k_str" min="10" max="100" step="10" value="100" oninput="edit.strength=+this.value;$('k_strv').textContent=this.value+'%'"><b id="k_strv">100%</b></label><button onclick="editOwn()" id="b_own" data-tt="own_tt"><kbd>R</kbd><span data-t="own"></span></button><button onclick="editLoop()" id="b_loop"><kbd>L</kbd><span data-t="loop"></span></button><button onclick="nextPlace()"><kbd>N</kbd><span data-t="nextplace"></span></button><i class="tsep"></i><button onclick="editUndo()" data-t="undo"></button><button onclick="editReset()" data-t="resetall"></button><button onclick="fwOpen()" id="b_fw" class="fwopen"><kbd>E</kbd><span data-t="fwopen"></span></button></span></div>
@@ -186,6 +243,25 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
   </div>
 </div>
 </div>
+
+
+<div class="wrap view" id="v_home">
+ <div class="hero"><div><div class="cap" data-t="h_cap"></div><h1 data-t="h_h1"></h1><p data-t="h_sub"></p>
+  <div class="chips"><span class="chip"><i></i><span data-t="c1"></span></span><span class="chip"><i></i><span data-t="c2"></span></span><span class="chip"><i></i><span data-t="c3"></span></span></div></div>
+  <div class="demo"><canvas id="h_demo"></canvas></div></div>
+ <div class="lab"><div class="n">1</div><h2 data-t="home_tools"></h2></div>
+ <div class="tools3">
+  <a class="tool" href="#/tune" style="--c:var(--a)"><div class="tn">1</div><h3 data-t="tl1"></h3><p data-t="tl1d"></p><span class="go2" data-t="open"></span></a>
+  <a class="tool" href="#/dyn" style="--c:var(--v)"><div class="tn">2</div><h3 data-t="tl2"></h3><p data-t="tl2d"></p><span class="go2" data-t="open"></span></a>
+  <a class="tool" href="#/double" style="--c:var(--b)"><div class="tn">3</div><h3 data-t="tl3"></h3><p data-t="tl3d"></p><span class="go2" data-t="open"></span></a>
+ </div>
+ <div class="flow"><span data-t="flow"></span> <b data-t="c_raw"></b><s>→</s><b data-t="c_tune"></b><s>→</s><b data-t="c_dyn"></b><s>→</s><b data-t="c_dbl"></b></div>
+ <div class="lab"><div class="n">2</div><h2 data-t="home_proj"></h2></div>
+ <div class="hist" id="h_hist"></div>
+</div>
+<div class="wrap view hide" id="v_dyn"></div>
+<div class="wrap view hide" id="v_dbl"></div>
+<div class="wrap view hide" id="v_proj"><h1 data-t="h_proj_t"></h1><p class="sub" data-t="h_proj_s"></p><div class="hist" id="p_list"></div></div>
 
 <div id="fw" class="hide">
  <div class="fwbar"><button class="bk" onclick="fwClose()">← <span data-t="fwback"></span> <kbd>Esc</kbd></button>
@@ -245,7 +321,7 @@ function prog(p){$("w_bar").style.width=Math.round(p*100)+"%"}
 function fail(m){clearInterval(poll);$("e_txt").textContent=m;show("s_err")}
 async function start(){
  show("s_work");$("w_title").textContent=t("working");prog(0);$("w_msg").textContent="";
- try{const r=await fetch("/api/job",{method:"POST"});job=(await r.json()).id}catch(_){return fail(t("net"))}
+ try{const r=await fetch("/api/job",{method:"POST"});job=(await r.json()).id;regProject(job)}catch(_){return fail(t("net"))}
  const two=!!files.reference,after=async()=>{
   const r=await fetch("/api/job/"+job+"/start?strength="+strength+($("o_timing").checked?"&timing=1":"")+($("o_refkey").checked?"&refkey=1":""),{method:"POST"});const j=await r.json();if(!r.ok)return fail(j.error||r.status);
   poll=setInterval(tick,1000);tick()};
@@ -605,9 +681,265 @@ $("tl").onclick=e=>{const a=au(),r=$("c_after").getBoundingClientRect(),d=a.dura
  const row=e.target.closest(".lanerow");if(e.target.closest(".mx"))return;if(row&&row.id!="r_minus"){const w=row.id=="r_before"?"before":"after";if(w!=place){const p=Math.max(0,(e.clientX-r.left)/r.width*d);ab(w);if(e.target.closest(".th"))return;au().addEventListener("loadedmetadata",()=>{au().currentTime=p;upd()},{once:true});return}}
  if(e.target.closest(".th"))return;a.currentTime=Math.max(0,(e.clientX-r.left)/r.width*d);upd()};
 window.addEventListener("resize",draw);
-async function again(){if(job)fetch("/api/job/"+job,{method:"DELETE"}).catch(()=>{});job=null;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};memBuf={};PM=null;edit={on:false,opening:false,tool:edit.tool||"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:edit.strength||100,loop:null,mq:null};$("e_sel").textContent="";setStat("");clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
+async function again(){job=null;tuneOpened=null;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};memBuf={};PM=null;edit={on:false,opening:false,tool:edit.tool||"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:edit.strength||100,loop:null,mq:null};$("e_sel").textContent="";setStat("");clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
  for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t("drop");$("f_"+k).value=""}$("go").disabled=true;show("s_up")}
-setLang(L);show("s_up");
+/* ===================== v5: the shell - routes, projects, the three tools ===================== */
+Object.assign(T.uz,{nav_home:"Studiya",nav_proj:"Loyihalarim",
+ h_cap:"Ovoz ishlov berish · avtomatik + qo'lda",h_sub:"Vokalni tozalang, ko'saklar balandligini tekislang, double yasang. Har asbob alohida oynada, natija keyingisiga o'tadi.",
+ c1:"Ovoz tembri buzilmaydi",c2:"Tiqir va robot tekshiriladi",c3:"Fayllar 24 soatda o'chadi",home_tools:"Asboblar",home_proj:"Oxirgi loyihalar",
+ tl1:"Tozalash",tl1d:"Ovozni originalga yoki tonallikka moslab tuzatadi. Xohlagan notani qo'lda to'g'rilaysiz.",
+ tl2:"Dinamika",tl2d:"Baland va past ko'saklarni bir-biriga biroz yaqinlashtiradi. Kompressor emas: qo'lda fader bilan tekislash o'rnida.",
+ tl3:"Double",tl3d:"Bitta tozalangan ovozdan 2-3 ta double yasaydi: har biri biroz boshqa vaqtda, balandlikda va tembrda.",
+ open:"Ochish →",flow:"Tavsiya etilgan tartib",
+ t1_cap:"1 · Tozalash",t2_cap:"2 · Dinamika",t2_h1:"Ko'sak balandligini tekislash",t2_sub:"Har bir ko'sak o'z balandligidan maqsadga biroz yaqinlashtiriladi. Kompressor emas: tezkor cho'qqilarga va tembrga tegmaydi.",
+ t3_cap:"3 · Double",t3_h1:"Ovozdan double yasash",t3_sub:"Bitta tozalangan ovozdan 2-3 nusxa: har biri biroz boshqa vaqtda, balandlikda va tembrda, chap va o'ngga taqsimlangan.",
+ set:"Sozlamalar",src_t:"Ovoz",src_s:"tozalangan vokal tavsiya etiladi, musiqasiz",pick:"Faylni shu yerga tashlang",pick2:"yoki kompyuterdan tanlang",other:"Boshqa fayl tanlash",srcfrom:"Oldingi bosqich natijasi",start:"Boshlash",
+ s_amount:"Kuch",s_amount_d:"0 % tegmaydi, 100 % hamma ko'sak maqsadga boradi",s_max:"Eng ko'p o'zgarish",s_keep:"Qo'shiq frazalarini saqlash",s_keep_d:"Yuqori bo'lsa baland va past qismlar o'z o'rnida qoladi",
+ d_copies:"Nusxalar soni",d_timing:"Vaqt farqi",d_pitch:"Balandlik farqi",d_formant:"Tembr farqi",d_level:"Ovoz balandligi farqi",d_width:"Kenglik",d_copylevel:"Double asosiy ovozdan",
+ d_main:"Asosiy",d_mix:"Double bilan",d_only:"Faqat double",again2:"Boshidan",back:"Sozlamalarni o'zgartirish",newvar:"Boshqa variant",
+ r_spread:"Ko'saklar tarqalishi",r_moved:"Tegilgan ko'saklar",r_gain:"O'zgarish",r_hint:"Binafsha blokni tepaga yoki pastga torting: ko'sak balandligini qo'lda belgilaysiz. Ikki marta bosing: avtomatikka qaytadi.",r_busy:"Qayta ishlanmoqda…",
+ lane_target:"umumiy maqsad",lane_note:"ko'sak",r_timing:"Vaqt farqi",r_pitch:"Balandlik farqi",r_corr:"Asosiy bilan o'xshashlik",r_meas:"o'lchandi",copy:"Nusxa",pl:"chap",pr:"o'ng",pc:"o'rta",
+ n_dyn:"Dinamika →",n_dbl:"Double →",dl_dyn:"Tekislangan ovozni yuklab olish",dl_mix:"Double bilan yuklab olish",dl_only:"Faqat double yuklab olish",
+ p_none:"Hali loyiha yo'q",p_new:"Yangi tozalash",k_tune:"Tozalash",k_dyn:"Dinamika",k_double:"Double",p_done:"TAYYOR",p_wk:"ISHLANYAPTI",p_er:"XATO",p_gone:"o'chgan",p_del:"O'chirilsinmi?",
+ c_raw:"Xom ovoz",c_tune:"Tozalangan",c_dyn:"Tekislangan",c_dbl:"Double",h_proj_t:"Loyihalarim",h_proj_s:"Oxirgi ishlaringiz. Fayllar 24 soatdan keyin o'chadi."
+});
+Object.assign(T.ru,{nav_home:"Студия",nav_proj:"Проекты",
+ h_cap:"Обработка голоса · авто + вручную",h_sub:"Очистите вокал, выровняйте громкость слогов, сделайте дабл. Каждый инструмент в своём окне, результат переходит к следующему.",
+ c1:"Тембр голоса не портится",c2:"Проверка на треск и «робота»",c3:"Файлы удаляются через 24 часа",home_tools:"Инструменты",home_proj:"Последние проекты",
+ tl1:"Очистка",tl1d:"Подстраивает голос под оригинал или строй. Любую ноту можно поправить вручную.",
+ tl2:"Динамика",tl2d:"Немного сближает громкие и тихие слоги. Не компрессор: замена ручной подводке фейдера.",
+ tl3:"Дабл",tl3d:"Делает 2-3 дабла из одного очищенного голоса: каждый чуть иначе по времени, высоте и тембру.",
+ open:"Открыть →",flow:"Рекомендуемый порядок",
+ t1_cap:"1 · Очистка",t2_cap:"2 · Динамика",t2_h1:"Выравнивание громкости слогов",t2_sub:"Каждый слог немного приближается к целевой громкости. Не компрессор: быстрые пики и тембр не трогаются.",
+ t3_cap:"3 · Дабл",t3_h1:"Дабл из голоса",t3_sub:"2-3 копии одного очищенного голоса: каждая чуть иначе по времени, высоте и тембру, разведены влево и вправо.",
+ set:"Настройки",src_t:"Голос",src_s:"лучше очищенный вокал, без музыки",pick:"Перетащите файл сюда",pick2:"или выберите на компьютере",other:"Выбрать другой файл",srcfrom:"Результат предыдущего шага",start:"Начать",
+ s_amount:"Сила",s_amount_d:"0 % не трогает, 100 % все слоги идут к цели",s_max:"Максимальное изменение",s_keep:"Сохранить фразировку",s_keep_d:"Выше: громкие и тихие части остаются на месте",
+ d_copies:"Число копий",d_timing:"Разница по времени",d_pitch:"Разница по высоте",d_formant:"Разница по тембру",d_level:"Разница по громкости",d_width:"Ширина",d_copylevel:"Дабл относительно основного",
+ d_main:"Основной",d_mix:"С даблом",d_only:"Только дабл",again2:"Сначала",back:"Изменить настройки",newvar:"Другой вариант",
+ r_spread:"Разброс слогов",r_moved:"Тронутые слоги",r_gain:"Изменение",r_hint:"Тяните фиолетовый блок вверх или вниз: громкость слога задаётся вручную. Двойной клик: вернуть автомат.",r_busy:"Обработка…",
+ lane_target:"общая цель",lane_note:"слог",r_timing:"Разница по времени",r_pitch:"Разница по высоте",r_corr:"Сходство с основным",r_meas:"измерено",copy:"Копия",pl:"лево",pr:"право",pc:"центр",
+ n_dyn:"Динамика →",n_dbl:"Дабл →",dl_dyn:"Скачать выровненный голос",dl_mix:"Скачать с даблом",dl_only:"Скачать только дабл",
+ p_none:"Проектов пока нет",p_new:"Новая очистка",k_tune:"Очистка",k_dyn:"Динамика",k_double:"Дабл",p_done:"ГОТОВО",p_wk:"В РАБОТЕ",p_er:"ОШИБКА",p_gone:"удалён",p_del:"Удалить?",
+ c_raw:"Сырой голос",c_tune:"Очищенный",c_dyn:"Выровненный",c_dbl:"Дабл",h_proj_t:"Проекты",h_proj_s:"Ваши последние работы. Файлы удаляются через 24 часа."
+});
+const KINDS={tune:{c:"var(--a)",lab:"k_tune",hash:"tune"},dyn:{c:"var(--v)",lab:"k_dyn",hash:"dyn"},double:{c:"var(--b)",lab:"k_double",hash:"double"}};
+const projs=()=>{try{return JSON.parse(localStorage.getItem("mm_projects")||"[]")}catch(_){return[]}};
+function regProject(id){const l=projs().filter(x=>x!=id);l.unshift(id);try{localStorage.setItem("mm_projects",JSON.stringify(l.slice(0,40)))}catch(_){}}
+function unregProject(id){try{localStorage.setItem("mm_projects",JSON.stringify(projs().filter(x=>x!=id)))}catch(_){}}
+const VIEWS={home:"v_home",tune:"v_tune",dyn:"v_dyn",double:"v_dbl",projects:"v_proj"};
+function parseHash(){const h=location.hash.replace(/^#\/?/,""),i=h.indexOf("?");return{path:(i<0?h:h.slice(0,i))||"home",q:new URLSearchParams(i<0?"":h.slice(i+1))}}
+function route(){const{path,q}=parseHash(),v=VIEWS[path]?path:"home";
+ for(const k in VIEWS)$(VIEWS[k]).classList.toggle("hide",k!=v);
+ document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.r==(v=="projects"?"projects":"home")));
+ if(v=="home")homeInit();else if(v=="projects")projInit();else if(v=="tune")tuneEnter(q);else toolEnter(v,q);
+ window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+const goNext=(kind,src,id)=>{location.hash="#/"+KINDS[kind].hash+"?from="+id+"&src="+src};
+// ---- the chain of versions: raw -> cleaned -> levelled -> double
+async function chainBar(elId,id,cur){const el=$(elId);if(!el)return;const list=[];let j=id;
+ for(let i=0;i<4&&j;i++){try{const r=await fetch("/api/job/"+j);if(!r.ok)break;const s=await r.json();list.unshift(s);j=s.parent}catch(_){break}}
+ const have={};for(const s of list)have[s.kind||"tune"]=s;const lb={tune:"c_tune",dyn:"c_dyn",double:"c_dbl"};
+ let h=`<span>${t("c_raw")}</span>`;
+ for(const k of["tune","dyn","double"]){h+="<s>→</s>";const s=have[k];
+  if(s&&s.id==id)h+=`<span class="cur">${t(lb[k])}</span>`;else if(s)h+=`<a href="#/${KINDS[k].hash}?job=${s.id}">${t(lb[k])}</a>`;else h+=`<span class="${k==cur?"cur":"future"}">${t(lb[k])}</span>`}
+ el.innerHTML=h}
+// ---- small pictures: the demo on the home page, a card's mini waveform
+function rnd(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function demoArt(cv){const[g,W,H]=fit(cv);const R=rnd(11),N=11,pad=18,span=(W-pad*2)/N,nt=[];
+ for(let i=0;i<N;i++)nt.push({x:pad+i*span+span*.06,w:span*.88,y:H*(.2+.6*R())});
+ g.strokeStyle="rgba(255,255,255,.045)";for(let r=0;r<=8;r++){const y=Math.round(H*r/8)+.5;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ for(const n of nt){g.fillStyle="rgba(123,92,255,.95)";g.beginPath();g.roundRect(n.x,n.y-11,n.w,22,7);g.fill();g.strokeStyle="rgba(255,255,255,.22)";g.stroke()}
+ g.beginPath();const steps=Math.floor(W/2);for(let s=0;s<=steps;s++){const x=pad+(W-pad*2)*s/steps,i=Math.min(N-1,Math.floor((x-pad)/span)),n=nt[i],lc=((x-pad)-i*span)/span,nx=nt[Math.min(N-1,i+1)],gl=Math.max(0,(lc-.78)/.22);
+  const y=(n.y+Math.sin(s*.31+i*1.7)*H*.007)*(1-gl)+nx.y*gl;s?g.lineTo(x,y):g.moveTo(x,y)}
+ g.strokeStyle="#fff";g.lineWidth=1.8;g.shadowColor="rgba(255,255,255,.35)";g.shadowBlur=6;g.stroke();g.shadowBlur=0}
+function miniWave(cv,seed,col){const[g,W,H]=fit(cv);let sd=0;for(const ch of String(seed))sd=(sd*31+ch.charCodeAt(0))>>>0;const R=rnd(sd||7);let env=0;g.fillStyle=col;
+ for(let c=0;c<Math.floor(W/3);c++){const ph=c/(W/3),phr=Math.pow(Math.max(0,Math.sin(ph*Math.PI*8)),.6);env=env*.55+(.25+.75*R())*phr*.45;const h=Math.max(1.5,env*H);g.fillRect(c*3,(H-h)/2,2,h)}}
+function ago(ts){const m=Math.max(0,(Date.now()/1000-ts)/60|0);return m<1?"·":m<60?m+" min":m<1440?(m/60|0)+" h":(m/1440|0)+" d"}
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function projCard(j){const k=KINDS[j.kind||"tune"]||KINDS.tune,st=j.status=="done"?["ok","p_done"]:j.status=="error"?["er","p_er"]:["wk","p_wk"];
+ return `<div class="hc" onclick="openJob('${j.id}','${j.kind||"tune"}')" style="--c:${k.c}"><span class="x" title="×" onclick="event.stopPropagation();delProj('${j.id}',this)">×</span><canvas data-mw="${j.id}" data-col="${k.c}"></canvas><b>${esc2(j.name||(j.uploaded&&j.uploaded.vocal)||"—")}</b><small style="color:${k.c}">${t(k.lab)}</small> <small>· ${ago(j.created)}</small><div class="row"><span class="st ${st[0]}">${t(st[1])}</span></div></div>`}
+const colOf=c=>c.startsWith("var(")?getComputedStyle(document.documentElement).getPropertyValue(c.slice(4,-1)).trim():c;
+function paintMini(root){root.querySelectorAll("canvas[data-mw]").forEach(c=>miniWave(c,c.dataset.mw,colOf(c.dataset.col)))}
+async function loadProjs(n){const ids=projs().slice(0,n||40);if(!ids.length)return[];try{const r=await fetch("/api/jobs?ids="+ids.join(","));const j=await r.json();const by={};for(const x of j.jobs)by[x.id]=x;
+  ids.filter(i=>!by[i]).forEach(unregProject);return ids.map(i=>by[i]).filter(Boolean)}catch(_){return[]}}
+async function homeInit(){demoArt($("h_demo"));const l=await loadProjs(4);
+ $("h_hist").innerHTML=l.map(projCard).join("")+`<a class="hc new" href="#/tune">${t("p_new")}</a>`;paintMini($("h_hist"))}
+async function projInit(){const l=await loadProjs(40);$("p_list").innerHTML=(l.length?"":`<div class="note">${t("p_none")}</div>`)+l.map(projCard).join("")+`<a class="hc new" href="#/tune">${t("p_new")}</a>`;paintMini($("p_list"))}
+let delArm=null;
+async function delProj(id,el){if(delArm!=id){delArm=id;el.textContent=t("p_del");el.style.color="var(--bad)";setTimeout(()=>{if(delArm==id){delArm=null;el.textContent="×";el.style.color=""}},3000);return}
+ delArm=null;try{await fetch("/api/job/"+id,{method:"DELETE"})}catch(_){}unregProject(id);route()}
+function openJob(id,kind){location.hash="#/"+(KINDS[kind]||KINDS.tune).hash+"?job="+id}
+// ---- the cleaning tool (the page that was here before) when entered
+let tuneOpened=null;
+async function tuneEnter(q){chainBar("tn_chain",job,"tune");const id=q.get("job");if(!id||id==job||id==tuneOpened)return;tuneOpened=id;
+ try{const r=await fetch("/api/job/"+id);if(!r.ok)return;const s=await r.json();job=id;S=s;
+  if(s.status=="done"){report=s.report;done(s)}else if(s.status=="error")fail(s.error||"error");else{show("s_work");poll=setInterval(tick,1000);tick()}
+  chainBar("tn_chain",id,"tune")}catch(_){}}
+// ---- the two new tools share one skeleton (source card, settings, progress, result with a player)
+const TOOLS={dyn:{p:"dy"},double:{p:"db"}};
+const TS={dy:{},db:{}};const KIND_OF={dy:"dyn",db:"double"};
+function slider(id,lab,min,max,step,val,suf,desc,ch){return `<div class="sl"><span data-t="${lab}"></span><b id="${id}_v">${val}${suf}</b><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-suf="${suf}" oninput="$('${id}_v').textContent=this.value+this.dataset.suf" ${ch?`onchange="${ch}"`:""}>${desc?`<small data-t="${desc}"></small>`:""}</div>`}
+const DYSET=pre=>{const c=pre=="dy_r_"?"dyApply({})":"";return slider(pre+"amount","s_amount",0,100,5,60," %","s_amount_d",c)+slider(pre+"max","s_max",1,10,0.5,4," dB","",c)+slider(pre+"keep","s_keep",0,100,5,40," %","s_keep_d",c)};
+const DBSET=`<div class="sl"><span data-t="d_copies"></span><b></b></div><div class="seg2" id="db_copies" style="--n:2;margin-top:-4px"><button class="on" data-v="2" onclick="dbCopies(2)">2</button><button data-v="3" onclick="dbCopies(3)">3</button></div>`
+ +slider("db_timing","d_timing",0,30,1,16," ms","")+slider("db_pitch","d_pitch",0,20,1,8," c","")+slider("db_formant","d_formant",0,30,1,12," c","")+slider("db_level","d_level",0,3,0.5,1," dB","")
+ +slider("db_width","d_width",0,100,5,80," %","")+slider("db_copylevel","d_copylevel",-12,0,1,-4," dB","");
+function shell(p,cap,h1,sub,sets,res){return `<div class="cap" data-t="${cap}"></div><h1 data-t="${h1}"></h1><p class="sub" data-t="${sub}"></p><div class="chain" id="${p}_chain"></div>
+<div id="${p}_up" class="up2"><div class="panel drop2"><div class="hd2"><div class="ic">♪</div><div><h3 data-t="src_t"></h3><small data-t="src_s"></small></div></div>
+ <div class="empty2" id="${p}_drop"></div>
+ <input type="file" id="${p}_file" class="hide" accept=".wav,.mp3,.m4a,.aac,.flac,.aif,.aiff,.ogg,audio/*"><div style="margin-top:10px" id="${p}_other"></div></div>
+ <div class="panel side2"><div class="cap" data-t="set"></div>${sets}<button class="go3" id="${p}_go" onclick="tsStart('${p}')" data-t="start" disabled></button></div></div>
+<div id="${p}_work" class="panel hide"><div class="ph"><span data-t="working"></span></div><div class="pb"><div class="bar"><i id="${p}_bar"></i></div><div class="msg" id="${p}_msg"></div></div></div>
+<div id="${p}_err" class="panel hide"><div class="pb"><div class="err" id="${p}_et"></div><br><button class="again" onclick="tsReset('${p}')" data-t="again2"></button></div></div>
+<div id="${p}_res" class="hide"><div class="panel"><div class="tpb"><button class="pl3" id="${p}_pp" onclick="tsToggle('${p}')">&#9654;</button><div class="clk"><span id="${p}_tm">0:00.0</span> <small id="${p}_td">/ 0:00</small></div><div class="sw3" id="${p}_sw"></div></div>${res}<audio id="${p}_au" preload="auto"></audio></div></div>`}
+function buildShells(){
+ $("v_dyn").innerHTML=shell("dy","t2_cap","t2_h1","t2_sub",DYSET("dy_s_"),
+  `<canvas class="ovv" id="dy_ov"></canvas><canvas class="lane3" id="dy_lane"></canvas><canvas class="lane3 wvl" id="dy_wave"></canvas><div class="cards4" id="dy_cards"></div><div class="side2" style="border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${DYSET("dy_r_")}</div><div class="hintb" id="dy_hint" data-t="r_hint"></div>
+   <div class="nxt"><a class="btn3 pri" id="dy_dl" data-t="dl_dyn"></a><button class="btn3 vio" onclick="goNext('double','dynamic',TS.dy.job)" data-t="n_dbl"></button><button class="btn3" onclick="tsReset('dy')" data-t="again2"></button></div>`);
+ $("v_dbl").innerHTML=shell("db","t3_cap","t3_h1","t3_sub",DBSET,
+  `<div class="rowlab" data-t="d_main"></div><div class="wv" id="db_w0"><canvas class="pkc" id="db_c0"></canvas><i class="hd"></i></div><div class="rowlab">L</div><div class="wv" id="db_w1"><canvas class="pkc" id="db_c1"></canvas><i class="hd"></i></div><div class="rowlab">R</div><div class="wv" id="db_w2"><canvas class="pkc" id="db_c2"></canvas><i class="hd"></i></div>
+   <div class="cards4" id="db_cards"></div><div class="nxt"><a class="btn3 pri" id="db_dl" data-t="dl_mix"></a><a class="btn3" id="db_dl2" data-t="dl_only"></a><button class="btn3 vio" onclick="dbVariant()" data-t="newvar"></button><button class="btn3" onclick="tsBack('db')" data-t="back"></button></div>`);
+ for(const p of["dy","db"]){const d=$(p+"_drop");
+  $(p+"_file").onchange=e=>tsTake(p,e.target.files[0]);
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");d.ondrop=e=>{e.preventDefault();d.classList.remove("over");tsTake(p,e.dataTransfer.files[0])}}
+ $("dy_lane").addEventListener("pointerdown",dyDown);$("dy_lane").addEventListener("pointermove",dyMove);$("dy_lane").addEventListener("pointerup",dyUp);$("dy_lane").addEventListener("dblclick",dyDbl);
+ $("dy_wave").addEventListener("pointerdown",e=>{const s=TS.dy;if(!s.PM)return;const r=$("dy_wave").getBoundingClientRect(),x=e.clientX-r.left;if(x<s.PM.left)return;tsSeek("dy",s.PM.t0+(x-s.PM.left)/(s.PM.w-s.PM.left)*(s.PM.t1-s.PM.t0))});
+ $("dy_ov").addEventListener("pointerdown",e=>{const r=$("dy_ov").getBoundingClientRect(),d=$("dy_au").duration||0;if(d)tsSeek("dy",(e.clientX-r.left)/r.width*d)});
+ for(let i=0;i<3;i++)$("db_w"+i).addEventListener("pointerdown",e=>{const r=$("db_w"+i).getBoundingClientRect(),d=$("db_au").duration||0;if(d)tsSeek("db",(e.clientX-r.left)/r.width*d)});
+ tsSrc("dy");tsSrc("db")}
+function tsSrc(p){const s=TS[p],d=$(p+"_drop"),o=$(p+"_other");
+ if(s.from){d.className="empty2 has";d.onclick=null;d.innerHTML=`<span>${t("srcfrom")}: <b>${esc2(s.fromName||"")}</b></span>`;o.innerHTML=`<button class="again" onclick="tsPickOther('${p}')">${t("other")}</button>`;$(p+"_go").disabled=false}
+ else if(s.file){d.className="empty2 has";d.onclick=()=>$(p+"_file").click();d.innerHTML=`<span>${esc2(s.file.name)}</span>`;o.innerHTML="";$(p+"_go").disabled=false}
+ else{d.className="empty2";d.onclick=()=>$(p+"_file").click();d.innerHTML=`<b>${t("pick")}</b><span><u>${t("pick2")}</u></span><small class="mono" style="color:var(--faint)">wav · mp3 · m4a · flac</small>`;o.innerHTML="";$(p+"_go").disabled=true}}
+function tsTake(p,f){if(!f)return;const s=TS[p];s.file=f;s.from=null;tsSrc(p)}
+function tsPickOther(p){const s=TS[p];s.from=null;s.src=null;tsSrc(p);$(p+"_file").click()}
+function tsShow(p,id){for(const x of["up","work","err","res"])$(p+"_"+x).classList.toggle("hide",x!=id)}
+function tsReset(p){const s=TS[p];clearInterval(s.poll);const a=$(p+"_au");try{a.pause()}catch(_){}for(const k in(s.mem||{}))URL.revokeObjectURL(s.mem[k]);for(const k of Object.keys(s))delete s[k];a.removeAttribute("src");a.dataset.cur="";$(p+"_pp").innerHTML="&#9654;";tsShow(p,"up");tsSrc(p);chainBar(p+"_chain",null,KIND_OF[p])}
+function tsBack(p){const s=TS[p];clearInterval(s.poll);try{$(p+"_au").pause()}catch(_){}tsShow(p,"up");tsSrc(p)}
+function tsFail(p,m){clearInterval(TS[p].poll);$(p+"_et").textContent=m;tsShow(p,"err")}
+function tsSettings(p){const g=i=>+$(i).value;
+ if(p=="dy")return{amount:g("dy_s_amount")/100,max:g("dy_s_max"),keep:g("dy_s_keep")/100};
+ return{copies:TS.db.copies||2,timing:g("db_timing"),pitch:g("db_pitch"),formant:g("db_formant"),level:g("db_level"),width:g("db_width")/100,copylevel:g("db_copylevel"),seed:TS.db.seed||1}}
+function dbCopies(n){TS.db.copies=n;document.querySelectorAll("#db_copies button").forEach(b=>b.classList.toggle("on",+b.dataset.v==n))}
+function dbVariant(){TS.db.seed=((TS.db.seed||1)%99998)+1;tsStart("db")}
+async function tsStart(p){const s=TS[p],kind=KIND_OF[p];tsShow(p,"work");$(p+"_bar").style.width="0";$(p+"_msg").textContent="";
+ clearInterval(s.poll);const a=$(p+"_au");try{a.pause()}catch(_){}
+ let id;try{const r=await fetch("/api/job?kind="+kind+(s.from?"&from="+s.from+"&src="+s.src:""),{method:"POST"});const j=await r.json();if(!r.ok)return tsFail(p,j.error||r.status);id=j.id}catch(_){return tsFail(p,t("net"))}
+ for(const k in(s.mem||{}))URL.revokeObjectURL(s.mem[k]);s.job=id;s.ver=0;s.mem={};s.place=null;regProject(id);
+ const go=async()=>{const r=await fetch("/api/job/"+id+"/start?"+new URLSearchParams(tsSettings(p)),{method:"POST"});const j=await r.json();if(!r.ok)return tsFail(p,j.error||r.status);s.poll=setInterval(()=>tsTick(p),1000);tsTick(p)};
+ if(s.from)return go();
+ const x=new XMLHttpRequest();x.open("PUT","/api/job/"+id+"/upload/vocal?name="+encodeURIComponent(s.file.name));x.upload.onprogress=e=>{if(e.lengthComputable)$(p+"_bar").style.width=Math.round(e.loaded/e.total*100)+"%"};
+ x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(_){}x.status==200?go():tsFail(p,t("upfail")+(r.error||x.status))};x.onerror=()=>tsFail(p,t("net"));x.send(s.file)}
+async function tsTick(p){const s=TS[p];try{const r=await fetch("/api/job/"+s.job),j=await r.json();if(s.job!=j.id)return;
+ if(j.status=="error")return tsFail(p,j.error||"error");if(j.status=="done"){clearInterval(s.poll);return tsDone(p,j)}
+ $(p+"_bar").style.width=j.progress+"%";$(p+"_msg").textContent=j.status=="queued"?(t("st_waiting")+(j.queue_position>1?" ("+t("queue")+j.queue_position+")":"")):t("st_"+(j.message||"analysing"))+"  "+j.progress+"%"}catch(_){}}
+async function tsOpen(p,id){tsReset(p);const s=TS[p];s.job=id;s.ver=0;s.mem={};try{const r=await fetch("/api/job/"+id);if(!r.ok)return tsFail(p,t("p_gone"));const j=await r.json();
+ if(j.status=="done")tsDone(p,j);else if(j.status=="error")tsFail(p,j.error||"error");else{tsShow(p,"work");s.poll=setInterval(()=>tsTick(p),1000);tsTick(p)}}catch(_){tsFail(p,t("net"))}}
+function toolEnter(kind,q){const p=TOOLS[kind].p,s=TS[p],jb=q.get("job"),fr=q.get("from");
+ if(jb){if(s.job!=jb)tsOpen(p,jb);else chainBar(p+"_chain",jb,kind);return}
+ if(fr&&(s.from!=fr||s.src!=q.get("src"))){tsReset(p);s.from=fr;s.src=q.get("src")||"tuned";s.fromName="";tsSrc(p);
+  fetch("/api/job/"+fr).then(r=>r.json()).then(j=>{if(s.from==fr){s.fromName=j.name||(j.uploaded&&j.uploaded.vocal)||"";tsSrc(p)}}).catch(()=>{})}
+ else tsSrc(p);
+ if(!s.job)chainBar(p+"_chain",fr||null,kind)}
+// ---- the player of a tool: the places (before / after ...), the clock, the position kept across a switch
+const RAW={dy:{before:"vocal",after:"dynamic"},db:{main:"vocal",mix:"double",only:"double_only"}};
+const PLAB={before:"before",after:"after",main:"d_main",mix:"d_mix",only:"d_only"};
+function tsSetSrc(p,pl,keep){const s=TS[p],a=$(p+"_au"),was=!a.paused,pos=keep?a.currentTime:0,url=(s.mem&&s.mem[pl])||`/api/job/${s.job}/raw/${RAW[p][pl]}?v=${s.ver||0}`;
+ if(a.dataset.cur==url)return;a.dataset.cur=url;a.src=url;a.addEventListener("loadedmetadata",()=>{try{a.currentTime=pos}catch(_){}if(was)a.play().catch(()=>{});tsClock(p)},{once:true})}
+function tsPlace(p,pl){const s=TS[p];s.place=pl;tsSetSrc(p,pl,true);document.querySelectorAll("#"+p+"_sw button").forEach(b=>b.classList.toggle("on",b.dataset.pl==pl))}
+async function tsAudio(p,first){const s=TS[p],id=s.job,ver=s.ver||0,names=RAW[p];
+ $(p+"_sw").innerHTML=Object.keys(names).map(k=>`<button data-pl="${k}" class="${k==first?"on":""}${k=="before"||k=="main"?" b":""}" onclick="tsPlace('${p}','${k}')">${t(PLAB[k])}</button>`).join("");
+ s.place=first;const a=$(p+"_au");a.dataset.cur="";tsSetSrc(p,first,false);
+ a.onloadedmetadata=()=>{tsClock(p);redraw(p)};a.ontimeupdate=()=>{tsClock(p);redraw(p)};a.onended=()=>{$(p+"_pp").innerHTML="&#9654;"};
+ a.onplay=()=>{$(p+"_pp").innerHTML="&#10074;&#10074;";tsLoop(p)};a.onpause=()=>{$(p+"_pp").innerHTML="&#9654;"};
+ for(const k of Object.keys(names)){fetch(`/api/job/${id}/raw/${names[k]}?v=${ver}`,{cache:"no-store"}).then(r=>r.ok?r.blob():null).then(b=>{if(!b||b.size<1000||id!=s.job||ver!=(s.ver||0))return;
+   const old=s.mem[k];s.mem[k]=URL.createObjectURL(new Blob([b],{type:"audio/wav"}));if(old)URL.revokeObjectURL(old);if(s.place==k){const ad=$(p+"_au"),was=!ad.paused,pos=ad.currentTime;ad.dataset.cur=s.mem[k];ad.src=s.mem[k];ad.addEventListener("loadedmetadata",()=>{try{ad.currentTime=pos}catch(_){}if(was)ad.play().catch(()=>{})},{once:true})}}).catch(()=>{})}}
+function tsToggle(p){const a=$(p+"_au");a.paused?a.play().catch(()=>{}):a.pause()}
+function tsSeek(p,x){const a=$(p+"_au");a.currentTime=Math.max(0,x);tsClock(p);redraw(p)}
+function tsLoop(p){const a=$(p+"_au");const f=()=>{tsClock(p);redraw(p);if(!a.paused)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function tsClock(p){const a=$(p+"_au"),c=a.currentTime||0,d=a.duration||0;$(p+"_tm").textContent=(c/60|0)+":"+String(c%60|0).padStart(2,"0")+"."+((c*10|0)%10);$(p+"_td").textContent="/ "+mmss(d)}
+const redraw=p=>p=="dy"?dyDraw():dbDraw();
+async function tsDone(p,j){const s=TS[p];s.S=j;tsShow(p,"res");chainBar(p+"_chain",j.id,KIND_OF[p]);
+ if(p=="dy"){s.yr=null;s.wa=s.wb=null;s.wver=0;await dyLoad();await tsAudio("dy","after");$("dy_dl").href=`/api/job/${j.id}/file/dynamic.wav?dl=1`;$("dy_dl").setAttribute("download","dynamic.wav")}
+ else{await dbLoad();await tsAudio("db","mix");$("db_dl").href=`/api/job/${j.id}/file/double.wav?dl=1`;$("db_dl").setAttribute("download","double.wav");$("db_dl2").href=`/api/job/${j.id}/file/double_only.wav?dl=1`;$("db_dl2").setAttribute("download","double_only.wav")}
+ setLang(L)}
+// ---- Dinamika: the lane (level of every note before and after, fixed range, the time follows the playhead), the hand gains
+async function dyPeaks(){const s=TS.dy,id=s.job,ver=s.ver||0;
+ for(const[k,nm]of[["wb","vocal"],["wa","dynamic"]]){if(k=="wb"&&s.wb)continue;
+  try{const r=await fetch(`/api/job/${id}/raw/${nm}?v=${ver}`,{cache:"no-store"});if(!r.ok)continue;const buf=await r.arrayBuffer();if(id!=s.job)return;
+   const dd=(s.S.report&&s.S.report.duration)||0;const w=await bufPeaks(buf,Math.max(100,Math.round((dd||buf.byteLength/192000)*100)));if(id!=s.job)return;s[k]=w.pk;s.wdur=w.dur;s.wsc=0}catch(_){}}
+ dyDraw()}
+function dyWaveDraw(){const s=TS.dy;if(!s.PM||!s.wa)return;const[g,w,h]=fit($("dy_wave")),{t0,t1,left}=s.PM,cur=$("dy_au").currentTime||0,d=s.wdur||1,per=s.wa.length/2/d;
+ g.fillStyle="#0b0e13";g.fillRect(0,0,w,h);g.font="10px ui-monospace,Consolas,monospace";
+ if(!s.wsc){let m=.01;for(const pk of[s.wa,s.wb])if(pk)for(let i=0;i<pk.length;i++)m=Math.max(m,Math.abs(pk[i]));s.wsc=.92/m}const sc=s.wsc;
+ const rows=[[s.wb,"rgba(143,152,168,.75)",t("before")],[s.wa,"#00e0a4",t("after")]],rh=h/2;
+ rows.forEach(([pk,col,lab],r)=>{const mid=rh*r+rh/2;g.fillStyle="rgba(255,255,255,.05)";g.fillRect(left,mid,w-left,1);g.fillStyle="#565e6c";g.fillText(lab,6,mid+3);
+  if(!pk)return;g.fillStyle=col;for(let x=left;x<w;x++){const tt=t0+(x-left)/(w-left)*(t1-t0),a=Math.max(0,Math.floor(tt*per)),b=Math.min(pk.length/2-1,Math.max(a,Math.floor((t0+(x+1-left)/(w-left)*(t1-t0))*per)));let lo=0,hi=0;for(let c=a;c<=b;c++){if(pk[c*2]<lo)lo=pk[c*2];if(pk[c*2+1]>hi)hi=pk[c*2+1]}
+   const y0=mid-hi*sc*(rh/2-3),y1=mid-lo*sc*(rh/2-3);g.fillRect(x,y0,1,Math.max(1,y1-y0))}});
+ g.strokeStyle="#262b35";g.beginPath();g.moveTo(left+.5,0);g.lineTo(left+.5,h);g.moveTo(left,rh+.5);g.lineTo(w,rh+.5);g.stroke();
+ const x=left+(cur-t0)/(t1-t0)*(w-left);g.strokeStyle="#fff";g.beginPath();g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,h);g.stroke()}
+async function dyLoad(){const s=TS.dy,id=s.job;const r=await fetch(`/api/job/${id}/file/dyn.json?v=${s.ver||0}`,{cache:"no-store"});if(id!=s.job)return;s.data=await r.json();
+ if(!s.yr){const lv=s.data.notes.filter(n=>n[6]).map(n=>n[2]).sort((x,y)=>x-y);let a=lv.length?lv[Math.floor(lv.length*.03)]-10:-60,b=lv.length?lv[Math.min(lv.length-1,Math.floor(lv.length*.97))]+10:-12;a=Math.floor(a/6)*6;b=Math.ceil(b/6)*6;if(b-a<30)a=b-30;s.yr=[a,b]}
+ const st=s.data.settings;$("dy_r_amount").value=Math.round(st.amount*100);$("dy_r_max").value=st.max;$("dy_r_keep").value=Math.round(st.keep*100);
+ for(const k of["amount","max","keep"]){const e=$("dy_r_"+k);$(e.id+"_v").textContent=e.value+e.dataset.suf}
+ dyStats();dyDraw();if(!s.wa||(s.ver||0)>(s.wver||0)){s.wver=s.ver||0;dyPeaks()}}
+function dyStats(){const s=TS.dy,r=s.S&&s.S.report;if(!r)return;
+ $("dy_cards").innerHTML=`<div class="card4 g"><small>${t("r_spread")}</small><b>${r.spread_before_db.toFixed(1)} → ${r.spread_after_db.toFixed(1)} dB</b><em>${t("r_meas")}</em></div><div class="card4"><small>${t("r_moved")}</small><b>${r.moved} / ${r.rideable}</b><em>${t("lane_note")}</em></div><div class="card4"><small>${t("r_gain")}</small><b>${r.mean_abs_gain_db.toFixed(1)} · ${r.max_abs_gain_db.toFixed(1)} dB</b><em>${t("r_meas")}: ø · max</em></div>`}
+function dyWin(){const s=TS.dy,a=$("dy_au"),d=a.duration||(s.S&&s.S.report&&s.S.report.duration)||0,c=a.currentTime||0,PW=s.PW||8;const t0=Math.max(0,Math.min(Math.max(0,d-PW),c-PW/3));return[t0,t0+PW,c,d]}
+function dyOv(){const s=TS.dy;if(!s.data)return;const[g,w,h]=fit($("dy_ov")),gn=s.data.gain,n=gn.length,d=(s.S.report&&s.S.report.duration)||n*s.data.step;
+ g.fillStyle="rgba(255,255,255,.06)";g.fillRect(0,h/2,w,1);
+ for(let x=0;x<w;x++){const k=Math.min(n-1,Math.floor(x/w*n)),v=gn[k],hh=Math.min(h/2-2,Math.abs(v)/6*(h/2-2));g.fillStyle=v>=0?"#00e0a4":"#3d8bff";g.fillRect(x,v>=0?h/2-hh:h/2,1,Math.max(.5,hh))}
+ const a=$("dy_au"),[t0,t1]=dyWin();g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=1;g.strokeRect(t0/d*w+.5,1.5,Math.max(3,(t1-t0)/d*w),h-3);g.fillStyle="#fff";g.fillRect((a.currentTime||0)/d*w,0,1.5,h)}
+function dyDraw(){const s=TS.dy;if(!s.data||$("dy_res").classList.contains("hide"))return;const cv=$("dy_lane"),[g,w,h]=fit(cv),[t0,t1,cur]=dyWin(),left=58,[lo,hi]=s.yr,st=s.data.step,D=s.data;
+ const X=t=>left+(t-t0)/(t1-t0)*(w-left),Y=v=>h-10-(v-lo)/(hi-lo)*(h-20);
+ g.fillStyle="#0b0e13";g.fillRect(0,0,w,h);g.font="10px ui-monospace,Consolas,monospace";
+ for(let v=lo;v<=hi;v+=6){const y=Math.round(Y(v))+.5;g.strokeStyle="rgba(255,255,255,.05)";g.beginPath();g.moveTo(left,y);g.lineTo(w,y);g.stroke();g.fillStyle="#565e6c";g.fillText(v+" dB",6,y+3)}
+ g.strokeStyle="#262b35";g.beginPath();g.moveTo(left+.5,0);g.lineTo(left+.5,h);g.stroke();
+ g.save();g.beginPath();g.rect(left+1,0,w-left,h);g.clip();
+ const ty=Y(D.globalDb);g.setLineDash([6,5]);g.strokeStyle="rgba(0,224,164,.55)";g.beginPath();g.moveTo(left,ty);g.lineTo(w,ty);g.stroke();g.setLineDash([]);g.fillStyle="rgba(0,224,164,.8)";g.fillText(t("lane_target"),left+8,ty-5);
+ const k0=Math.max(0,Math.floor(t0/st)),k1=Math.min(D.levelBefore.length-1,Math.ceil(t1/st));
+ const inN=new Uint8Array(k1-k0+1);D.notes.forEach(n=>{if(!n[6]||n[1]<t0-.3||n[0]>t1+.3)return;const a=Math.max(k0,Math.floor((n[0]-.02)/st)),b=Math.min(k1,Math.ceil((n[1]+.02)/st));for(let k=a;k<=b;k++)inN[k-k0]=1});
+ const line=(arr,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.lineJoin="round";g.beginPath();let pen=false;for(let k=k0;k<=k1;k++){const v=arr[k];if(!inN[k-k0]||v<D.noiseFloorDb+3){pen=false;continue}const x=X(k*st),y=Y(v);pen?g.lineTo(x,y):g.moveTo(x,y);pen=true}g.stroke()};
+ line(D.levelBefore,"rgba(143,152,168,.55)",1.2);
+ D.notes.forEach((n,i)=>{if(!n[6]||n[1]<t0-.3||n[0]>t1+.3)return;const x0=X(n[0]),x1=Math.max(x0+5,X(n[1])),gn=s.drag&&s.drag.i==i?s.drag.g:n[4],yb=Y(n[2]),ya=Y(n[2]+gn),sel=s.sel==i||(s.drag&&s.drag.i==i);
+  g.strokeStyle="rgba(160,140,255,.5)";g.lineWidth=1;g.beginPath();g.roundRect(x0,yb-6,x1-x0,12,5);g.stroke();
+  if(Math.abs(ya-yb)>1){g.setLineDash([3,3]);g.strokeStyle="rgba(255,255,255,.3)";g.beginPath();g.moveTo((x0+x1)/2,yb);g.lineTo((x0+x1)/2,ya);g.stroke();g.setLineDash([])}
+  const gr=g.createLinearGradient(0,ya-9,0,ya+9);gr.addColorStop(0,"#9a86ff");gr.addColorStop(1,"#6a4cf0");g.fillStyle=gr;g.beginPath();g.roundRect(x0,ya-9,x1-x0,18,6);g.fill();g.strokeStyle=sel?"#fff":"rgba(255,255,255,.2)";g.lineWidth=sel?1.6:1;g.stroke();
+  if(n[5]!=null||(s.drag&&s.drag.i==i)){g.fillStyle="#ff4d8a";g.beginPath();g.arc(x0+7,ya,3,0,7);g.fill()}
+  if(x1-x0>30){g.fillStyle="#fff";g.font="600 10.5px ui-monospace,Consolas,monospace";g.fillText((gn>0?"+":"")+gn.toFixed(1),x0+(x1-x0)/2-9,(gn>=0?ya-13:ya+23))}});
+ line(D.levelAfter,"rgba(255,255,255,.95)",1.7);
+ g.strokeStyle="#fff";g.lineWidth=1;g.beginPath();g.moveTo(Math.round(X(cur))+.5,0);g.lineTo(Math.round(X(cur))+.5,h);g.stroke();g.restore();
+ s.PM={t0,t1,left,w,h,lo,hi};dyOv();dyWaveDraw()}
+const dyT=cx=>{const s=TS.dy,r=$("dy_lane").getBoundingClientRect();return s.PM.t0+(cx-r.left-s.PM.left)/(s.PM.w-s.PM.left)*(s.PM.t1-s.PM.t0)};
+const dyV=cy=>{const s=TS.dy,r=$("dy_lane").getBoundingClientRect(),P=s.PM;return P.lo+(P.h-10-(cy-r.top))/(P.h-20)*(P.hi-P.lo)};
+function dyHit(cx,cy){const s=TS.dy;if(!s.PM||!s.data)return -1;const tt=dyT(cx),v=dyV(cy),P=s.PM,per=(P.hi-P.lo)/(P.h-20);let best=-1,bd=1e9;
+ s.data.notes.forEach((n,i)=>{if(!n[6]||tt<n[0]||tt>n[1])return;const d=Math.abs(v-(n[2]+n[4]));if(d<12*per&&d<bd){bd=d;best=i}});return best}
+function dyDown(e){const s=TS.dy;if(!s.data||s.busy)return;const i=dyHit(e.clientX,e.clientY);
+ if(i<0){s.sel=-1;const tm=dyT(e.clientX);if(tm>=0)tsSeek("dy",tm);return}
+ s.sel=i;s.drag={i,g:s.data.notes[i][4],moved:false,sy:e.clientY};try{$("dy_lane").setPointerCapture(e.pointerId)}catch(_){}dyDraw()}
+function dyMove(e){const s=TS.dy;if(!s.data)return;const d=s.drag;if(!d){$("dy_lane").style.cursor=dyHit(e.clientX,e.clientY)>=0?"ns-resize":"default";return}
+ if(Math.abs(e.clientY-d.sy)>3)d.moved=true;const n=s.data.notes[d.i];d.g=Math.max(-12,Math.min(12,Math.round((dyV(e.clientY)-n[2])*2)/2));dyDraw()}
+function dyUp(){const s=TS.dy,d=s.drag;s.drag=null;if(!d)return;if(!d.moved){dyDraw();return}dyApply({manual:d.i+":"+d.g})}
+function dyDbl(e){const s=TS.dy,i=dyHit(e.clientX,e.clientY);if(i>=0&&s.data.notes[i][5]!=null)dyApply({manual:i+":nan"})}
+async function dyApply(extra){const s=TS.dy;if(s.busy)return;s.busy=true;const h=$("dy_hint");h.textContent=t("r_busy");
+ const body=Object.assign({amount:+$("dy_r_amount").value/100,max:+$("dy_r_max").value,keep:+$("dy_r_keep").value/100},extra);
+ try{const r=await fetch("/api/job/"+s.job+"/dyn",{method:"POST",body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+  s.S.report=j.report;s.ver=(s.ver||0)+1;await dyLoad();await dyReloadAudio()}
+ catch(err){h.textContent=String(err.message||err);s.busy=false;return}
+ s.busy=false;h.textContent=t("r_hint")}
+async function dyReloadAudio(){const s=TS.dy,id=s.job,ver=s.ver,a=$("dy_au");s.mem=s.mem||{};
+ try{const r=await fetch(`/api/job/${id}/raw/dynamic?v=${ver}`,{cache:"no-store"});const b=await r.blob();if(id!=s.job||b.size<1000)return;
+  const old=s.mem.after;s.mem.after=URL.createObjectURL(new Blob([b],{type:"audio/wav"}));if(old)URL.revokeObjectURL(old);
+  if(s.place=="after"){const was=!a.paused,pos=a.currentTime;a.dataset.cur=s.mem.after;a.src=s.mem.after;a.addEventListener("loadedmetadata",()=>{try{a.currentTime=pos}catch(_){}if(was)a.play().catch(()=>{});tsClock("dy");dyDraw()},{once:true})}}catch(_){}}
+// ---- Double: three waveforms, the copies' measured offsets
+async function dbLoad(){const s=TS.db,id=s.job;try{const r=await fetch(`/api/job/${id}/file/peaks.json`,{cache:"no-store"});if(r.ok)s.peaks=await r.json()}catch(_){}
+ const rp=s.S.report||{},cp=(rp.copies||[]);
+ $("db_cards").innerHTML=cp.map((c,i)=>{const side=c.pan<-.01?t("pl"):c.pan>.01?t("pr"):t("pc");return `<div class="card4 g"><small>${t("copy")} ${i+1} · ${side}</small><b>${c.mean_abs_timing_ms.toFixed(0)} ms · ${c.mean_abs_pitch_cents.toFixed(1)} c</b><em>${t("r_timing")} / ${t("r_pitch")} (ø, ${t("r_meas")}) · ${t("r_corr")} ${c.correlation.toFixed(2)}</em></div>`}).join("");
+ dbDraw()}
+function dbDraw(){const s=TS.db;if(!s.peaks||$("db_res").classList.contains("hide"))return;const rows=[["vocal","#3d8bff"],["doubleL","#7b5cff"],["doubleR","#7b5cff"]];
+ rows.forEach(([k,col],i)=>{const[g,w,h]=fit($("db_c"+i)),pk=s.peaks[k];if(!pk)return;const n=pk.length/2;g.fillStyle=col;for(let x=0;x<w;x++){const c=Math.min(n-1,Math.floor(x/w*n)),lo=pk[c*2]/1000,hi=pk[c*2+1]/1000;g.fillRect(x,h/2-hi*h/2,1,Math.max(1,(hi-lo)*h/2))}
+  const a=$("db_au"),d=a.duration||0,hd=$("db_w"+i).querySelector("i.hd");hd.style.left=(d?(a.currentTime/d*w):0)+"px"})}
+Object.assign(T.uz,{h_h1:"Vokalni tozalang, tekislang, double qiling"});Object.assign(T.ru,{h_h1:"Очистите, выровняйте и удвойте вокал"});
+buildShells();setLang(L);show("s_up");route();
 </script>
 </body>
 </html>

@@ -18,19 +18,20 @@ MAX_MB = int(os.environ.get("MM_MAX_MB", "300"))
 MAX_SECONDS = int(os.environ.get("MM_MAX_SECONDS", "600"))
 KEEP_HOURS = float(os.environ.get("MM_KEEP_HOURS", "24"))
 ALLOWED_EXT = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".aif", ".aiff", ".ogg"}
-SERVED = {"tuned.wav", "tuned_timing.wav", "vocal.wav", "reference.wav", "report.json", "curves.json", "peaks.json"}
+SERVED = {"tuned.wav", "tuned_timing.wav", "vocal.wav", "reference.wav", "report.json", "curves.json", "peaks.json",
+          "dynamic.wav", "dyn.json", "double.wav", "double_only.wav"}
+KINDS = ("tune", "dyn", "double")      # the tools: Tozalash (tune), Dinamika (dyn), Double (double); a result of one can feed the next
+FROM_FILES = {"tuned": "tuned.wav", "dynamic": "dynamic.wav", "double": "double.wav", "vocal": "vocal.wav"}
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 
+WORKER_ENV = {"maxmatch_job": "MM_WORKER", "maxmatch_edit": "MM_EDIT_WORKER", "maxmatch_dyn": "MM_DYN_WORKER", "maxmatch_double": "MM_DOUBLE_WORKER"}
+
+
 def find_worker(name="maxmatch_job"):
-    if name == "maxmatch_job":
-        w = os.environ.get("MM_WORKER")
-        if w:
-            return w
-    else:
-        w = os.environ.get("MM_EDIT_WORKER")
-        if w:
-            return w
+    w = os.environ.get(WORKER_ENV.get(name, ""))
+    if w:
+        return w
     for base in (os.path.join(ROOT, "bin", name), os.path.join(ROOT, "engine", "build", name),
                  os.path.join(ROOT, "engine", "build", "Release", name),
                  os.path.join(ROOT, "engine", "build-win", "Release", name), "/tmp/mdb/" + name, "/tmp/mm_eng/" + name):
@@ -53,6 +54,8 @@ NOWIN = {"creationflags": 0x08000000} if os.name == "nt" else {}     # no consol
 
 WORKER = find_worker()
 EDIT_WORKER = find_worker("maxmatch_edit")
+DYN_WORKER = find_worker("maxmatch_dyn")
+DOUBLE_WORKER = find_worker("maxmatch_double")
 EDITORS = {}                  # id -> {proc, lock (one command at a time), used, ready}
 EDITORS_LOCK = threading.Lock()
 os.makedirs(DATA, exist_ok=True)
@@ -60,6 +63,7 @@ os.makedirs(DATA, exist_ok=True)
 JOBS = {}                 # id -> dict (also written to <id>/job.json)
 LOCK = threading.Lock()
 QUEUE = queue.Queue()
+AGAIN_LOCK = threading.Lock()
 WAITING = []              # ids in the queue order (for "you are number N")
 
 
@@ -74,7 +78,7 @@ def save(job):
 
 
 def public(job):
-    out = {k: job.get(k) for k in ("id", "status", "progress", "message", "error", "created", "uploaded", "report", "seconds")}
+    out = {k: job.get(k) for k in ("id", "status", "progress", "message", "error", "created", "uploaded", "report", "seconds", "kind", "parent", "name", "settings")}
     with LOCK:
         out["queue_position"] = WAITING.index(job["id"]) + 1 if job["id"] in WAITING else 0
     return out
@@ -114,6 +118,33 @@ def wav_seconds(path):
 
 
 # ------------------------------------------------------------------ worker thread
+# the settings of the two new tools: name -> (default, min, max); the query values are clamped here (the tools clamp again)
+SETTINGS = {
+    "dyn": {"amount": (0.6, 0.0, 1.0), "max": (4.0, 0.0, 12.0), "keep": (0.4, 0.0, 1.0)},
+    "double": {"copies": (2, 1, 3), "timing": (16.0, 0.0, 40.0), "pitch": (8.0, 0.0, 30.0), "formant": (12.0, 0.0, 40.0), "level": (1.0, 0.0, 4.0),
+               "width": (0.8, 0.0, 1.0), "copylevel": (-4.0, -20.0, 3.0), "seed": (1, 0, 99999)},
+}
+
+
+def parse_settings(kind, q):
+    out = {}
+    for k, (dflt, lo, hi) in SETTINGS.get(kind, {}).items():
+        try:
+            v = float((q.get(k) or [dflt])[0])
+        except ValueError:
+            v = float(dflt)
+        v = max(lo, min(hi, v))
+        out[k] = int(round(v)) if isinstance(dflt, int) else round(v, 3)
+    return out
+
+
+def tool_args(kind, st):
+    args = []
+    for k, v in st.items():
+        args += ["--" + k, str(v)]
+    return args
+
+
 def run_job(job):
     jid = job["id"]
     d = job_dir(jid)
@@ -121,6 +152,8 @@ def run_job(job):
         set_state(job, status="converting", progress=2, message="converting")
         has_ref = "reference" in job["uploaded"]
         for kind in (("vocal", "reference") if has_ref else ("vocal",)):
+            if job.get("preconverted") and kind == "vocal":
+                continue                                    # the result of an earlier tool: already our WAV, as it is
             src = os.path.join(d, "in_" + kind + job["ext"][kind])
             err = convert(src, os.path.join(d, kind + ".wav"))
             if err:
@@ -128,13 +161,20 @@ def run_job(job):
             sec = wav_seconds(os.path.join(d, kind + ".wav"))
             if sec is not None and sec > MAX_SECONDS:
                 return set_state(job, status="error", error="%s is longer than %d minutes" % (kind, MAX_SECONDS // 60))
-        if not WORKER:
-            return set_state(job, status="error", error="the worker (maxmatch_job) is not built yet")
+        kind = job.get("kind", "tune")
+        worker = {"tune": WORKER, "dyn": DYN_WORKER, "double": DOUBLE_WORKER}[kind]
+        if not worker:
+            return set_state(job, status="error", error="the worker for this tool is not built yet")
         set_state(job, status="running", progress=5, message="analysing")
         t0 = time.time()
         # relative names + cwd = the job folder: the worker never sees a path with non-ASCII letters (Windows user names)
-        p = subprocess.Popen([WORKER, "vocal.wav", "reference.wav" if has_ref else "-", "."] + (["--natural"] if job.get("natural") else [])
-                             + (["--timing"] if job.get("timing") else []) + (["--refkey"] if job.get("refkey") else []), cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        if kind == "tune":
+            args = [worker, "vocal.wav", "reference.wav" if has_ref else "-", "."] + (["--natural"] if job.get("natural") else []) \
+                   + (["--timing"] if job.get("timing") else []) + (["--refkey"] if job.get("refkey") else [])
+        else:
+            args = [worker, "vocal.wav", "."] + tool_args(kind, job.get("settings") or {})
+        out_name = {"tune": "tuned.wav", "dyn": "dynamic.wav", "double": "double.wav"}[kind]
+        p = subprocess.Popen(args, cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                              text=True, encoding="utf-8", errors="replace", **NOWIN)
         timeout = max(600, 4 * 2 * MAX_SECONDS)
         timer = threading.Timer(timeout, p.kill)
@@ -155,10 +195,10 @@ def run_job(job):
                 rep = json.load(f)
         except Exception:
             pass
-        if p.returncode == 0 and rep and rep.get("ok") and os.path.isfile(os.path.join(d, "tuned.wav")):
+        if p.returncode == 0 and rep and rep.get("ok") and os.path.isfile(os.path.join(d, out_name)):
             set_state(job, status="done", progress=100, message="done", report=rep, seconds=round(time.time() - t0, 1))
             # the hand editor starts at once, while the user listens: it is ready when they open it (it analyses ~10 s+)
-            if EDIT_WORKER and not os.environ.get("MM_NO_PREOPEN"):
+            if kind == "tune" and EDIT_WORKER and not os.environ.get("MM_NO_PREOPEN"):
                 threading.Thread(target=lambda j=job: editor_for(j), daemon=True).start()
         else:
             set_state(job, status="error", error=(rep or {}).get("error") or "the worker stopped (code %s)" % p.returncode)
@@ -327,7 +367,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # the same audio under a neutral name and type, for the page to fetch whole and play from memory (2026-12-10: in
         # the user's Chrome a fetch of ".../tuned.wav" came back without the file - a download helper or the cache - and
         # playback from another position stalled; in the app's own browser on the same PC both worked)
-        m = re.match(r"^/api/job/([0-9a-f]{32})/raw/(tuned|vocal)$", path)
+        m = re.match(r"^/api/job/([0-9a-f]{32})/raw/(tuned|vocal|dynamic|double|double_only)$", path)
         if m:
             job = self.job_from_path(m.group(1))
             f = os.path.join(job_dir(job["id"]), m.group(2) + ".wav") if job else ""
@@ -350,8 +390,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send_json({"error": "the result is not ready"}, 409)
             _, ready = editor_for(job)
             return self.send_json(ready or {"error": "no editor"}, 200 if ready and not ready.get("error") else 500)
+        if path == "/api/jobs":          # the status of some jobs (the page keeps its own list of ids)
+            from urllib.parse import parse_qs
+            ids = (parse_qs(self.path.split("?", 1)[1]).get("ids") or [""])[0].split(",") if "?" in self.path else []
+            out = [public(JOBS[i]) for i in ids[:60] if ID_RE.match(i) and i in JOBS]
+            for o in out:
+                o["report"] = None          # (the list needs no report)
+            return self.send_json({"jobs": out})
         if path == "/api/info":
-            return self.send_json({"worker": bool(WORKER), "max_mb": MAX_MB, "max_seconds": MAX_SECONDS, "keep_hours": KEEP_HOURS})
+            return self.send_json({"worker": bool(WORKER), "dyn": bool(DYN_WORKER), "double": bool(DOUBLE_WORKER), "max_mb": MAX_MB, "max_seconds": MAX_SECONDS, "keep_hours": KEEP_HOURS})
         self.send_json({"error": "not found"}, 404)
 
     def send_file(self, p, name):
@@ -401,13 +448,57 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         path = self.path.split("?")[0]
         if path == "/api/job":
+            from urllib.parse import parse_qs
+            q = parse_qs(self.path.split("?", 1)[1]) if "?" in self.path else {}
+            kind = (q.get("kind") or ["tune"])[0]
+            if kind not in KINDS:
+                return self.send_json({"error": "bad kind"}, 400)
+            parent = None
+            frm, src = (q.get("from") or [""])[0], (q.get("src") or [""])[0]
+            if frm:
+                parent = self.job_from_path(frm)
+                fn = FROM_FILES.get(src)
+                if not parent or not fn or not os.path.isfile(os.path.join(job_dir(parent["id"]), fn)):
+                    return self.send_json({"error": "the earlier result is not there any more"}, 404)
             jid = uuid.uuid4().hex
             os.makedirs(job_dir(jid))
-            job = {"id": jid, "status": "new", "progress": 0, "message": "", "error": None, "created": time.time(), "uploaded": {}, "ext": {}, "report": None, "seconds": None}
+            job = {"id": jid, "status": "new", "progress": 0, "message": "", "error": None, "created": time.time(), "uploaded": {}, "ext": {}, "report": None,
+                   "seconds": None, "kind": kind, "parent": parent["id"] if parent else None, "name": "", "settings": None}
+            if parent:
+                shutil.copyfile(os.path.join(job_dir(parent["id"]), FROM_FILES[src]), os.path.join(job_dir(jid), "vocal.wav"))
+                job.update(uploaded={"vocal": parent.get("name") or "vocal"}, ext={"vocal": ".wav"}, preconverted=True, name=parent.get("name") or "")
             with LOCK:
                 JOBS[jid] = job
             save(job)
             return self.send_json({"id": jid})
+        m = re.match(r"^/api/job/([0-9a-f]{32})/dyn$", path)          # Dinamika again: other settings / hand gains, no new analysis (fast)
+        if m:
+            job = self.job_from_path(m.group(1))
+            if not job or job.get("kind") != "dyn" or job.get("status") != "done":
+                return self.send_json({"error": "not found"}, 404)
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            except Exception:
+                return self.send_json({"error": "bad request"}, 400)
+            given = {k: [body[k]] for k in ("amount", "max", "keep") if k in body}
+            st = {k: v for k, v in parse_settings("dyn", given).items() if k in given}
+            manual = str(body.get("manual", ""))
+            if not re.match(r"^[0-9]+:(-?[0-9.]+|nan)(,[0-9]+:(-?[0-9.]+|nan))*$", manual or "0:nan"):
+                return self.send_json({"error": "bad manual"}, 400)
+            with AGAIN_LOCK:
+                args = [DYN_WORKER, "vocal.wav", ".", "--again"] + tool_args("dyn", {**(job.get("settings") or {}), **st}) + (["--manual", manual] if manual else [])
+                if not DYN_WORKER:
+                    return self.send_json({"error": "the worker is not built yet"}, 503)
+                r = subprocess.run(args, cwd=job_dir(job["id"]), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300, **NOWIN)
+                try:
+                    rep = json.load(open(os.path.join(job_dir(job["id"]), "report.json"), encoding="utf-8"))
+                except Exception:
+                    rep = None
+                if r.returncode != 0 or not rep or not rep.get("ok"):
+                    return self.send_json({"error": (rep or {}).get("error") or "the worker stopped"}, 500)
+                job["settings"] = {**(job.get("settings") or {}), **st}
+                set_state(job, report=rep)
+            return self.send_json({"ok": True, "report": rep, "settings": job["settings"]})
         m = re.match(r"^/api/job/([0-9a-f]{32})/edit$", path)
         if m:
             job = self.job_from_path(m.group(1))
@@ -460,9 +551,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # the reference is optional: without it the vocal is cleaned by its own key
             if job["status"] != "new" or "vocal" not in job["uploaded"]:
                 return self.send_json({"error": "upload the vocal first"}, 400)
-            if not WORKER:
-                return self.send_json({"error": "the worker (maxmatch_job) is not built yet"}, 503)
+            kind = job.get("kind", "tune")
+            if not {"tune": WORKER, "dyn": DYN_WORKER, "double": DOUBLE_WORKER}[kind]:
+                return self.send_json({"error": "the worker for this tool is not built yet"}, 503)
             q = (self.path.split("?", 1) + [""])[1]
+            if kind != "tune":
+                from urllib.parse import parse_qs
+                job["settings"] = parse_settings(kind, parse_qs(q))
             job["natural"] = "strength=natural" in q     # without Follow
             job["timing"] = "timing=1" in q              # note starts toward the reference's (gentle)
             job["refkey"] = "refkey=1" in q              # a vocal in another key moved into the reference's
@@ -515,6 +610,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             os.remove(dst)
             return self.send_json({"error": "upload interrupted"}, 400)
         job["uploaded"][kind] = os.path.basename(name)[:80]
+        if kind == "vocal":
+            job["name"] = os.path.basename(name)[:80]
         job["ext"][kind] = ext
         save(job)
         return self.send_json({"ok": True})

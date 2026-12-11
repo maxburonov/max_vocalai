@@ -22,7 +22,7 @@ jobs:
       - name: Configure
         run: cmake -S engine -B engine/build-win -G "Visual Studio 17 2022" -A x64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc"
       - name: Build
-        run: cmake --build engine/build-win --config Release --target maxmatch_job maxmatch_edit -- /m
+        run: cmake --build engine/build-win --config Release --target maxmatch_job maxmatch_edit maxmatch_dyn maxmatch_double -- /m
       - name: End-to-end test (server + worker)
         shell: pwsh
         run: |
@@ -35,6 +35,8 @@ jobs:
           New-Item -ItemType Directory -Force "$o/bin", "$o/python" | Out-Null
           Copy-Item engine/build-win/Release/maxmatch_job.exe "$o/bin/"
           Copy-Item engine/build-win/Release/maxmatch_edit.exe "$o/bin/"
+          Copy-Item engine/build-win/Release/maxmatch_dyn.exe "$o/bin/"
+          Copy-Item engine/build-win/Release/maxmatch_double.exe "$o/bin/"
           Copy-Item server.py, index.html, README.txt, "Run Max Match.bat" $o
           # a small Python of its own (python.org "embeddable package", PSF licence) so nothing has to be installed
           Invoke-WebRequest "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip" -OutFile py.zip
@@ -54,7 +56,7 @@ jobs:
       - name: Build
         run: |
           cmake -S engine -B engine/build-mac -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
-          cmake --build engine/build-mac --target maxmatch_job maxmatch_edit -j4
+          cmake --build engine/build-mac --target maxmatch_job maxmatch_edit maxmatch_dyn maxmatch_double -j4
       - name: End-to-end test (server + worker)
         run: |
           MM_WORKER="$PWD/engine/build-mac/maxmatch_job" python3 test_e2e.py testdata/vocal_test.wav testdata/reference_test.wav
@@ -63,8 +65,10 @@ jobs:
           o="Max-Match-Mac"; mkdir -p "$o/bin"
           cp engine/build-mac/maxmatch_job "$o/bin/"
           cp engine/build-mac/maxmatch_edit "$o/bin/"
+          cp engine/build-mac/maxmatch_dyn "$o/bin/"
+          cp engine/build-mac/maxmatch_double "$o/bin/"
           cp server.py index.html README.txt "Run Max Match.command" "$o/"
-          chmod +x "$o/Run Max Match.command" "$o/bin/maxmatch_job" "$o/bin/maxmatch_edit"
+          chmod +x "$o/Run Max Match.command" "$o/bin/maxmatch_job" "$o/bin/maxmatch_edit" "$o/bin/maxmatch_dyn" "$o/bin/maxmatch_double"
       - uses: actions/upload-artifact@v4
         with:
           name: Max-Match-Mac
