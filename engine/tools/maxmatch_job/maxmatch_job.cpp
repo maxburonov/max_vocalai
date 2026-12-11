@@ -72,8 +72,9 @@ int main (int argc, char** argv)
     s.expressionPitch = 0.3;       // over it: on the user's third song 4 % of the 100 ms blocks moved over 3 dB); the pitch part stays
     s.leaveCents = 12.0;
     s.centreNotes = true;
-    s.noRefStrength = 0.85;   // no reference (or a silent one): 0.85 of the way to the grid, as his Melodyne versions (see MatchSettings)
-    if (const char* x = std::getenv ("MM_ENGINE")) s.engine = std::atoi (x);   // research only: 0 PSOLA, 2 harmonic (default)           // what is good as sung is not touched at all (user 2026-12-10: "why are the places the singer sang well
+    // (no-reference strength: the MatchSettings defaults, picked on the user's Melodyne songs)
+    s.engine = 0;   // PSOLA (user 2026-12-11: "do not damage the voice"): on his three songs it kept the voice nearer the untouched one than his own Melodyne did and than the harmonic engine (softened pulses 1-3 % vs 3 % vs 7 %; timbre 0.7-0.9 dB vs 0.9-1.0 vs 1.2-1.4)
+    if (const char* x = std::getenv ("MM_ENGINE")) s.engine = std::atoi (x);   // research: 0 PSOLA (default), 2 harmonic           // what is good as sung is not touched at all (user 2026-12-10: "why are the places the singer sang well
                                    // spoilt too?"); 12 c: at 15 the check's own off-the-scale count on his excerpt went 1 -> 8
     s.follow = natural ? 0.0 : 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
     decideMatch (a, s);

@@ -1288,6 +1288,18 @@ namespace maxdsp::vocal
                     if (a.user.frames[(size_t) k].voiced) mid.push_back (a.user.frames[(size_t) k].cents);
                 if (mid.size() >= 4) m.userCents = median (mid);
             }
+            {
+                // how unsteady the note is: the spread of its line, 40 ms in from each end (the edges are the way in / out)
+                std::vector<double> sp;
+                const int e = (int) std::lround (0.04 / a.user.hopSeconds);
+                for (int k = n.firstFrame + e; k <= n.lastFrame - e; ++k) if (a.user.frames[(size_t) k].voiced) sp.push_back (a.user.frames[(size_t) k].cents);
+                if (sp.size() >= 4)
+                {
+                    double mean = 0; for (double v : sp) mean += v; mean /= (double) sp.size();
+                    double ss = 0; for (double v : sp) ss += (v - mean) * (v - mean);
+                    m.spreadCents = std::sqrt (ss / (double) sp.size());
+                }
+            }
             static const bool weighted = researchEnv ("VM_WCENTRE") != nullptr;      // (research switch, v14 part 2)
             if (weighted)
             {
@@ -1404,6 +1416,14 @@ namespace maxdsp::vocal
 
     namespace
     {
+        // how far a note cleaned by the key alone moves: steady notes noRefStrength, sliding / wobbling ones down to noRefUnsteadyStrength
+        double noRefStrengthFor (const MatchNote& m, const MatchSettings& s)
+        {
+            const double span = std::max (1.0, s.noRefUnsteadyAboveCents - s.noRefSteadyBelowCents);
+            const double f = std::clamp ((m.spreadCents - s.noRefSteadyBelowCents) / span, 0.0, 1.0);
+            return s.noRefStrength + f * (s.noRefUnsteadyStrength - s.noRefStrength);
+        }
+
         void setTarget (MatchNote& m, const MatchSettings& s, double placeShift)
         {
             if (! std::isnan (m.manualCents)) { m.targetCents = m.manualCents; return; }     // by hand: exactly there
@@ -1437,7 +1457,7 @@ namespace maxdsp::vocal
                     if (s.tuneByKey)
                     {
                         const double d = m.ownCents - m.userCents;
-                        if (std::abs (d) >= s.inTuneCents && std::abs (d) <= 50.0 + std::abs (placeShift)) m.targetCents = m.userCents + s.amount * s.noRefStrength * d;
+                        if (std::abs (d) >= s.inTuneCents && std::abs (d) <= 50.0 + std::abs (placeShift)) m.targetCents = m.userCents + s.amount * noRefStrengthFor (m, s) * d;
                     }
                     break;
                 default: m.targetCents = m.userCents; break;

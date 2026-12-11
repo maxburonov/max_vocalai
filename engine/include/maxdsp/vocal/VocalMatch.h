@@ -72,8 +72,12 @@ namespace maxdsp::vocal
         double scaleCapCents = 45.0;     // ... up to this far (v14 part 6: 35 left notes both voices sing 36-45 c off the scale as
                                         // they were - the user heard falsh left, 2026-11-23 04:18)
         bool tuneByKey = true;          // a note where the reference is silent is cleaned by the song's key (off: left as sung)
-        double noRefStrength = 1.0;     // how far a note moves toward the song's grid when there is no reference (1 = onto it). The user's three
-                                        // Melodyne-cleaned songs moved 0.75-0.9 of the way; best 0.8-0.9 on two, 0.8 on the third (2026-12-11)
+        double noRefStrength = 0.9;     // how far a STEADY note moves toward the song's grid when there is no reference (1 = onto it)
+        double noRefUnsteadyStrength = 0.6;   // ... a sliding / wobbling one (spread above noRefUnsteadyAboveCents)
+        double noRefSteadyBelowCents = 20.0, noRefUnsteadyAboveCents = 70.0;   // linear in between
+                                        // The user's three Melodyne-cleaned songs (2026-12-11): steady notes moved 0.9-1.1 of the way, unsteady
+                                        // ones 0.35-0.7. Parameters picked on two songs and tested on the third each way: median distance of the
+                                        // note to his 7.0 -> 6.0, 9.8 -> 9.0, 10.0 -> 9.4 c against a constant 0.85
         bool partOrnaments = true;      // an ornament covering part of a note is taken over where the singer sings it too
         double driftCapCents = 5.0;     // the slow wander left inside a note after Steady is held to about this (0 = off)
         double follow = 0.0;            // 0..1 (the online service: 1): after the note-by-note tuning and the ornaments, wherever
@@ -106,6 +110,7 @@ namespace maxdsp::vocal
     {
         Note note;                      // the vocal's note (frames into MatchAnalysis::user)
         double userCents = 0.0;         // the note's centre
+        double spreadCents = 0.0;       // how unsteady the note is: the standard deviation of its line, 40 ms in from each end
         double refCents = 0.0;          // the reference's centre over the same (lined up) time, in the vocal's octave
         double harmonyCents = 0.0;      // the nearest note of the key (what a harmony note is tuned to)
         double ownCents = 0.0;          // the nearest semitone in the reference's tuning (what an own note is tuned to)

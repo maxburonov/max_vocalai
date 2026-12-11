@@ -74,7 +74,9 @@ int main (int argc, char** argv)
     s.expressionPitch = 0.3;
     s.leaveCents = 12.0;
     s.centreNotes = true;
-    s.noRefStrength = 0.85;   // no reference (or a silent one): 0.85 of the way to the grid, as his Melodyne versions (see MatchSettings)
+    s.engine = 0;   // PSOLA, as maxmatch_job (the editor must render with the engine the job used)
+    if (const char* x = std::getenv ("MM_ENGINE")) s.engine = std::atoi (x);
+    // (no-reference strength: the MatchSettings defaults, picked on the user's Melodyne songs)
     s.follow = natural ? 0.0 : 1.0;
     s.timing = 0;                       // the editor works on the pitch render; Timing is not applied here
     decideMatch (a, s);
