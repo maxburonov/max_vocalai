@@ -1249,6 +1249,16 @@ namespace maxdsp::vocal
                     }
                 }
             }
+            // a reference within 15 c of A=440 (the usual case: the three reference songs measured +0.5, +0.3, -2.4 c) puts
+            // the vocal exactly on A=440 (user 2026-12-11 23:10); further off it keeps following the reference. The degrees
+            // sitting on the semitone grid move with it; degrees between the semitones stay (a maqom's neutral note)
+            if (! a.keyFromVocal && std::abs (std::remainder (a.tuningCents, 100.0)) < 15.0 && std::abs (std::remainder (a.tuningCents, 100.0)) > 0.0)
+            {
+                const double delta = -std::remainder (a.tuningCents, 100.0);
+                for (double& d : a.degrees)
+                    if (std::abs (std::remainder (d - a.tuningCents, 100.0)) <= 25.0) d = std::fmod (std::fmod (d + delta, 1200.0) + 1200.0, 1200.0);
+                a.tuningCents += delta;
+            }
             // all of it in the vocal's key: the reference's degrees and tuning moved by the key shift (the key's pitch
             // classes stay the reference's; they are read through the moved tuning)
             if (a.keyShiftCents != 0.0)
