@@ -2424,6 +2424,23 @@ namespace maxdsp::vocal
         }
         // the local tempo stays between 1/2 and 2; the clip keeps its length
         std::sort (out.begin(), out.end(), [] (auto& x, auto& y) { return x.from < y.from; });
+        // The speed of the voice between two note starts stays near the singer's own (user, 2026-12-12: "the smoothness is gone",
+        // a vowel squeezed to 79 % because the note before it went 58 ms later and the next one 20 ms earlier; with his reference
+        // the render at 2.0 s came out with a vowel 21 % too fast and its consonant cut short). Between two moved starts the
+        // tempo may differ 15 % up / 12 % down at most; a pair beyond that gives up the same amount from both ends.
+        for (int pass = 0; pass < 40; ++pass)
+        {
+            bool any = false;
+            for (size_t i = 0; i + 1 < out.size(); ++i)
+            {
+                const double dd = out[i + 1].from - out[i].from, dt = out[i + 1].to - out[i].to;
+                if (dd < 0.02) continue;
+                const double lo = 0.87 * dd, hi = 1.15 * dd;
+                if (dt < lo - 1e-6)      { const double e = (lo - dt) * 0.5; out[i].to -= e; out[i + 1].to += e; any = true; }
+                else if (dt > hi + 1e-6) { const double e = (dt - hi) * 0.5; out[i].to += e; out[i + 1].to -= e; any = true; }
+            }
+            if (! any) break;
+        }
         double pf = 0, pt = 0;
         for (auto& an : out)
         {
