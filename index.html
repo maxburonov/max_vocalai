@@ -45,7 +45,23 @@ button.main:disabled{background:var(--line);color:var(--faint);cursor:not-allowe
 .etb{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font:12px -apple-system,Segoe UI,sans-serif}
 .etb button{background:none;border:1px solid var(--line);color:var(--dim);padding:5px 10px;border-radius:7px;cursor:pointer;font:600 12px var(--mono)}
 .etb button:hover{color:var(--txt);border-color:var(--dim)}.etb button:disabled{opacity:.5;cursor:default}
-#tools button{display:flex;align-items:center;gap:6px;height:28px}#tools button.on{color:#fff;background:#7b5cff;border-color:#7b5cff}#b_loop.lp{color:#04140e;background:var(--a);border-color:var(--a)}.kuch{display:flex;align-items:center;gap:6px;font:600 12px var(--mono);color:var(--dim);padding:0 4px}.kuch input{width:90px;accent-color:var(--a)}.kuch b{color:var(--txt);min-width:34px}#tools kbd{font:700 10px var(--mono);background:rgba(255,255,255,.08);border-radius:4px;padding:1px 5px}#tools button.on kbd{background:rgba(255,255,255,.22)}.tsep{width:1px;height:20px;background:var(--line);margin:0 4px}
+#tools button{display:flex;align-items:center;gap:6px;height:28px}#tools button.on{color:#fff;background:#7b5cff;border-color:#7b5cff}#fw{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+#fw.hide{display:none}
+.fwbar{height:54px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:linear-gradient(#12151b,#0f1116);position:relative}
+.fwbar .bk{display:flex;align-items:center;gap:8px;color:var(--dim);font:600 13px -apple-system,Segoe UI,sans-serif;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.fwbar .bk:hover{color:var(--txt)}.fwbar kbd,.fwtb kbd{font:700 10px var(--mono);color:var(--faint)}
+.fwti{display:flex;flex-direction:column;line-height:1.25;min-width:0}.fwti b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.fwti small{font:11px var(--mono);color:var(--dim)}
+#fw_tp{position:absolute;left:50%;transform:translateX(-50%)}#fw_tp .tp{border:0;padding:0;background:none}
+.fwr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.fwb{height:36px;display:flex;align-items:center;gap:7px;padding:0 12px;border:1px solid var(--line);background:var(--panel2);border-radius:9px;color:var(--txt);font:600 12.5px -apple-system,Segoe UI,sans-serif;cursor:pointer;text-decoration:none}
+.fwb:hover{border-color:var(--dim)}.fwb.pri{background:var(--a);border-color:var(--a);color:#04140e}
+.fwtb{flex:none;display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.fwtb #tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+#c_ov{display:block;width:100%;height:40px;flex:none;border-bottom:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.fwlane{flex:1;min-height:0;position:relative}.fwlane canvas{height:100%!important}
+.fwst{flex:none;border-top:1px solid var(--line);background:var(--panel)}.fwst #e_bar{border:0;min-height:38px}
+#b_fw{margin-left:6px}#fw #b_fw{display:none}.etb button{white-space:nowrap}.fwtb #tools button{height:32px;font-size:12.5px}.fwtb #tools .kuch{height:32px}
+#b_loop.lp{color:#04140e;background:var(--a);border-color:var(--a)}.kuch{display:flex;align-items:center;gap:6px;font:600 12px var(--mono);color:var(--dim);padding:0 4px}.kuch input{width:90px;accent-color:var(--a)}.kuch b{color:var(--txt);min-width:34px}#tools kbd{font:700 10px var(--mono);background:rgba(255,255,255,.08);border-radius:4px;padding:1px 5px}#tools button.on kbd{background:rgba(255,255,255,.22)}.tsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 #e_bar{display:flex;gap:18px;align-items:center;min-height:30px;padding:5px 16px;border-bottom:1px solid var(--line);font:12px -apple-system,Segoe UI,sans-serif;color:var(--dim)}#e_sel{color:var(--txt);font-family:var(--mono)}#e_stat{margin-left:auto}
 #e_insp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:9px 14px;border-bottom:1px solid var(--line);font:12px -apple-system,Segoe UI,sans-serif;color:var(--dim)}
 #e_insp .il{color:var(--txt);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:11px;font-family:var(--mono)}
@@ -155,7 +171,7 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
     <div class="acts"><a class="dl" id="dl" data-t="dl"></a><button class="again" onclick="again()" data-t="again"></button></div>
   </div>
   <div class="panel" id="p_pitch">
-    <div class="ph"><span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span data-t="pitch"></span><span class="lg"><i style="background:#8a7de2;height:9px;border-radius:3px"></i><span data-t="tunednote"></span><i style="background:#b0709f;height:9px;border-radius:3px"></i><span data-t="kept"></span><i style="background:#6a6886;height:9px;border-radius:3px"></i><span data-t="assung"></span><i style="background:#fff"></i><span data-t="pitchline"></span></span></span><span class="etb" id="tools"><button data-tool="pitch" class="on" onclick="setTool('pitch')"><kbd>1</kbd><span data-t="t_pitch"></span></button><button data-tool="vibrato" onclick="setTool('vibrato')"><kbd>2</kbd><span data-t="vibrato"></span></button><button data-tool="drift" onclick="setTool('drift')"><kbd>3</kbd><span data-t="drift"></span></button><button data-tool="gain" onclick="setTool('gain')"><kbd>4</kbd><span data-t="ovoz"></span></button><button data-tool="formant" onclick="setTool('formant')"><kbd>5</kbd><span data-t="tembr"></span></button><button data-tool="cut" onclick="setTool('cut')"><kbd>6</kbd><span data-t="cut"></span></button><i class="tsep"></i><button onclick="editCentre()" id="b_centre"><kbd>C</kbd><span data-t="centre"></span></button><label class="kuch"><span data-t="strength"></span><input type="range" id="k_str" min="10" max="100" step="10" value="100" oninput="edit.strength=+this.value;$('k_strv').textContent=this.value+'%'"><b id="k_strv">100%</b></label><button onclick="editLoop()" id="b_loop"><kbd>L</kbd><span data-t="loop"></span></button><button onclick="nextPlace()"><kbd>N</kbd><span data-t="nextplace"></span></button><i class="tsep"></i><button onclick="editUndo()" data-t="undo"></button><button onclick="editReset()" data-t="resetall"></button></span></div>
+    <div class="ph"><span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span data-t="pitch"></span><span class="lg"><i style="background:#8a7de2;height:9px;border-radius:3px"></i><span data-t="tunednote"></span><i style="background:#b0709f;height:9px;border-radius:3px"></i><span data-t="kept"></span><i style="background:#6a6886;height:9px;border-radius:3px"></i><span data-t="assung"></span><i style="background:#fff"></i><span data-t="pitchline"></span></span></span><span class="etb" id="tools"><button data-tool="pitch" class="on" onclick="setTool('pitch')"><kbd>1</kbd><span data-t="t_pitch"></span></button><button data-tool="vibrato" onclick="setTool('vibrato')"><kbd>2</kbd><span data-t="vibrato"></span></button><button data-tool="drift" onclick="setTool('drift')"><kbd>3</kbd><span data-t="drift"></span></button><button data-tool="gain" onclick="setTool('gain')"><kbd>4</kbd><span data-t="ovoz"></span></button><button data-tool="formant" onclick="setTool('formant')"><kbd>5</kbd><span data-t="tembr"></span></button><button data-tool="cut" onclick="setTool('cut')"><kbd>6</kbd><span data-t="cut"></span></button><i class="tsep"></i><button onclick="editCentre()" id="b_centre"><kbd>C</kbd><span data-t="centre"></span></button><label class="kuch"><span data-t="strength"></span><input type="range" id="k_str" min="10" max="100" step="10" value="100" oninput="edit.strength=+this.value;$('k_strv').textContent=this.value+'%'"><b id="k_strv">100%</b></label><button onclick="editOwn()" id="b_own" data-tt="own_tt"><kbd>R</kbd><span data-t="own"></span></button><button onclick="editLoop()" id="b_loop"><kbd>L</kbd><span data-t="loop"></span></button><button onclick="nextPlace()"><kbd>N</kbd><span data-t="nextplace"></span></button><i class="tsep"></i><button onclick="editUndo()" data-t="undo"></button><button onclick="editReset()" data-t="resetall"></button><button onclick="fwOpen()" id="b_fw" class="fwopen"><kbd>E</kbd><span data-t="fwopen"></span></button></span></div>
     <div id="e_bar"><span id="e_sel"></span><span id="e_stat"></span></div>
     <canvas id="c_pitch" style="display:block;width:100%;height:clamp(260px,46vh,520px);cursor:pointer;background:#090b0e"></canvas>
   </div>
@@ -171,6 +187,17 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 </div>
 </div>
 
+<div id="fw" class="hide">
+ <div class="fwbar"><button class="bk" onclick="fwClose()">← <span data-t="fwback"></span> <kbd>Esc</kbd></button>
+  <div class="fwti"><b id="fw_name"></b><small id="fw_info"></small></div>
+  <div id="fw_tp"></div>
+  <div class="fwr"><button class="fwb" onclick="nextPlace()"><span style="color:var(--bad)">●</span><span data-t="nextplace"></span> <kbd>N</kbd></button>
+   <button class="fwb" onclick="fullScr()" title="F">⤢ <kbd>F</kbd></button><a class="fwb pri" id="fw_dl" data-t="dlshort"></a></div></div>
+ <div class="fwtb" id="fw_tb"><span id="fw_tools"></span><span style="margin-left:auto;display:flex;gap:6px"><button class="fwb" onclick="zoom(1/1.4)" title="Ctrl+kolesik">＋</button><button class="fwb" onclick="zoom(1.4)">−</button></span></div>
+ <canvas id="c_ov"></canvas>
+ <div class="fwlane" id="fw_lane"></div>
+ <div class="fwst" id="fw_st"></div>
+</div>
 <script>
 const T={
 uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang: o'zingizniki va original. Ovozingiz originalga moslab tuzatiladi.",
@@ -182,7 +209,7 @@ uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang:
  places_note:"Dastur xavotirli deb topgan joylar. Ustiga bosing: o'sha joydan eshitasiz. Natijani doim quloq bilan tekshiring.",
  acc:"Originalga yaqinlik",key:"Kalit",notes:"Nota",tuned:"Tuzatildi",kept:"O'zicha qoldi",tunednote:"Tuzatilgan nota",pitchline:"Pitch",assung:"Tegilmadi",sung:"Tegilmay qoldi",harmony:"Harmoniya","in tune":"Toza edi","no reference":"Originalda yo'q",
  off_grid:"nota qatordan chiqqan",crackle:"chirsillash",robot:"robot kabi qadam",none:"Xavotirli joy topilmadi.",took:"Vaqt",sec:"son.",
- upfail:"Yuklashda xato: ",net:"Aloqa xatosi",t_pitch:"Pitch",drift:"Dreyf",rendering:"Qayta ishlanmoqda…",cuthint2:"Kesildi: bo'laklarni alohida torting",edit:"✎ Tahrirlash",keep_toggle:"O'zicha / Tort",undo:"Qaytarish",resetall:"Tiklash",note_i:"Nota",vibrato:"Vibrato",tembr:"Tembr",ovoz:"Ovoz",cut:"Kesish",clearnote:"Tozalash",cutpick:"Avval notani belgilang.",cuthint:"Notaning kesiladigan joyiga bosing.",editprep:"Tahrirlagich tayyorlanmoqda… (bir oz kuting)",edithint:"Notani torting · bo'sh joyda sudrash — bir nechtasini tanlash · Shift+bosish — qo'shish · ↑↓ yarim ton (Shift 10 c) · ←→ nota · C markazga · S kesish · L aylantirish · N keyingi joy · 2× markazga · Delete avtomatik",centre:"Markazga",strength:"Kuch",loop:"Aylantirish",nextplace:"Keyingi joy",nsel:" nota tanlandi",selfirst:"Avval notalarni tanlang (Ctrl+A — hammasi)."},
+ upfail:"Yuklashda xato: ",net:"Aloqa xatosi",t_pitch:"Pitch",drift:"Dreyf",rendering:"Qayta ishlanmoqda…",cuthint2:"Kesildi: bo'laklarni alohida torting",edit:"✎ Tahrirlash",keep_toggle:"O'zicha / Tort",undo:"Qaytarish",resetall:"Tiklash",note_i:"Nota",vibrato:"Vibrato",tembr:"Tembr",ovoz:"Ovoz",cut:"Kesish",clearnote:"Tozalash",cutpick:"Avval notani belgilang.",cuthint:"Notaning kesiladigan joyiga bosing.",editprep:"Tahrirlagich tayyorlanmoqda… (bir oz kuting)",edithint:"Notani torting · bo'sh joyda sudrash — bir nechtasini tanlash · Shift+bosish — qo'shish · ↑↓ yarim ton (Shift 10 c) · ←→ nota · C markazga · R asliga qaytarib tozalash · S kesish · L aylantirish · N keyingi joy · 2× markazga · Delete avtomatik",centre:"Markazga",own_tt:"Tanlangan notalar ovozdagidek qaytadi, faqat o'rtasi o'z yarim toniga qo'yiladi (R)",own:"Asliga qaytarish",nota_s:"nota",fwopen:"To'liq oynada",fwback:"Natija",dlshort:"↓ Yuklab olish",strength:"Kuch",loop:"Aylantirish",nextplace:"Keyingi joy",nsel:" nota tanlandi",selfirst:"Avval notalarni tanlang (Ctrl+A — hammasi)."},
 ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузите два выделенных вокала: свой и оригинальный. Ваш голос будет подстроен под оригинал.",
  pitch:"Питч (линия нот)",voice:"Голос",minus:"Минус",minus_s:"только для прослушивания",addminus:"+ Добавить минус (фонограмму): слушать вместе с голосом",strong:"Ближе к оригиналу",natural:"Естественнее",o_timing:"Исправить и ритм (тест)",o_refkey:"Перенести в тональность оригинала",noref:"Можно и без оригинала: голос очищается по тональности песни.",shift:"Разница тональности",semi:"полутон.",mode:"Режим",m_noref:"без оригинала",m_timing:"ритм",tracks:"Дорожки",drop:"Перетащите файл сюда или нажмите",
  mine:"Мой голос",mine_s:"выделенный вокал, без музыки",orig:"Оригинальный вокал",orig_s:"референс, выделенный вокал",go:"Начать",
@@ -192,13 +219,14 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  places_note:"Места, которые программа сочла сомнительными. Нажмите: прослушаете с этого места. Результат всегда проверяйте на слух.",
  acc:"Близость к оригиналу",key:"Тональность",notes:"Нот",tuned:"Исправлено",kept:"Оставлено",tunednote:"Исправленная нота",pitchline:"Питч",assung:"Не тронуто",sung:"Осталось нетронутым",harmony:"Гармония","in tune":"Были чистыми","no reference":"Нет в оригинале",
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
- upfail:"Ошибка загрузки: ",net:"Ошибка связи",t_pitch:"Питч",drift:"Дрейф",rendering:"Обработка…",cuthint2:"Разрезано: тяните части отдельно",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",note_i:"Нота",vibrato:"Вибрато",tembr:"Тембр",ovoz:"Громк.",cut:"Разрез",clearnote:"Сброс ноты",cutpick:"Сначала выберите ноту.",cuthint:"Нажмите на ноту в месте разреза.",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту · протяжка по пустому месту — выбрать несколько · Shift+клик — добавить · ↑↓ полутон (Shift 10 c) · ←→ нота · C в центр · S разрез · L петля · N след. место · 2× в центр · Delete авто",centre:"В центр",strength:"Сила",loop:"Петля",nextplace:"След. место",nsel:" нот выбрано",selfirst:"Сначала выберите ноты (Ctrl+A — все)."}};
+ upfail:"Ошибка загрузки: ",net:"Ошибка связи",t_pitch:"Питч",drift:"Дрейф",rendering:"Обработка…",cuthint2:"Разрезано: тяните части отдельно",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",note_i:"Нота",vibrato:"Вибрато",tembr:"Тембр",ovoz:"Громк.",cut:"Разрез",clearnote:"Сброс ноты",cutpick:"Сначала выберите ноту.",cuthint:"Нажмите на ноту в месте разреза.",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту · протяжка по пустому месту — выбрать несколько · Shift+клик — добавить · ↑↓ полутон (Shift 10 c) · ←→ нота · C в центр · R как спето, но чисто · S разрез · L петля · N след. место · 2× в центр · Delete авто",centre:"В центр",own_tt:"Выбранные ноты как спето, только середина на свой полутон (R)",own:"Как спето",nota_s:"нот",fwopen:"На весь экран",fwback:"Результат",dlshort:"↓ Скачать",strength:"Сила",loop:"Петля",nextplace:"След. место",nsel:" нот выбрано",selfirst:"Сначала выберите ноты (Ctrl+A — все)."}};
 let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz")}catch(_){}
 let memPatched=0,memBuf={},heldPos=null,S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,opening:false,tool:"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:100,loop:null,mq:null};
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
 function setLang(l){L=l;try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
  document.querySelectorAll("[data-t]").forEach(e=>{if(!(e.classList.contains("lane")&&e.parentNode.classList.contains("has")))e.textContent=t(e.dataset.t)});
+ document.querySelectorAll("[data-tt]").forEach(e=>e.title=t(e.dataset.tt));
  $("l_uz").className=l=="uz"?"on":"";$("l_ru").className=l=="ru"?"on":"";
  if(report)showReport();if(job&&S&&S.status!="done")render(S)}
 function mmss(x){x=Math.max(0,x|0);return(x/60|0)+":"+String(x%60).padStart(2,"0")}
@@ -299,10 +327,10 @@ function sync(force){if(!minusOn)return;const a=au(),b=au2();if(force||Math.abs(
 // as blocks at their targets (pink = kept the singer's own way), the semitones of the song's tuning as the grid.
 async function loadCurves(){const id=job;curves=null;yr=null;try{const r=await fetch("/api/job/"+id+"/file/curves.json");if(!r.ok)throw 0;const c=await r.json();if(id!=job)return;curves=c}catch(_){}
  $("p_pitch").classList.toggle("hide",!curves);drawPitch();if(curves&&report)editOpen()}
-const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],PW=4.5;
+const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];let PW=4.5;
 function pitchWin(){const d=au().duration||dur||0,c=heldPos!=null?heldPos:(au().currentTime||0);const t0=Math.max(0,Math.min(Math.max(0,d-PW),c-PW/3));return[t0,t0+PW,c]}
 function drawPitch(){
- if(!curves||$("s_res").classList.contains("hide"))return;const[g,w,h]=fit($("c_pitch"));const[t0,t1,cur]=pitchWin(),hop=curves.hop,left=44;
+ if(!curves||$("s_res").classList.contains("hide"))return;const[g,w,h]=fit($("c_pitch"));const[t0,t1,cur]=pitchWin(),hop=curves.hop,left=fwOn?58:44;
  const k0=Math.max(0,Math.floor(t0/hop)),k1=Math.min(curves.vocal.length-1,Math.ceil(t1/hop));
  let lo=1e9,hi=-1e9;{const vs=[];for(const nm of["vocal","reference","tuned"]){const a=curves[nm];for(let k=k0;k<=k1;k++)if(a[k]>0)vs.push(a[k])}
   if(vs.length>8){vs.sort((x,y)=>x-y);lo=vs[Math.floor(vs.length*.03)];hi=vs[Math.floor(vs.length*.97)]}}      // (the middle 94 %: one stray frame does not squeeze the picture)
@@ -314,7 +342,12 @@ function drawPitch(){
  for(let m=Math.ceil((yr[0]-tun)/100);m*100+tun<=yr[1];m++){const y=Math.round(Y(m*100+tun))+.5,pc=((m%12)+12)%12,black=[1,3,6,8,10].includes(pc);
   if(black){g.fillStyle="rgba(0,0,0,.22)";g.fillRect(left,y-px/2,w-left,px)}
   g.strokeStyle=pc==0?"rgba(255,255,255,.09)":"rgba(255,255,255,.035)";g.beginPath();g.moveTo(left,y);g.lineTo(w,y);g.stroke();
-  if(px>=11||pc==0||pc==5){g.fillStyle=pc==0?"#8891a1":"#565e6c";g.fillText(NN[pc]+(Math.floor(m/12)-1),6,y+3)}}
+  if(fwOn){ // a piano down the left: light keys, the black ones as dark bars from the edge, C named
+   g.fillStyle=black?"#0b0d11":"#232832";g.fillRect(0,y-px/2,black?36:left-1,px);if(black){g.fillStyle="#232832";g.fillRect(36,y-px/2,left-37,px)}
+   if(pc==0||pc==5){g.fillStyle="#363c48";g.fillRect(0,Math.round(y+px/2),left-1,1)}
+   if(pc==0){g.fillStyle="#9aa2b1";g.fillText("C"+(Math.floor(m/12)-1),38,y+3.5)}}
+  else if(px>=11||pc==0||pc==5){g.fillStyle=pc==0?"#8891a1":"#565e6c";g.fillText(NN[pc]+(Math.floor(m/12)-1),6,y+3)}}
+ if(fwOn&&edit.sel>=0&&curves.notes[edit.sel]){const sc=edit.multi.size>1?null:noteC(edit.sel);if(sc!=null){const yy=Y(gridC(sc));g.fillStyle="rgba(123,92,255,.55)";g.fillRect(0,yy-px/2,left-1,px)}}
  g.strokeStyle="#262b35";g.beginPath();g.moveTo(left+.5,0);g.lineTo(left+.5,h);g.stroke();
  g.save();g.beginPath();g.rect(left+1,0,w-left,h);g.clip();
  // the notes: each one a body at its pitch whose thickness is the voice's level there (curves.level), in the colour of
@@ -365,11 +398,12 @@ function drawPitch(){
  PM={t0:t0,t1:t1,left:left,w:w,h:h,yr:[yr[0],yr[1]],tun:tun,pillH:pillH};
  if(edit.drag&&edit.drag.moved&&edit.drag.mx!=null){const r=$("c_pitch").getBoundingClientRect(),x=edit.drag.mx-r.left+14,y=edit.drag.my-r.top-14,txt=fmtVal(edit.drag);
   g.font="600 12px -apple-system,Segoe UI,sans-serif";const tw=g.measureText(txt).width+16;g.fillStyle="rgba(20,20,28,.94)";g.beginPath();g.roundRect(Math.min(x,w-tw-4),Math.max(2,y-12),tw,24,6);g.fill();g.strokeStyle="rgba(255,255,255,.14)";g.stroke();g.fillStyle="#fff";g.fillText(txt,Math.min(x,w-tw-4)+8,Math.max(2,y-12)+16)}
- g.lineWidth=1;g.strokeStyle="#fff";g.beginPath();g.moveTo(Math.round(X(cur))+.5,0);g.lineTo(Math.round(X(cur))+.5,h);g.stroke();g.restore()}
+ g.lineWidth=1;g.strokeStyle="#fff";g.beginPath();g.moveTo(Math.round(X(cur))+.5,0);g.lineTo(Math.round(X(cur))+.5,h);g.stroke();g.restore();
+ if(fwOn)drawOv(t0,t1,cur)}
 function medLine(a0,a1,fb){if(!curves)return fb;const h=curves.hop,v=[];for(let k=Math.round((a0+.04)/h);k<Math.round((a1-.04)/h);k++)if(curves.tuned[k]>0)v.push(curves.tuned[k]);if(v.length<4)return fb;v.sort((x,y)=>x-y);return v[v.length>>1]}
 function noteC(i){const n=curves.notes[i];return medLine(n[0],n[1],n[4])}
 function segC(i,s0,s1){const n=curves.notes[i];return medLine(s0,s1,n[4]+(edit.regionOff[rkey(i,s0,s1)]||0))}
-function seekAt(cx){const r=$("c_pitch").getBoundingClientRect(),[t0,t1]=pitchWin(),x=cx-r.left-44;if(x<0)return;au().currentTime=Math.max(0,t0+x/(r.width-44)*(t1-t0));upd();drawPitch()}
+function seekAt(cx){const r=$("c_pitch").getBoundingClientRect(),[t0,t1]=pitchWin(),L=PM?PM.left:44,x=cx-r.left-L;if(x<0)return;au().currentTime=Math.max(0,t0+x/(r.width-L)*(t1-t0));upd();drawPitch()}
 function tAt(cx){const r=$("c_pitch").getBoundingClientRect();return PM?PM.t0+(cx-r.left-PM.left)/(PM.w-PM.left)*(PM.t1-PM.t0):0}
 function centsAt(cy){const r=$("c_pitch").getBoundingClientRect();return PM.yr[0]+(PM.h-6-(cy-r.top))/(PM.h-12)*(PM.yr[1]-PM.yr[0])}
 function snapCents(c,free){return free?Math.round(c):PM.tun+Math.round((c-PM.tun)/100)*100}
@@ -442,29 +476,59 @@ document.addEventListener("keyup",e=>{if(e.code=="Space"&&curves){const tg=e.tar
 document.addEventListener("keydown",e=>{if(!curves||$("s_res").classList.contains("hide"))return;const tg=e.target&&e.target.tagName;if(tg=="INPUT"||tg=="TEXTAREA"||tg=="SELECT")return;
  if(e.code=="Space"){e.preventDefault();if(e.repeat)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();toggle();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="z"){e.preventDefault();editUndo();return}
- if(e.key=="Escape"){edit.sel=-1;edit.selSeg=null;edit.multi.clear();showSel();drawPitch();return}
+ if(e.key=="Escape"){if(fwOn&&edit.sel<0&&!edit.multi.size){fwClose();return}edit.sel=-1;edit.selSeg=null;edit.multi.clear();showSel();drawPitch();return}
  if((e.key=="Delete"||e.key=="Backspace")&&edit.on&&edit.sel>=0){e.preventDefault();if(edit.multi.size>1)multiEdit(selIdx().map(i=>["clear",i,0]));else editClearSel();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="a"){e.preventDefault();edit.multi=new Set(curves.notes.map((_,i)=>i));edit.sel=0;showSel();drawPitch();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key=="ArrowUp"||e.key=="ArrowDown"){if(!edit.on||edit.sel<0)return;e.preventDefault();const st=(e.key=="ArrowUp"?1:-1)*(e.shiftKey?10:100);multiEdit(selIdx().map(i=>["note",i,Math.round(noteC(i)+st)]));return}
  if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();stepNote(e.key=="ArrowRight"?1:-1);return}
  const kk=e.key.toLowerCase();
+ if(kk=="e"){e.preventDefault();fwOn?fwClose():fwOpen();return}
+ if(kk=="f"&&fwOn){e.preventDefault();fullScr();return}
  if(kk=="c"){e.preventDefault();editCentre();return}
+ if(kk=="r"){e.preventDefault();editOwn();return}
  if(kk=="l"){e.preventDefault();editLoop();return}
  if(kk=="n"){e.preventDefault();nextPlace();return}
  if(kk=="s"){e.preventDefault();cutAtHead();return}
  const k=["1","2","3","4","5","6"].indexOf(e.key);if(k>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey){setTool(["pitch","vibrato","drift","gain","formant","cut"][k]);e.preventDefault()}});
 
+// --- the full-window editor (user 2026-12-11: v4 PNG "Ma'qul"): the same tools, transport and pitch lane moved into
+// a window over the page, with a piano, an overview of the whole song and zoom; Esc / the back button puts them back
+let fwOn=false;const fwHome={};
+function fwMove(id,to){const el=$(id);if(!fwHome[id])fwHome[id]={p:el.parentNode,n:el.nextSibling};to.appendChild(el)}
+function fwBack(id){const h=fwHome[id];if(h){h.p.insertBefore($(id),h.n);delete fwHome[id]}}
+function fwOpen(){if(fwOn||!curves||$("s_res").classList.contains("hide"))return;fwOn=true;const tp=document.querySelector("#s_res .tp");tp.id=tp.id||"tp_main";
+ fwMove(tp.id,$("fw_tp"));fwMove("tools",$("fw_tools"));fwMove("c_pitch",$("fw_lane"));fwMove("e_bar",$("fw_st"));
+ $("fw_name").textContent=(files.vocal&&files.vocal.name)||"vocal";const r=report||{};$("fw_info").textContent=[r.key,(curves.notes||[]).length+" "+t("nota_s")].filter(Boolean).join(" · ");
+ $("fw_dl").href=$("dl").href;$("fw_dl").setAttribute("download","tuned.wav");$("fw").classList.remove("hide");document.body.style.overflow="hidden";yr=null;requestAnimationFrame(drawPitch)}
+function fwClose(){if(!fwOn)return;fwOn=false;const tp=document.querySelector("#fw_tp .tp");if(tp)fwBack(tp.id);fwBack("tools");fwBack("c_pitch");fwBack("e_bar");
+ $("fw").classList.add("hide");document.body.style.overflow="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});yr=null;drawPitch();draw()}
+function fullScr(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{})}
+function zoom(f){PW=Math.max(1.5,Math.min(15,PW*f));drawPitch()}
+function drawOv(t0,t1,cur){const c=$("c_ov");if(!c)return;const[g,w,h]=fit(c),d=au().duration||dur||0,pk=peaks.after;if(!d)return;
+ if(pk){let mx=.05;for(let i=0;i<pk.length;i++)mx=Math.max(mx,Math.abs(pk[i]));const n=pk.length/2;g.fillStyle="#3a4150";
+  for(let x=0;x<w;x+=2){const a=x/w*n|0,b=Math.max(a+1,(x+2)/w*n|0);let u=0;for(let i=a;i<b&&i<n;i++)u=Math.max(u,Math.abs(pk[i*2]),Math.abs(pk[i*2+1]));const y=Math.max(.5,u/mx*(h/2-4));g.fillRect(x,h/2-y,1.3,y*2)}}
+ const a=t0/d*w,b=t1/d*w;g.fillStyle="rgba(123,92,255,.16)";g.fillRect(a,2,b-a,h-4);g.strokeStyle="#7b5cff";g.lineWidth=1.5;g.strokeRect(a+.75,2.75,Math.max(2,b-a-1.5),h-5.5);
+ g.fillStyle="#ff3b5c";for(const p of((report&&report.places_to_listen)||[])){const x=p.time/d*w;g.beginPath();g.moveTo(x-4,0);g.lineTo(x+4,0);g.lineTo(x,6);g.fill()}
+ g.fillStyle="#fff";g.fillRect(Math.round(cur/d*w),0,1.5,h)}
+(function(){let down=false;const go=e=>{const c=$("c_ov"),r=c.getBoundingClientRect(),d=au().duration||dur||0;if(!d)return;au().currentTime=Math.max(0,Math.min(d,(e.clientX-r.left)/r.width*d+PW/6));upd()};
+ document.addEventListener("pointerdown",e=>{if(e.target&&e.target.id=="c_ov"){down=true;go(e)}});document.addEventListener("pointermove",e=>{if(down)go(e)});document.addEventListener("pointerup",()=>{down=false})})();
+window.addEventListener("resize",()=>{if(fwOn)drawPitch()});
+document.addEventListener("wheel",e=>{if(fwOn&&e.target&&e.target.id=="c_pitch"&&(e.ctrlKey||e.metaKey)){e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)}},{passive:false});
 // --- the hand editor ---
 // several notes in one request (one render over them all); undo puts back what each had
 function noteState(i){const n=curves.notes[i];return{i:i,had:!!edit.manual[i],cents:n[4],vibrato:noteVal(n,"vibrato"),drift:noteVal(n,"drift"),gain:noteVal(n,"gain"),formant:noteVal(n,"formant")}}
 function multiEdit(items){if(!edit.on||!items.length)return;const ops=new Set(items.map(x=>x[0])),prev=[];
  for(const st of [...new Set(items.map(x=>x[1]))].map(noteState)){
-  if(ops.has("note")||ops.has("clear"))prev.push(st.had?["note",st.i,Math.round(st.cents)]:["clear",st.i,0]);
+  if(ops.has("own"))prev.push(["clear",st.i,0]);
+  if(ops.has("note")||ops.has("clear")||ops.has("own")){if(st.had)prev.push(["note",st.i,Math.round(st.cents)]);else if(!ops.has("own"))prev.push(["clear",st.i,0])}
   for(const op of ["vibrato","drift","gain","formant"])if(ops.has(op)||ops.has("clear"))prev.push([op,st.i,st[op]])}
  edit.undo.push({multi:prev});edit.pending=null;
  if(items.length==1&&items[0][0]=="note"){const x=items[0];edit.undo.pop();pushUndo(x[1]);return sendEdit({cmd:"note",index:x[1],cents:x[2]})}
  return sendEdit({cmd:"multi",items:items})}
+// a stretch that came out wrong: back to the voice as sung (its own line, nothing from the reference), only its middle on
+// its own nearest semitone - one key for the whole selection (user 2026-12-11 20:17)
+function editOwn(){if(!edit.on)return;const L=selIdx();if(!L.length){setStat(t("selfirst"));return}multiEdit(L.map(i=>["own",i,0]))}
 function editCentre(){if(!edit.on)return;const L=selIdx();if(!L.length){setStat(t("selfirst"));return}
  multiEdit(L.filter(i=>!edit.cuts[i]).map(i=>{const c=noteC(i);return["note",i,Math.round(c+(gridC(c)-c)*edit.strength/100)]}))}
 function stepNote(dir){if(!curves)return;const cur=au().currentTime;let i=edit.sel;
@@ -497,7 +561,7 @@ async function sendEdit(o){if(!edit.on){edit.pending=null;return}
  while(edit.busy)await new Promise(r=>setTimeout(r,40));edit.busy=true;if(place!="after")ab("after");setStat(t("rendering"));
  try{const r=await fetch("/api/job/"+job+"/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});const j=await r.json();
   if(j&&j.ok){if(o.cmd=="note"||o.cmd=="toggle")edit.manual[o.index]=true;if(o.cmd=="clear")delete edit.manual[o.index];
-   if(o.cmd=="multi")for(const x of o.items){if(x[0]=="note")edit.manual[x[1]]=true;if(x[0]=="clear")delete edit.manual[x[1]]}
+   if(o.cmd=="multi")for(const x of o.items){if(x[0]=="note"||x[0]=="own")edit.manual[x[1]]=true;if(x[0]=="clear")delete edit.manual[x[1]]}
    if(j.reset){const nn=j.notes;await loadCurves();if(nn&&curves)curves.notes=nn}else applyTuned(j);edit.pending=null;showSel();drawPitch();setStat(t("edithint"));await reloadAfter(j.reset?null:j.t0,j.reset?null:j.t1)}
   else{edit.pending=null;setStat((j&&j.error)||t("net"))}}
  catch(_){edit.pending=null;setStat(t("net"))}finally{edit.busy=false;drawPitch()}}

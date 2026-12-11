@@ -1548,6 +1548,16 @@ namespace maxdsp::vocal
         decideMatch (a, s);
     }
 
+    void setMatchNoteOwn (MatchAnalysis& a, int index, const MatchSettings& s)
+    {
+        if (index < 0 || index >= (int) a.notes.size()) return;
+        auto& m = a.notes[(size_t) index];
+        m.decision = MatchDecision::kept;      // a kept note chosen by hand: Follow and Steady leave it as sung
+        m.userChoice = true;
+        m.manualCents = m.ownCents;            // ... and the centre pass puts its middle on the nearest semitone
+        setTarget (m, s);
+    }
+
     void setMatchNoteVibrato (MatchAnalysis& a, int index, double keep)
     {
         if (index >= 0 && index < (int) a.notes.size()) a.notes[(size_t) index].vibrato = std::clamp (keep, 0.0, 1.0);

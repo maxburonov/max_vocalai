@@ -190,6 +190,7 @@ int main (int argc, char** argv)
         }
         int index = -1;
         if (cmd == "note")   { double cents = 0; if (! (in >> index >> cents)) { fail ("note <index> <cents>"); continue; } setMatchNoteTarget (a, index, cents, s); rerender (index); }
+        else if (cmd == "own")    { if (! (in >> index)) { fail ("own <index>"); continue; } setMatchNoteOwn (a, index, s); rerender (index); }
         else if (cmd == "toggle") { if (! (in >> index)) { fail ("toggle <index>"); continue; } toggleMatchNote (a, index, s); rerender (index); }
         else if (cmd == "clear")  { if (! (in >> index)) { fail ("clear <index>"); continue; } if (index >= 0 && index < (int) a.notes.size()) { setMatchNoteVibrato (a, index, 1.0); setMatchNoteDrift (a, index, 1.0); setMatchNoteFormant (a, index, 0.0); setMatchNoteGain (a, index, 0.0); } clearMatchNoteTarget (a, index, s); rerender (index); }
         else if (cmd == "vibrato") { double x = 1; if (! (in >> index >> x)) { fail ("vibrato <index> <keep 0..1>"); continue; } setMatchNoteVibrato (a, index, x); rerender (index); }
@@ -208,6 +209,7 @@ int main (int argc, char** argv)
                 std::string op; int i = -1; double x = 0;
                 if (! (in >> op >> i >> x) || i < 0 || i >= (int) a.notes.size()) { bad = true; break; }
                 if (op == "note") setMatchNoteTarget (a, i, x, s);
+                else if (op == "own") setMatchNoteOwn (a, i, s);
                 else if (op == "clear") { setMatchNoteVibrato (a, i, 1.0); setMatchNoteDrift (a, i, 1.0); setMatchNoteFormant (a, i, 0.0); setMatchNoteGain (a, i, 0.0); clearMatchNoteTarget (a, i, s); }
                 else if (op == "vibrato") setMatchNoteVibrato (a, i, x);
                 else if (op == "drift") setMatchNoteDrift (a, i, x);

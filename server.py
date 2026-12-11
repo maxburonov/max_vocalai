@@ -438,7 +438,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 line = "reset"
             elif cmd == "multi":       # several notes at once: items [[op, index, value], ...]
                 items = body.get("items") or []
-                ops = {"note", "clear", "vibrato", "drift", "formant", "gain"}
+                ops = {"note", "clear", "own", "vibrato", "drift", "formant", "gain"}
                 if not isinstance(items, list) or not 0 < len(items) <= 5000 or any(not isinstance(x, list) or len(x) != 3 or x[0] not in ops for x in items):
                     return self.send_json({"error": "bad items"}, 400)
                 line = "multi %d %s" % (len(items), " ".join("%s %d %.3f" % (x[0], int(x[1]), float(x[2])) for x in items))

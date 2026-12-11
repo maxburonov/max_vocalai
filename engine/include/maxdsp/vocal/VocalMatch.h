@@ -204,6 +204,9 @@ namespace maxdsp::vocal
     // exactly there, whatever How far says; clearMatchNoteTarget gives it back to the match
     void setMatchNoteTarget (MatchAnalysis& a, int index, double cents, const MatchSettings& s);
     void clearMatchNoteTarget (MatchAnalysis& a, int index, const MatchSettings& s);
+    // the editor's "back to the voice, cleaned" (user 2026-12-11 20:17): the note leaves the reference alone - the singer's
+    // own line as sung (no Follow, no Steady, no ornaments), only its middle put on the singer's own nearest semitone
+    void setMatchNoteOwn (MatchAnalysis& a, int index, const MatchSettings& s);
     // the editor's extra moves (no re-deciding needed): keep part of a note's wiggle (0..1), move its timbre / level
     void setMatchNoteVibrato (MatchAnalysis& a, int index, double keep);
     void setMatchNoteDrift (MatchAnalysis& a, int index, double keep);
