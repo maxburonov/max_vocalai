@@ -2442,6 +2442,46 @@ namespace maxdsp::vocal
         return out;
     }
 
+    // A consonant goes with the vowel after it (user, 2026-12-12: "one letter was cut in two" - the timing moved a note
+    // start 23 ms earlier and the 55 ms noise of the consonant before it came out 30 ms long, the vowel before it
+    // untouched). The unvoiced stretch right before a moved note (15..150 ms) gets an anchor of its own that moves by
+    // the same amount, so the consonant keeps its length and the time is taken from / given to the stretch before it.
+    std::vector<TimingAnchor> keepConsonants (const MatchAnalysis& a, const std::vector<TimingAnchor>& anchors)
+    {
+        const double hop = a.user.hopSeconds;
+        std::vector<TimingAnchor> all = anchors;
+        for (auto& an : anchors)
+        {
+            const double d = an.to - an.from;
+            if (an.note < 0 || an.note >= (int) a.notes.size() || std::abs (d) < 1e-4) continue;
+            const int f0 = a.notes[(size_t) an.note].note.firstFrame, maxBack = (int) std::lround (0.15 / hop);
+            int k = f0 - 1;
+            while (k >= 0 && f0 - k <= maxBack && ! a.user.frames[(size_t) k].voiced) --k;
+            const int cs = k + 1;
+            if (f0 - cs < 3) continue;                           // under 15 ms: nothing to keep
+            TimingAnchor c; c.from = cs * hop; c.to = c.from + d; c.refStart = 0.0; c.note = -1;
+            all.push_back (c);
+        }
+        std::sort (all.begin(), all.end(), [] (auto& x, auto& y) { return x.from < y.from; });
+        std::vector<TimingAnchor> out;
+        for (auto& x : all)
+        {
+            if (! out.empty() && x.note < 0)                     // a consonant anchor that would break the order or the tempo limit goes
+            {
+                const auto& p = out.back();
+                const double df = x.from - p.from, dt = x.to - p.to;
+                if (df < 0.005 || dt < 0.5 * df || dt > 2.0 * df) continue;
+            }
+            if (! out.empty() && x.note >= 0 && out.back().note < 0)    // the note anchor after it: its stretch from the consonant is rigid
+            {
+                const auto& p = out.back();
+                if (x.from - p.from < 0.005 || x.to - p.to < 0.5 * (x.from - p.from) || x.to - p.to > 2.0 * (x.from - p.from)) { out.pop_back(); }
+            }
+            out.push_back (x);
+        }
+        return out;
+    }
+
     std::vector<Signal> timeWarp (const Signal& guide, const std::vector<Signal>& channels, const std::vector<TimingAnchor>& anchors)
     {
         bool moves = false;
@@ -2594,7 +2634,7 @@ namespace maxdsp::vocal
                     if (db != 0.0) c.samples[i] = (float) (c.samples[i] * std::pow (10.0, db / 20.0));
                 }
         }
-        const auto anchors = matchTiming (a, s, guide.durationSeconds());
+        const auto anchors = keepConsonants (a, matchTiming (a, s, guide.durationSeconds()));
         if (anchors.empty()) return pitched;
         Signal g2; g2.sampleRate = guide.sampleRate;
         g2.samples.assign (pitched.empty() ? 0 : pitched[0].samples.size(), 0.0f);

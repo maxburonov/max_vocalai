@@ -174,9 +174,10 @@ int main (int argc, char** argv)
     if (timingOn)
     {
         auto st = s; st.timing = 1; st.timingLocal = true;      // two files: no common clock
-        const auto anchors = matchTiming (a, st, v.durationSeconds());
-        timingAnchors = (int) anchors.size();
-        for (auto& an : anchors) { const double ms = std::abs (an.to - an.from) * 1000.0; if (ms >= 1.0) ++timingMoved; timingMaxMs = std::max (timingMaxMs, ms); }
+        const auto noteAnchors = matchTiming (a, st, v.durationSeconds());
+        const auto anchors = keepConsonants (a, noteAnchors);
+        timingAnchors = (int) noteAnchors.size();
+        for (auto& an : noteAnchors) { const double ms = std::abs (an.to - an.from) * 1000.0; if (ms >= 1.0) ++timingMoved; timingMaxMs = std::max (timingMaxMs, ms); }
         if (! anchors.empty()) out = timeWarp (monoOf (out), out, anchors);
     }
     if (! writeWavChannels (dir + "/tuned.wav", out, 24)) return failWith (dir, "could not write tuned.wav");

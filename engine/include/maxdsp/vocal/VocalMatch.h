@@ -247,6 +247,8 @@ namespace maxdsp::vocal
     std::vector<TimingAnchor> matchTiming (const MatchAnalysis& a, const MatchSettings& s, double lengthSeconds);
     // a time warp of the same length: output time -> input time through the anchors (linear between them), done with
     // WSOLA on `guide` (25 ms windows, +-6 ms search); every channel takes the guide's grain positions, so they stay together
+    // the same anchors plus one for the consonant before each moved note, so the consonant moves whole with its vowel
+    std::vector<TimingAnchor> keepConsonants (const MatchAnalysis& a, const std::vector<TimingAnchor>& anchors);
     std::vector<Signal> timeWarp (const Signal& guide, const std::vector<Signal>& channels, const std::vector<TimingAnchor>& anchors);
 
     // How close a take is to the reference's line: the share of the hops (the vocal, the reference at the lined-up time
