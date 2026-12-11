@@ -57,7 +57,7 @@ button.main:disabled{background:var(--line);color:var(--faint);cursor:not-allowe
 .fwb:hover{border-color:var(--dim)}.fwb.pri{background:var(--a);border-color:var(--a);color:#04140e}
 .fwtb{flex:none;display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
 .fwtb #tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
-#c_ov{display:block;width:100%;height:40px;flex:none;border-bottom:1px solid var(--line);background:var(--panel2);cursor:pointer}
+#c_ov{display:block;width:100%;height:40px;flex:none;border-top:1px solid var(--line);background:var(--panel2);cursor:pointer}
 .fwlane{flex:1;min-height:0;position:relative}.fwlane canvas{height:100%!important}
 .fwst{flex:none;border-top:1px solid var(--line);background:var(--panel)}.fwst #e_bar{border:0;min-height:38px}
 #b_fw{margin-left:6px}#fw #b_fw{display:none}.etb button{white-space:nowrap}.fwtb #tools button{height:32px;font-size:12.5px}.fwtb #tools .kuch{height:32px}
@@ -164,7 +164,7 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 .pl3{width:46px;height:46px;border-radius:50%;border:0;background:var(--a);color:#03140e;font-size:17px;cursor:pointer;flex:none;box-shadow:0 6px 20px -6px rgba(0,224,164,.6)}
 .clk{font:600 22px var(--mono);letter-spacing:-.3px}.clk small{font-size:13px;color:var(--faint);font-weight:400}
 .sw3{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px;margin-left:8px}.sw3 button{background:none;border:0;color:var(--dim);padding:9px 18px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px}.sw3 button.on{background:var(--a);color:#03140e}.sw3 button.on.b{background:var(--b);color:#fff}
-.ovv{display:block;width:100%;height:46px;border-bottom:1px solid var(--line);background:#0b0e13;cursor:pointer}
+.ovv{display:block;width:100%;height:46px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0b0e13;cursor:pointer}
 .lane3{display:block;width:100%;height:clamp(200px,30vh,300px);background:#0b0e13;cursor:default;touch-action:none}
 .cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:14px}
 .card4{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.card4 small{display:block;color:var(--dim);font:600 10px var(--mono);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}.card4 b{font:700 20px var(--mono)}.card4 em{display:block;font-style:normal;color:var(--faint);font-size:11.5px;margin-top:2px}.card4.g b{color:var(--a)}
@@ -175,7 +175,7 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 .wv{position:relative;cursor:pointer;background:#0b0e13}.wv i.hd{position:absolute;top:0;bottom:0;width:1px;background:#fff;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.6)}
 .hintb{padding:9px 16px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
 
-.lane3.wvl{height:300px;border-top:1px solid var(--line);cursor:pointer}
+.lane3.wvl{height:380px;border-top:1px solid var(--line);cursor:pointer}
 </style>
 </head>
 <body>
@@ -270,8 +270,8 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
   <div class="fwr"><button class="fwb" onclick="nextPlace()"><span style="color:var(--bad)">●</span><span data-t="nextplace"></span> <kbd>N</kbd></button>
    <button class="fwb" onclick="fullScr()" title="F">⤢ <kbd>F</kbd></button><a class="fwb pri" id="fw_dl" data-t="dlshort"></a></div></div>
  <div class="fwtb" id="fw_tb"><span id="fw_tools"></span><span style="margin-left:auto;display:flex;gap:6px"><button class="fwb" onclick="zoom(1/1.4)" title="Ctrl+kolesik">＋</button><button class="fwb" onclick="zoom(1.4)">−</button></span></div>
- <canvas id="c_ov"></canvas>
  <div class="fwlane" id="fw_lane"></div>
+ <canvas id="c_ov"></canvas>
  <div class="fwst" id="fw_st"></div>
 </div>
 <script>
@@ -793,7 +793,7 @@ function shell(p,cap,h1,sub,sets,res){return `<div class="cap" data-t="${cap}"><
 <div id="${p}_res" class="hide"><div class="panel"><div class="tpb"><button class="pl3" id="${p}_pp" onclick="tsToggle('${p}')">&#9654;</button><div class="clk"><span id="${p}_tm">0:00.0</span> <small id="${p}_td">/ 0:00</small></div><div class="sw3" id="${p}_sw"></div></div>${res}<audio id="${p}_au" preload="auto"></audio></div></div>`}
 function buildShells(){
  $("v_dyn").innerHTML=shell("dy","t2_cap","t2_h1","t2_sub",DYSET("dy_s_"),
-  `<canvas class="ovv" id="dy_ov"></canvas><canvas class="lane3" id="dy_lane"></canvas><canvas class="lane3 wvl" id="dy_wave"></canvas><div class="cards4" id="dy_cards"></div><div class="side2" style="border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${DYSET("dy_r_")}</div><div class="hintb" id="dy_hint" data-t="r_hint"></div>
+  `<canvas class="lane3 wvl" id="dy_wave"></canvas><canvas class="ovv" id="dy_ov"></canvas><div class="cards4" id="dy_cards"></div><div class="side2" style="border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${DYSET("dy_r_")}</div><div class="hintb" id="dy_hint" data-t="r_hint"></div>
    <div class="nxt"><a class="btn3 pri" id="dy_dl" data-t="dl_dyn"></a><button class="btn3 vio" onclick="goNext('double','dynamic',TS.dy.job)" data-t="n_dbl"></button><button class="btn3" onclick="tsReset('dy')" data-t="again2"></button></div>`);
  $("v_dbl").innerHTML=shell("db","t3_cap","t3_h1","t3_sub",DBSET,
   `<div class="rowlab" data-t="d_main"></div><div class="wv" id="db_w0"><canvas class="pkc" id="db_c0"></canvas><i class="hd"></i></div><div class="rowlab">L</div><div class="wv" id="db_w1"><canvas class="pkc" id="db_c1"></canvas><i class="hd"></i></div><div class="rowlab">R</div><div class="wv" id="db_w2"><canvas class="pkc" id="db_c2"></canvas><i class="hd"></i></div>
@@ -801,8 +801,7 @@ function buildShells(){
  for(const p of["dy","db"]){const d=$(p+"_drop");
   $(p+"_file").onchange=e=>tsTake(p,e.target.files[0]);
   d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");d.ondrop=e=>{e.preventDefault();d.classList.remove("over");tsTake(p,e.dataTransfer.files[0])}}
- $("dy_lane").addEventListener("pointerdown",dyDown);$("dy_lane").addEventListener("pointermove",dyMove);$("dy_lane").addEventListener("pointerup",dyUp);$("dy_lane").addEventListener("dblclick",dyDbl);
- $("dy_wave").addEventListener("pointerdown",e=>{const s=TS.dy;if(!s.PM)return;const r=$("dy_wave").getBoundingClientRect(),x=e.clientX-r.left;if(x<s.PM.left)return;tsSeek("dy",s.PM.t0+(x-s.PM.left)/(s.PM.w-s.PM.left)*(s.PM.t1-s.PM.t0))});
+ const w_=$("dy_wave");w_.addEventListener("pointerdown",dyDown);w_.addEventListener("pointermove",dyMove);w_.addEventListener("pointerup",dyUp);w_.addEventListener("dblclick",dyDbl);
  $("dy_ov").addEventListener("pointerdown",e=>{const r=$("dy_ov").getBoundingClientRect(),d=$("dy_au").duration||0;if(d)tsSeek("dy",(e.clientX-r.left)/r.width*d)});
  for(let i=0;i<3;i++)$("db_w"+i).addEventListener("pointerdown",e=>{const r=$("db_w"+i).getBoundingClientRect(),d=$("db_au").duration||0;if(d)tsSeek("db",(e.clientX-r.left)/r.width*d)});
  tsSrc("dy");tsSrc("db")}
@@ -868,16 +867,25 @@ async function dyPeaks(){const s=TS.dy,id=s.job,ver=s.ver||0;
   try{const r=await fetch(`/api/job/${id}/raw/${nm}?v=${ver}`,{cache:"no-store"});if(!r.ok)continue;const buf=await r.arrayBuffer();if(id!=s.job)return;
    const dd=(s.S.report&&s.S.report.duration)||0;const w=await bufPeaks(buf,Math.max(100,Math.round((dd||buf.byteLength/192000)*100)));if(id!=s.job)return;s[k]=w.pk;s.wdur=w.dur;s.wsc=0}catch(_){}}
  dyDraw()}
-function dyWaveDraw(){const s=TS.dy;if(!s.PM||!s.wa)return;const[g,w,h]=fit($("dy_wave")),{t0,t1,left}=s.PM,cur=$("dy_au").currentTime||0,d=s.wdur||1,per=s.wa.length/2/d;
+function dyWaveDraw(){const s=TS.dy;if(!s.wa)return;const cv=$("dy_wave"),[g,w,h]=fit(cv),left=58,[t0,t1,cur]=dyWin(),d=s.wdur||1,per=s.wa.length/2/d;
+ s.PM={t0,t1,left,w,h};
  g.fillStyle="#0b0e13";g.fillRect(0,0,w,h);g.font="10px ui-monospace,Consolas,monospace";
  if(!s.wsc){let m=.01;for(const pk of[s.wa,s.wb])if(pk)for(let i=0;i<pk.length;i++)m=Math.max(m,Math.abs(pk[i]));s.wsc=.92/m}const sc=s.wsc;
- const rows=[[s.wb,"rgba(143,152,168,.75)",t("before")],[s.wa,"#00e0a4",t("after")]],rh=h/2;
- rows.forEach(([pk,col,lab],r)=>{const mid=rh*r+rh/2;if(s.data)for(const n of s.data.notes){if(!n[6]||n[1]<t0||n[0]>t1)continue;const xa=Math.max(left,left+(n[0]-t0)/(t1-t0)*(w-left)),xb=Math.min(w,left+(n[1]-t0)/(t1-t0)*(w-left));g.fillStyle="rgba(123,92,255,.10)";g.fillRect(xa,rh*r+2,Math.max(1,xb-xa),rh-4)}
+ const rows=[[s.wb,"rgba(143,152,168,.75)",t("before")],[s.wa,"#00e0a4",t("after")]],rh=h/2,dr=s.drag,N=s.data?s.data.notes:[];
+ const T2X=tt=>left+(tt-t0)/(t1-t0)*(w-left);
+ rows.forEach(([pk,col,lab],r)=>{const mid=rh*r+rh/2;
+  for(const n of N){if(!n[6]||n[1]<t0||n[0]>t1)continue;const xa=Math.max(left,T2X(n[0])),xb=Math.min(w,T2X(n[1])),sel=s.sel==N.indexOf(n);g.fillStyle=sel?"rgba(123,92,255,.22)":"rgba(123,92,255,.10)";g.fillRect(xa,rh*r+2,Math.max(1,xb-xa),rh-4)}
   g.fillStyle="rgba(255,255,255,.05)";g.fillRect(left,mid,w-left,1);g.fillStyle="#565e6c";g.fillText(lab,6,mid+3);
-  if(!pk)return;g.fillStyle=col;for(let x=left;x<w;x++){const tt=t0+(x-left)/(w-left)*(t1-t0),a=Math.max(0,Math.floor(tt*per)),b=Math.min(pk.length/2-1,Math.max(a,Math.floor((t0+(x+1-left)/(w-left)*(t1-t0))*per)));let lo=0,hi=0;for(let c=a;c<=b;c++){if(pk[c*2]<lo)lo=pk[c*2];if(pk[c*2+1]>hi)hi=pk[c*2+1]}
-   const y0=mid-hi*sc*(rh/2-3),y1=mid-lo*sc*(rh/2-3);g.fillRect(x,y0,1,Math.max(1,y1-y0))}});
+  if(!pk)return;g.fillStyle=col;
+  for(let x=left;x<w;x++){const tt=t0+(x-left)/(w-left)*(t1-t0),a=Math.max(0,Math.floor(tt*per)),b=Math.min(pk.length/2-1,Math.max(a,Math.floor((t0+(x+1-left)/(w-left)*(t1-t0))*per)));let lo=0,hi=0;for(let c=a;c<=b;c++){if(pk[c*2]<lo)lo=pk[c*2];if(pk[c*2+1]>hi)hi=pk[c*2+1]}
+   let k=sc;if(r==1&&dr&&tt>=N[dr.i][0]&&tt<=N[dr.i][1])k*=Math.pow(10,(dr.g-N[dr.i][4])/20);
+   const y0=mid-hi*k*(rh/2-3),y1=mid-lo*k*(rh/2-3);g.fillRect(x,Math.max(rh*r+1,y0),1,Math.max(1,Math.min(rh*r+rh-1,y1)-Math.max(rh*r+1,y0)))}});
+ // the gain of every segment, written over the "after" row (a hand-set one has a pink dot)
+ g.font="600 10.5px ui-monospace,Consolas,monospace";
+ N.forEach((n,i)=>{if(!n[6]||n[1]<t0||n[0]>t1)return;const xa=T2X(n[0]),xb=T2X(n[1]),gn=dr&&dr.i==i?dr.g:n[4],man=n[5]!=null||(dr&&dr.i==i);
+  if(xb-xa>34||man||s.sel==i){const cx=(Math.max(left,xa)+Math.min(w,xb))/2,txt=(gn>0?"+":"")+gn.toFixed(1);g.fillStyle=man?"#ff4d8a":"#fff";g.fillText(txt,cx-12,rh+14);}});
  g.strokeStyle="#262b35";g.beginPath();g.moveTo(left+.5,0);g.lineTo(left+.5,h);g.moveTo(left,rh+.5);g.lineTo(w,rh+.5);g.stroke();
- const x=left+(cur-t0)/(t1-t0)*(w-left);g.strokeStyle="#fff";g.beginPath();g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,h);g.stroke()}
+ const x=T2X(cur);g.strokeStyle="#fff";g.beginPath();g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,h);g.stroke()}
 async function dyLoad(){const s=TS.dy,id=s.job;const r=await fetch(`/api/job/${id}/file/dyn.json?v=${s.ver||0}`,{cache:"no-store"});if(id!=s.job)return;s.data=await r.json();
  if(!s.yr){const lv=s.data.notes.filter(n=>n[6]).map(n=>n[2]).sort((x,y)=>x-y);let a=lv.length?lv[Math.floor(lv.length*.03)]-10:-60,b=lv.length?lv[Math.min(lv.length-1,Math.floor(lv.length*.97))]+10:-12;a=Math.floor(a/6)*6;b=Math.ceil(b/6)*6;if(b-a<30)a=b-30;s.yr=[a,b]}
  const st=s.data.settings;$("dy_r_amount").value=Math.round(st.amount*100);$("dy_r_max").value=st.max;$("dy_r_keep").value=Math.round(st.keep*100);
@@ -886,39 +894,20 @@ async function dyLoad(){const s=TS.dy,id=s.job;const r=await fetch(`/api/job/${i
 function dyStats(){const s=TS.dy,r=s.S&&s.S.report;if(!r)return;
  $("dy_cards").innerHTML=`<div class="card4 g"><small>${t("r_spread")}</small><b>${r.spread_before_db.toFixed(1)} → ${r.spread_after_db.toFixed(1)} dB</b><em>${t("r_meas")}</em></div><div class="card4"><small>${t("r_moved")}</small><b>${r.moved} / ${r.rideable}</b><em>${t("lane_note")}</em></div><div class="card4"><small>${t("r_gain")}</small><b>${r.mean_abs_gain_db.toFixed(1)} · ${r.max_abs_gain_db.toFixed(1)} dB</b><em>${t("r_meas")}: ø · max</em></div>`}
 function dyWin(){const s=TS.dy,a=$("dy_au"),d=a.duration||(s.S&&s.S.report&&s.S.report.duration)||0,c=a.currentTime||0,PW=s.PW||8;const t0=Math.max(0,Math.min(Math.max(0,d-PW),c-PW/3));return[t0,t0+PW,c,d]}
-function dyOv(){const s=TS.dy;if(!s.data)return;const[g,w,h]=fit($("dy_ov")),gn=s.data.gain,n=gn.length,d=(s.S.report&&s.S.report.duration)||n*s.data.step;
- g.fillStyle="rgba(255,255,255,.06)";g.fillRect(0,h/2,w,1);
- for(let x=0;x<w;x++){const k=Math.min(n-1,Math.floor(x/w*n)),v=gn[k],hh=Math.min(h/2-2,Math.abs(v)/6*(h/2-2));g.fillStyle=v>=0?"#00e0a4":"#3d8bff";g.fillRect(x,v>=0?h/2-hh:h/2,1,Math.max(.5,hh))}
- const a=$("dy_au"),[t0,t1]=dyWin();g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=1;g.strokeRect(t0/d*w+.5,1.5,Math.max(3,(t1-t0)/d*w),h-3);g.fillStyle="#fff";g.fillRect((a.currentTime||0)/d*w,0,1.5,h)}
-function dyDraw(){const s=TS.dy;if(!s.data||$("dy_res").classList.contains("hide"))return;const cv=$("dy_lane"),[g,w,h]=fit(cv),[t0,t1,cur]=dyWin(),left=58,lo=-8,hi=8,st=s.data.step,D=s.data;
- const X=t=>left+(t-t0)/(t1-t0)*(w-left),Y=v=>h-10-(v-lo)/(hi-lo)*(h-20);
- g.fillStyle="#0b0e13";g.fillRect(0,0,w,h);g.font="10px ui-monospace,Consolas,monospace";
- for(let v=lo;v<=hi;v+=2){const y=Math.round(Y(v))+.5;g.strokeStyle=v==0?"rgba(255,255,255,.28)":"rgba(255,255,255,.05)";g.beginPath();g.moveTo(left,y);g.lineTo(w,y);g.stroke();g.fillStyle=v==0?"#8f98a8":"#565e6c";g.fillText((v>0?"+":"")+v+" dB",6,y+3)}
- g.strokeStyle="#262b35";g.beginPath();g.moveTo(left+.5,0);g.lineTo(left+.5,h);g.stroke();
- g.save();g.beginPath();g.rect(left+1,0,w-left,h);g.clip();
- const k0=Math.max(0,Math.floor(t0/st)),k1=Math.min(D.gain.length-1,Math.ceil(t1/st)),y0=Y(0);
- // the gain that is really applied (a fader line): green above zero, blue below
- for(const[pos,col]of[[1,"rgba(0,224,164,.22)"],[-1,"rgba(61,139,255,.22)"]]){g.fillStyle=col;g.beginPath();g.moveTo(X(k0*st),y0);for(let k=k0;k<=k1;k++){const v=Math.max(lo,Math.min(hi,D.gain[k]));g.lineTo(X(k*st),Y(pos>0?Math.max(0,v):Math.min(0,v)))}g.lineTo(X(k1*st),y0);g.closePath();g.fill()}
- g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=1.6;g.lineJoin="round";g.beginPath();for(let k=k0;k<=k1;k++){const x=X(k*st),y=Y(Math.max(lo,Math.min(hi,D.gain[k])));k==k0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
- // one handle per segment: its gain; drag up / down to set it by hand
- D.notes.forEach((n,i)=>{if(!n[6]||n[1]<t0-.3||n[0]>t1+.3)return;const x0=X(n[0]),x1=Math.max(x0+5,X(n[1])),gn=s.drag&&s.drag.i==i?s.drag.g:n[4],ya=Y(Math.max(lo,Math.min(hi,gn))),sel=s.sel==i||(s.drag&&s.drag.i==i);
-  if(Math.abs(ya-y0)>1){g.setLineDash([3,3]);g.strokeStyle="rgba(255,255,255,.3)";g.beginPath();g.moveTo((x0+x1)/2,y0);g.lineTo((x0+x1)/2,ya);g.stroke();g.setLineDash([])}
-  const gr=g.createLinearGradient(0,ya-8,0,ya+8);gr.addColorStop(0,"#9a86ff");gr.addColorStop(1,"#6a4cf0");g.fillStyle=gr;g.beginPath();g.roundRect(x0,ya-8,x1-x0,16,6);g.fill();g.strokeStyle=sel?"#fff":"rgba(255,255,255,.2)";g.lineWidth=sel?1.6:1;g.stroke();
-  if(n[5]!=null||(s.drag&&s.drag.i==i)){g.fillStyle="#ff4d8a";g.beginPath();g.arc(x0+7,ya,3,0,7);g.fill()}
-  if(x1-x0>30){g.fillStyle="#fff";g.font="600 10.5px ui-monospace,Consolas,monospace";g.fillText((gn>0?"+":"")+gn.toFixed(1),x0+(x1-x0)/2-9,(gn>=0?ya-12:ya+22))}});
- g.strokeStyle="#fff";g.lineWidth=1;g.beginPath();g.moveTo(Math.round(X(cur))+.5,0);g.lineTo(Math.round(X(cur))+.5,h);g.stroke();g.restore();
- s.PM={t0,t1,left,w,h,lo,hi};dyOv();dyWaveDraw()}
-const dyT=cx=>{const s=TS.dy,r=$("dy_lane").getBoundingClientRect();return s.PM.t0+(cx-r.left-s.PM.left)/(s.PM.w-s.PM.left)*(s.PM.t1-s.PM.t0)};
-const dyV=cy=>{const s=TS.dy,r=$("dy_lane").getBoundingClientRect(),P=s.PM;return P.lo+(P.h-10-(cy-r.top))/(P.h-20)*(P.hi-P.lo)};
-function dyHit(cx,cy){const s=TS.dy;if(!s.PM||!s.data)return -1;const tt=dyT(cx),v=dyV(cy),P=s.PM,per=(P.hi-P.lo)/(P.h-20);let best=-1,bd=1e9;
- s.data.notes.forEach((n,i)=>{if(!n[6]||tt<n[0]||tt>n[1])return;const d=Math.abs(v-n[4]);if(d<12*per&&d<bd){bd=d;best=i}});return best}
-function dyDown(e){const s=TS.dy;if(!s.data||s.busy)return;const i=dyHit(e.clientX,e.clientY);
- if(i<0){s.sel=-1;const tm=dyT(e.clientX);if(tm>=0)tsSeek("dy",tm);return}
- s.sel=i;s.drag={i,g:s.data.notes[i][4],moved:false,sy:e.clientY};try{$("dy_lane").setPointerCapture(e.pointerId)}catch(_){}dyDraw()}
-function dyMove(e){const s=TS.dy;if(!s.data)return;const d=s.drag;if(!d){$("dy_lane").style.cursor=dyHit(e.clientX,e.clientY)>=0?"ns-resize":"default";return}
- if(Math.abs(e.clientY-d.sy)>3)d.moved=true;d.g=Math.max(-8,Math.min(8,Math.round(dyV(e.clientY)*2)/2));dyDraw()}
-function dyUp(){const s=TS.dy,d=s.drag;s.drag=null;if(!d)return;if(!d.moved){dyDraw();return}dyApply({manual:d.i+":"+d.g})}
-function dyDbl(e){const s=TS.dy,i=dyHit(e.clientX,e.clientY);if(i>=0&&s.data.notes[i][5]!=null)dyApply({manual:i+":nan"})}
+function dyOv(){const s=TS.dy;if(!s.wa)return;const[g,w,h]=fit($("dy_ov")),d=s.wdur||1,per=s.wa.length/2/d,sc=s.wsc||1;
+ g.fillStyle="#0b0e13";g.fillRect(0,0,w,h);g.fillStyle="rgba(0,224,164,.75)";
+ for(let x=0;x<w;x++){const a=Math.floor(x/w*s.wa.length/2),b=Math.max(a,Math.floor((x+1)/w*s.wa.length/2));let lo=0,hi=0;for(let c=a;c<=b&&c<s.wa.length/2;c++){if(s.wa[c*2]<lo)lo=s.wa[c*2];if(s.wa[c*2+1]>hi)hi=s.wa[c*2+1]}g.fillRect(x,h/2-hi*sc*(h/2-2),1,Math.max(1,(hi-lo)*sc*(h/2-2)))}
+ const a=$("dy_au"),[t0,t1]=dyWin();g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=1;g.strokeRect(t0/d*w+.5,1.5,Math.max(3,(t1-t0)/d*w),h-3);g.fillStyle="#fff";g.fillRect((a.currentTime||0)/d*w,0,1.5,h)}
+function dyDraw(){const s=TS.dy;if(!s.data||$("dy_res").classList.contains("hide"))return;dyWaveDraw();dyOv()}
+const dyT=cx=>{const s=TS.dy,r=$("dy_wave").getBoundingClientRect();return s.PM.t0+(cx-r.left-s.PM.left)/(s.PM.w-s.PM.left)*(s.PM.t1-s.PM.t0)};
+function dyHit(cx){const s=TS.dy;if(!s.PM||!s.data)return -1;const r=$("dy_wave").getBoundingClientRect();if(cx-r.left<s.PM.left)return -1;const tt=dyT(cx);return s.data.notes.findIndex(n=>n[6]&&tt>=n[0]&&tt<=n[1])}
+function dyDown(e){const s=TS.dy;if(!s.data||s.busy||!s.PM)return;const r=$("dy_wave").getBoundingClientRect();if(e.clientX-r.left<s.PM.left)return;const i=dyHit(e.clientX);
+ if(i<0){s.sel=-1;tsSeek("dy",dyT(e.clientX));return}
+ s.sel=i;s.drag={i,g:s.data.notes[i][4],g0:s.data.notes[i][4],moved:false,sy:e.clientY,sx:e.clientX};try{$("dy_wave").setPointerCapture(e.pointerId)}catch(_){}dyDraw()}
+function dyMove(e){const s=TS.dy;if(!s.data)return;const d=s.drag;if(!d){$("dy_wave").style.cursor=dyHit(e.clientX)>=0?"ns-resize":"pointer";return}
+ if(Math.abs(e.clientY-d.sy)>3)d.moved=true;if(!d.moved)return;d.g=Math.max(-8,Math.min(8,Math.round((d.g0+(d.sy-e.clientY)/14)*2)/2));dyDraw()}
+function dyUp(e){const s=TS.dy,d=s.drag;s.drag=null;if(!d)return;if(!d.moved){tsSeek("dy",dyT(e.clientX));dyDraw();return}dyApply({manual:d.i+":"+d.g})}
+function dyDbl(e){const s=TS.dy,i=dyHit(e.clientX);if(i>=0&&s.data.notes[i][5]!=null)dyApply({manual:i+":nan"})}
 async function dyApply(extra){const s=TS.dy;if(s.busy)return;s.busy=true;const h=$("dy_hint");h.textContent=t("r_busy");
  const body=Object.assign({amount:+$("dy_r_amount").value/100,max:+$("dy_r_max").value,keep:+$("dy_r_keep").value/100},extra);
  try{const r=await fetch("/api/job/"+s.job+"/dyn",{method:"POST",body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
