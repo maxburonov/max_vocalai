@@ -2209,10 +2209,31 @@ namespace maxdsp::vocal
             for (const auto& mr : a.manualRegions)
             {
                 const int k0 = std::max (0, (int) std::lround (mr.t0 / hop)), k1 = std::min ((int) n - 1, (int) std::lround (mr.t1 / hop));
+                if (k1 < k0) continue;
+                // A moved piece stays where it was put (user 2026-12-11 18:41, "at this cut the tone must go up and stay
+                // there"): its slow wander (the render's ~150 ms line off the piece's own centre) is taken out, the fast
+                // wiggle kept, so the line holds on the block instead of falling out of it.
+                const int win = std::max (1, (int) std::lround (0.035 / hop));
+                std::vector<double> rc ((size_t) (k1 - k0 + 1), 0.0), cc, hold ((size_t) (k1 - k0 + 1), 0.0);
+                for (int k = k0; k <= k1; ++k) if (a.user.frames[(size_t) k].voiced)
+                { rc[(size_t) (k - k0)] = a.user.frames[(size_t) k].cents + e.shiftCents[(size_t) k]; cc.push_back (rc[(size_t) (k - k0)]); }
+                if (! cc.empty())
+                {
+                    std::nth_element (cc.begin(), cc.begin() + (long) cc.size() / 2, cc.end());
+                    const double centre = cc[cc.size() / 2];
+                    for (int k = k0; k <= k1; ++k)
+                    {
+                        if (! a.user.frames[(size_t) k].voiced) continue;
+                        double rsum = 0; int c = 0;
+                        for (int q = std::max (k0, k - win); q <= std::min (k1, k + win); ++q)
+                            if (a.user.frames[(size_t) q].voiced) { rsum += rc[(size_t) (q - k0)]; ++c; }
+                        if (c >= 2) hold[(size_t) (k - k0)] = centre - rsum / c;
+                    }
+                }
                 for (int k = k0; k <= k1; ++k)
                 {
                     const double w = std::min ({ 1.0, (double) (k - k0 + 1) / rmp, (double) (k1 - k + 1) / rmp });
-                    e.shiftCents[(size_t) k] += w * mr.cents;
+                    e.shiftCents[(size_t) k] += w * (mr.cents + hold[(size_t) (k - k0)]);
                 }
             }
         }

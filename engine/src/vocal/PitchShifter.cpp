@@ -267,6 +267,26 @@ namespace maxdsp::vocal
         std::vector<double> acc ((size_t) n, 0.0), wsum ((size_t) n, 0.0);
         std::vector<char> moved ((size_t) n, 0), kept ((size_t) n, 0);   // a moved / an unchanged grain reaches this sample
 
+        // A voiced stretch (a run of voiced marks) is either all PSOLA or all left bit for bit. Before 2026-12-11 the
+        // switch was per grain: inside one sung phrase a note left as sung (shift exactly 0) next to a moved one made
+        // the grains jump between "read at the mark" and "read at the output time" - two copies up to half a period
+        // apart overlapping for one grain: a 20 ms rough blip the user heard as crackling on song 3 (~30 per minute,
+        // most of them where the shift returns to 0 inside a phrase). Now a stretch with any move is PSOLA all
+        // through (r = 1 where unchanged), and the bit-exact path only meets PSOLA at unvoiced marks.
+        std::vector<char> segMoved (M, 0);
+        for (size_t q = 0; q < M;)
+        {
+            if (! vm[q]) { ++q; continue; }
+            size_t q1 = q; bool any = false;
+            while (q1 < M && vm[q1])
+            {
+                const double tq = pos[q1] / sr;
+                if (std::abs (hopValue (e.shiftCents, e.hopSeconds, tq)) > 1e-3 || std::abs (hopValue (e.formantCents, e.hopSeconds, tq)) > 1e-3) any = true;
+                ++q1;
+            }
+            for (size_t j = q; j < q1; ++j) segMoved[j] = any;
+            q = q1;
+        }
         std::vector<double> grain, weight;
         double ts = 0.0;
         size_t k = 0;
@@ -283,7 +303,7 @@ namespace maxdsp::vocal
                 r = std::pow (2.0, std::clamp (hopValue (e.shiftCents, e.hopSeconds, t), -2400.0, 2400.0) / 1200.0);
                 fr = std::pow (2.0, std::clamp (hopValue (e.formantCents, e.hopSeconds, t), -1200.0, 1200.0) / 1200.0);
             }
-            const bool same = std::abs (r - 1.0) < 1e-6 && std::abs (fr - 1.0) < 1e-6;
+            const bool same = ! (vm[k] && segMoved[k]);
             // a lower pitch places the grains further apart: they are made longer so they still overlap
             const double widen = std::clamp (1.0 / r, 1.0, params.lowerWiden) * (r < 1.0 ? std::pow (r, params.lowerShrinkPower) : 1.0);
             const double hl = L * widen, hr = R * widen;
@@ -368,10 +388,30 @@ namespace maxdsp::vocal
                     gain[(size_t) i] = gs;
                 }
             }
+            // Edges (2026-12-11): where a moved stretch meets an unchanged one (the end of a voiced part, a note left as
+            // sung), the last moved grain and the first unchanged one overlap with up to half a period between their
+            // waveforms - the click the check found at every voicing end of the user's excerpt (5 of 5). There the
+            // output now crossfades over 6 ms from the moved grains to the input itself, and the overlap zone is the
+            // input: only "pure" moved samples (reached by moved grains and no unchanged one) carry the PSOLA output.
+            std::vector<char> pure ((size_t) n, 0);
+            for (long i = 0; i < n; ++i) pure[(size_t) i] = moved[(size_t) i] && ! kept[(size_t) i];
+            const long F = std::max (8L, (long) std::lround (params.edgeFadeSeconds * sr));
+            std::vector<long> dl ((size_t) n, 0), dr ((size_t) n, 0);
+            { long last = -(1L << 40); for (long i = 0; i < n; ++i) { if (! pure[(size_t) i]) last = i; dl[(size_t) i] = i - last; } }
+            { long nxt = (1L << 40); for (long i = n - 1; i >= 0; --i) { if (! pure[(size_t) i]) nxt = i; dr[(size_t) i] = nxt - i; } }
             for (long i = 0; i < n; ++i)
             {
+                double m = 0.0;
+                if (pure[(size_t) i])
+                {
+                    const double q = std::min (1.0, (double) std::min (dl[(size_t) i], dr[(size_t) i]) / (double) F);
+                    m = q * q * (3.0 - 2.0 * q);
+                }
                 const double gdb = hopValue (e.gainDb, e.hopSeconds, (double) i / sr);
-                out.samples[(size_t) i] = (float) (acc[(size_t) i] * gain[(size_t) i] * (std::abs (gdb) > 1e-9 ? std::pow (10.0, gdb / 20.0) : 1.0));
+                const double v = m >= 1.0 ? acc[(size_t) i] * gain[(size_t) i]
+                               : m <= 0.0 ? (double) in.samples[(size_t) i]
+                               : m * acc[(size_t) i] * gain[(size_t) i] + (1.0 - m) * (double) in.samples[(size_t) i];
+                out.samples[(size_t) i] = (float) (v * (std::abs (gdb) > 1e-9 ? std::pow (10.0, gdb / 20.0) : 1.0));
             }
         }
         return out;

@@ -66,7 +66,8 @@ int main (int argc, char** argv)
     s.toReferenceKey = refKey;
     s.expression = 0.0;            // the level of every note stays the singer's own (the DAW's Expression laid the reference's dynamics
     s.expressionPitch = 0.3;       // over it: on the user's third song 4 % of the 100 ms blocks moved over 3 dB); the pitch part stays
-    s.leaveCents = 12.0;           // what is good as sung is not touched at all (user 2026-12-10: "why are the places the singer sang well
+    s.leaveCents = 12.0;
+    if (const char* x = std::getenv ("MM_ENGINE")) s.engine = std::atoi (x);   // research only: 0 PSOLA, 2 harmonic (default)           // what is good as sung is not touched at all (user 2026-12-10: "why are the places the singer sang well
                                    // spoilt too?"); 12 c: at 15 the check's own off-the-scale count on his excerpt went 1 -> 8
     s.follow = natural ? 0.0 : 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
     decideMatch (a, s);

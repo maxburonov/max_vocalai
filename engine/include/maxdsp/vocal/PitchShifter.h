@@ -81,6 +81,7 @@ namespace maxdsp::vocal
             double minHz = 50.0, maxHz = 1600.0;
             double lowerWiden = 1.0;        // a lower pitch spaces the grains apart: grains up to this x longer (measured: 1 is best)
             double lowerShrinkPower = 0.5;  // ... and shorter, x ratio^this: a long grain carries the old period along (measured)
+            double edgeFadeSeconds = 0.006; // where moved grains meet unchanged ones: a crossfade to the input itself (no edge click)
         };
         PsolaShifter() = default;
         explicit PsolaShifter (Params p) : params (p) {}
