@@ -13,4 +13,7 @@ namespace maxdsp::vocal
     bool writeWav (const std::string& path, const Signal& in, int bitsPerSample = 32);   // 32 = float
     // several channels (all the same length and rate) into one interleaved file: 16 / 24 bit PCM or 32 = float
     bool writeWavChannels (const std::string& path, const std::vector<Signal>& channels, int bitsPerSample = 24);
+    // samples [s0, s1) of a file writeWavChannels wrote (24-bit, same channels and length) rewritten in place - the editor
+    // changes a second of a song without writing the whole file again. false = the file is not such a file (nothing written)
+    bool patchWavChannels (const std::string& path, const std::vector<Signal>& channels, size_t s0, size_t s1);
 }

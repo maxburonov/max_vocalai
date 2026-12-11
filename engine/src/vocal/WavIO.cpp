@@ -128,4 +128,32 @@ namespace maxdsp::vocal
             }
         return (bool) o;
     }
+
+    bool patchWavChannels (const std::string& path, const std::vector<Signal>& channels, size_t s0, size_t s1)
+    {
+        if (channels.empty() || channels.size() > 8) return false;
+        const size_t n = channels[0].samples.size(), nch = channels.size();
+        for (auto& c : channels) if (c.samples.size() != n) return false;
+        s1 = std::min (s1, n);
+        if (s0 >= s1) return true;
+        std::fstream f (path, std::ios::binary | std::ios::in | std::ios::out);
+        if (! f) return false;
+        char hd[44];
+        if (! f.read (hd, 44)) return false;
+        uint16_t fmt = 0, ch = 0, bits = 0; uint32_t len = 0;
+        std::memcpy (&fmt, hd + 20, 2); std::memcpy (&ch, hd + 22, 2); std::memcpy (&bits, hd + 34, 2); std::memcpy (&len, hd + 40, 4);
+        if (std::memcmp (hd, "RIFF", 4) != 0 || std::memcmp (hd + 36, "data", 4) != 0 || fmt != 1 || ch != nch || bits != 24 || len != n * nch * 3) return false;
+        std::vector<unsigned char> buf ((s1 - s0) * nch * 3);
+        size_t q = 0;
+        for (size_t i = s0; i < s1; ++i)
+            for (auto& c : channels)
+            {
+                const float x = std::fmax (-1.0f, std::fmin (1.0f, c.samples[i]));
+                const int32_t v = (int32_t) std::lround ((double) x * 8388607.0);
+                buf[q++] = (unsigned char) (v & 0xFF); buf[q++] = (unsigned char) ((v >> 8) & 0xFF); buf[q++] = (unsigned char) ((v >> 16) & 0xFF);
+            }
+        f.seekp ((std::streamoff) (44 + s0 * nch * 3));
+        f.write (reinterpret_cast<const char*> (buf.data()), (std::streamsize) buf.size());
+        return (bool) f;
+    }
 }

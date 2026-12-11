@@ -1,3 +1,7 @@
+#include <fstream>
+#include <iterator>
+#include <chrono>
+#include <cstdlib>
 // maxmatch_edit <jobdir> [--natural] [--refkey]
 //   The hand editor's worker for the online service (user 2026-12-10: an editor like Oner's "pencil over a piece,
 //   redone", in our own look). It opens a finished job once, analyses the pair (the slow part, done a single time),
@@ -57,7 +61,10 @@ int main (int argc, char** argv)
     for (int ch = 0; ch < std::min (2, wavChannelCount (dir + "/vocal.wav")); ++ch) { Signal c; if (readWav (dir + "/vocal.wav", c, ch, nullptr)) chans.push_back (c); }
     if (chans.empty()) chans.push_back (v);
 
+    const auto tStart = std::chrono::steady_clock::now();
+    auto since = [&] { return std::chrono::duration<double> (std::chrono::steady_clock::now() - tStart).count(); };
     auto a = analyseMatch (v, r);
+    if (std::getenv ("MM_PROFILE")) std::fprintf (stderr, "analyse %.2f s\n", since());
     a.refStartInVocal = 0.0;
     MatchSettings s;
     s.toReferenceKey = refKey;
@@ -71,8 +78,31 @@ int main (int argc, char** argv)
     if (a.notes.empty()) { fail ("no sung notes were found"); return 1; }
 
     // the baseline pitch render, the buffer edits splice into
-    auto cur = renderMatchChannels (v, chans, a, s);
+    if (std::getenv ("MM_PROFILE")) std::fprintf (stderr, "decide %.2f s\n", since());
+    // The job's own tuned.wav is that render already (plus its self-repairs) when it ran without Timing: read it instead
+    // of rendering the song again (user 2026-12-11 "make editing faster": the editor opened in 25 s on a 63 s excerpt,
+    // 11.5 s of it this render). With Timing the file is moved in time, so the pitch render is made here as before.
+    std::vector<Signal> cur;
+    {
+        std::ifstream rep (dir + "/report.json");
+        const std::string rj ((std::istreambuf_iterator<char> (rep)), std::istreambuf_iterator<char>());
+        if (rj.find ("\"timing\": false") != std::string::npos)
+        {
+            const int nc = wavChannelCount (dir + "/tuned.wav");
+            if (nc == (int) chans.size())
+                for (int ch = 0; ch < nc; ++ch)
+                {
+                    Signal c;
+                    if (! readWav (dir + "/tuned.wav", c, ch, nullptr) || c.samples.size() != chans[0].samples.size()) { cur.clear(); break; }
+                    cur.push_back (std::move (c));
+                }
+        }
+    }
+    if (cur.empty()) cur = renderMatchChannels (v, chans, a, s);
+    if (std::getenv ("MM_PROFILE")) std::fprintf (stderr, "baseline %.2f s\n", since());
     if (cur.empty()) { fail ("the render failed"); return 1; }
+    // an edit rewrites only its own stretch of the file (the whole file only if it is not ours)
+    auto writeSpan = [&] (size_t s0, size_t s1) { if (! patchWavChannels (dir + "/tuned.wav", cur, s0, s1)) writeWavChannels (dir + "/tuned.wav", cur, 24); };
     auto writeOut = [&] { writeWavChannels (dir + "/tuned.wav", cur, 24); };
     // (opening the editor does not touch tuned.wav: the user's result - with Timing, if it had it - stays as it is
     // until the first edit; the editor works on the pitch render from then on)
@@ -80,9 +110,9 @@ int main (int argc, char** argv)
     const double sr = v.sampleRate, hop = a.user.hopSeconds;
 
     // the new target line (vocal + shift) over t0..t1, every 2 hops (to match curves.json)
-    auto tunedLine = [&] (std::string& out, double t0, double t1)
+    auto tunedLine = [&] (std::string& out, double t0, double t1, const PitchEdit* pe = nullptr)
     {
-        const auto e = matchEdit (a, s);
+        const auto e = pe ? *pe : matchEdit (a, s);
         const size_t k0 = (size_t) std::max (0.0, std::floor (t0 / hop)), k1 = std::min (e.sourceHz.size(), (size_t) std::ceil (t1 / hop) + 1);
         out = "[";
         for (size_t k = k0 - k0 % 2; k < k1; k += 2)
@@ -95,14 +125,15 @@ int main (int argc, char** argv)
     };
 
     // the whole note list (small): colours, targets, and whether each note stayed as sung after the edit
-    auto notesJson = [&] (std::string& out)
+    auto notesJson = [&] (std::string& out, const PitchEdit* pe = nullptr)
     {
+        // one edit line for all notes (it was worked out again for every note: 129 times per reply on a 63 s excerpt)
+        const auto e = pe ? *pe : matchEdit (a, s);
         std::ostringstream o; o << "[";
         for (size_t i = 0; i < a.notes.size(); ++i)
         {
             const auto& m = a.notes[i];
             // as sung: nothing was asked of the note (shift ~0 in its middle) - it is the voice itself
-            const auto e = matchEdit (a, s);
             double mid = 0; int c = 0;
             for (int k = m.note.firstFrame; k <= m.note.lastFrame && k < (int) e.shiftCents.size(); ++k) if (k >= 0 && a.user.frames[(size_t) k].voiced) { mid += std::abs (e.shiftCents[(size_t) k]); ++c; }
             const int asSung = c > 0 && mid / c < 1.0 ? 1 : 0;
@@ -121,10 +152,14 @@ int main (int argc, char** argv)
         for (size_t c = 0; c < cur.size() && c < part.size(); ++c)
             for (size_t i = 0; i < part[c].samples.size() && s0 + i < cur[c].samples.size(); ++i)
                 cur[c].samples[s0 + i] = part[c].samples[i];
-        writeOut();
+        writeSpan (s0, s0 + (part.empty() ? 0 : part[0].samples.size()));
         const double t1 = part.empty() ? a1 : from + (double) part[0].samples.size() / sr;
-        std::string tn, nn; tunedLine (tn, from, t1); notesJson (nn);
-        std::printf ("{\"ok\":true,\"index\":%d,\"t0\":%.3f,\"t1\":%.3f,\"notes\":%s,\"tuned\":%s}\n", index, from, t1, nn.c_str(), tn.c_str());
+        const auto ed = matchEdit (a, s);
+        std::string tn, nn; tunedLine (tn, from, t1, &ed); notesJson (nn, &ed);
+        // j0: where "tuned" starts in curves.json's every-2nd-frame line (the page placed it from t0 rounded, one point
+        // off on some edits - a gliding note's block then read its middle 10 ms late)
+        const long kf = (long) std::max (0.0, std::floor (from / hop)), j0 = (kf - kf % 2) / 2;
+        std::printf ("{\"ok\":true,\"index\":%d,\"t0\":%.3f,\"t1\":%.3f,\"j0\":%ld,\"notes\":%s,\"tuned\":%s}\n", index, from, t1, j0, nn.c_str(), tn.c_str());
         std::fflush (stdout);
     };
     auto rerender = [&] (int index)
@@ -163,6 +198,27 @@ int main (int argc, char** argv)
         else if (cmd == "gain")    { double x = 0; if (! (in >> index >> x)) { fail ("gain <index> <db>"); continue; } setMatchNoteGain (a, index, x); rerender (index); }
         else if (cmd == "region")  { double t0 = 0, t1 = 0, cents = 0; if (! (in >> t0 >> t1 >> cents)) { fail ("region <t0> <t1> <cents>"); continue; } setMatchRegion (a, t0, t1, cents, false); emitSpan (-1, t0, t1); }
         else if (cmd == "regionclear") { double t0 = 0, t1 = 0; if (! (in >> t0 >> t1)) { fail ("regionclear <t0> <t1>"); continue; } setMatchRegion (a, t0, t1, 0.0, true); emitSpan (-1, t0, t1); }
+        else if (cmd == "multi")
+        {   // several notes in one go (the editor's multi-select): multi <k> then k x "<op> <index> <value>"
+            // (op: note cents / clear 0 / vibrato keep / drift keep / formant cents / gain db); one render over them all
+            int k = 0; if (! (in >> k) || k <= 0 || k > 5000) { fail ("multi <k> <op> <index> <value> ..."); continue; }
+            double t0 = 1e18, t1 = -1.0; bool bad = false;
+            for (int q = 0; q < k; ++q)
+            {
+                std::string op; int i = -1; double x = 0;
+                if (! (in >> op >> i >> x) || i < 0 || i >= (int) a.notes.size()) { bad = true; break; }
+                if (op == "note") setMatchNoteTarget (a, i, x, s);
+                else if (op == "clear") { setMatchNoteVibrato (a, i, 1.0); setMatchNoteDrift (a, i, 1.0); setMatchNoteFormant (a, i, 0.0); setMatchNoteGain (a, i, 0.0); clearMatchNoteTarget (a, i, s); }
+                else if (op == "vibrato") setMatchNoteVibrato (a, i, x);
+                else if (op == "drift") setMatchNoteDrift (a, i, x);
+                else if (op == "formant") setMatchNoteFormant (a, i, x);
+                else if (op == "gain") setMatchNoteGain (a, i, x);
+                else { bad = true; break; }
+                t0 = std::min (t0, a.notes[(size_t) i].note.start); t1 = std::max (t1, a.notes[(size_t) i].note.end);
+            }
+            if (bad) { fail ("multi: bad item"); continue; }
+            emitSpan (-1, t0, t1);
+        }
         else fail ("unknown command: " + cmd);
     }
     return 0;

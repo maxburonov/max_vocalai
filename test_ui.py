@@ -99,6 +99,50 @@ try:
             chk(abs(offc) <= 6, "double-click puts the note on the semitone centre (%+.1f c off)" % offc)
             pg.keyboard.press("Delete"); pg.wait_for_timeout(150); settle()
             chk(not pg.evaluate("!!edit.manual[%d]" % sel), "Delete gives the note back to automatic")
+            same = pg.evaluate("""async()=>{const r=await fetch('/api/job/'+job+'/raw/tuned',{cache:'no-store'});const f=new Uint8Array(await r.arrayBuffer());const B=memBuf.after;
+                if(!B||B.length!=f.length)return 'len '+(B&&B.length)+' vs '+f.length;for(let i=0;i<f.length;i++)if(f[i]!=B[i])return 'differs at byte '+i;return 'same'}""")
+            chk(same == "same" and pg.evaluate("memPatched") > 0, ("%d patches; " % pg.evaluate("memPatched")) + "after edits the page's copy (patched stretch by stretch) equals the server file (%s)" % same)
+            # multi-select: a box over the notes in view, then drag them all, centre, arrows, undo
+            pg.evaluate("document.getElementById('c_pitch').scrollIntoView({block:'center'})"); pg.wait_for_timeout(150)
+            box = pg.evaluate("""()=>{const r=document.getElementById('c_pitch').getBoundingClientRect();const[t0,t1]=pitchWin();
+                const ids=curves.notes.map((n,i)=>i).filter(i=>curves.notes[i][0]>t0+0.2&&curves.notes[i][1]<t1-0.2&&!edit.cuts[i]).slice(0,3);if(ids.length<2)return null;
+                const X=t=>r.left+PM.left+(t-PM.t0)/(PM.t1-PM.t0)*(PM.w-PM.left),Y=c=>r.top+PM.h-6-(c-PM.yr[0])/(PM.yr[1]-PM.yr[0])*(PM.h-12);
+                const cs=ids.map(noteC);return{ids:ids,x0:X(curves.notes[ids[0]][0])-3,x1:X(curves.notes[ids[ids.length-1]][1])+3,y0:Y(Math.max(...cs))-20,y1:Y(Math.min(...cs))+20}}""")
+            if box:
+                pg.mouse.move(box['x0'], box['y0']); pg.mouse.down(); pg.mouse.move(box['x1'], box['y1'], steps=6); pg.mouse.up(); pg.wait_for_timeout(150)
+                got = pg.evaluate("selIdx()"); chk(all(i in got for i in box['ids']), "a box drawn on empty space selects the notes in it (%d selected)" % len(got))
+                before = pg.evaluate("(ids)=>ids.map(noteC)", got)
+                pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(150); settle()
+                after = pg.evaluate("(ids)=>ids.map(noteC)", got)
+                moved = [a - b for a, b in zip(after, before)]
+                chk(all(70 < m < 130 for m in moved), "Arrow Up moves every selected note a semitone (%s c)" % ", ".join("%+.0f" % m for m in moved))
+                pg.keyboard.press("Control+z"); pg.wait_for_timeout(150); settle()
+                back = pg.evaluate("(ids)=>ids.map(noteC)", got)
+                chk(all(abs(a - b) < 15 for a, b in zip(back, before)), "Ctrl+Z puts the whole selection back")
+                q = px(pg.evaluate("noteC(%d)" % got[0]), sum(pg.evaluate("curves.notes[%d]" % got[0])[:2]) / 2)
+                pg.mouse.move(q['x'], q['y']); pg.mouse.down(); pg.mouse.move(q['x'], q['y'] - 60, steps=6); pg.mouse.up(); pg.wait_for_timeout(150); settle()
+                dragged = [a - b for a, b in zip(pg.evaluate("(ids)=>ids.map(noteC)", got), before)]
+                chk(all(abs(d - dragged[0]) < 10 for d in dragged) and abs(dragged[0]) > 50, "dragging one selected note moves them all together (%s c)" % ", ".join("%+.0f" % d for d in dragged))
+                pg.evaluate("edit.strength=100"); pg.keyboard.press("c"); pg.wait_for_timeout(150); settle()
+                offs = pg.evaluate("(ids)=>ids.map(i=>noteC(i)-gridC(noteC(i)))", got)
+                chk(all(abs(o) <= 8 for o in offs), "C puts the selected notes on the semitone centre (%s c)" % ", ".join("%+.0f" % o for o in offs))
+                pg.keyboard.press("Delete"); pg.wait_for_timeout(150); settle()
+                chk(not any(pg.evaluate("(ids)=>ids.map(i=>!!edit.manual[i])", got)), "Delete gives the whole selection back to automatic")
+            else:
+                chk(False, "not enough notes in view for the multi-select test")
+            pg.keyboard.press("Escape")
+            n0 = pg.evaluate("curves.notes.findIndex(n=>n[0]>au().currentTime)"); pg.keyboard.press("ArrowRight"); chk(pg.evaluate("edit.sel") >= 0, "Arrow Right selects the next note")
+            if pg.evaluate("(report.places_to_listen||[]).length"):
+                pg.keyboard.press("n"); pg.wait_for_timeout(100); tn = pg.evaluate("au().currentTime")
+                chk(any(abs(p['time'] - 1 - tn) < 0.05 or tn == 0 for p in pg.evaluate("report.places_to_listen")), "N jumps to a place to listen (%.2f s)" % tn)
+            pg.keyboard.press("l"); pg.wait_for_timeout(900)
+            lp = pg.evaluate("edit.loop"); tcur = pg.evaluate("au().currentTime")
+            chk(lp is not None and lp['a'] - 0.05 <= tcur <= lp['b'] + 0.1, "L loops the selected note (%.2f in %.2f-%.2f)" % (tcur, lp['a'] if lp else 0, lp['b'] if lp else 0))
+            pg.keyboard.press("l"); pg.evaluate("au().pause()"); chk(pg.evaluate("edit.loop") is None, "L again stops the loop")
+            ns = pg.evaluate("curves.notes.findIndex(n=>n[1]-n[0]>0.3&&!edit.cuts[curves.notes.indexOf(n)])")
+            pg.evaluate("(i)=>{const n=curves.notes[i];au().currentTime=(n[0]+n[1])/2}", ns); pg.keyboard.press("s")
+            chk(pg.evaluate("(i)=>!!edit.cuts[i]", ns), "S cuts the note under the playhead")
+            pg.evaluate("editReset()"); settle()
             # cut the note in the middle and drag the 2nd piece up (fresh coords each time)
             nt3 = pg.evaluate("curves.notes[%d]" % ti); tc = (nt3[0] + nt3[1]) / 2; pg.keyboard.press("6")
             qc = px(nt3[4], tc); pg.mouse.click(qc['x'], qc['y']); pg.keyboard.press("1")

@@ -157,6 +157,9 @@ def run_job(job):
             pass
         if p.returncode == 0 and rep and rep.get("ok") and os.path.isfile(os.path.join(d, "tuned.wav")):
             set_state(job, status="done", progress=100, message="done", report=rep, seconds=round(time.time() - t0, 1))
+            # the hand editor starts at once, while the user listens: it is ready when they open it (it analyses ~10 s+)
+            if EDIT_WORKER and not os.environ.get("MM_NO_PREOPEN"):
+                threading.Thread(target=lambda j=job: editor_for(j), daemon=True).start()
         else:
             set_state(job, status="error", error=(rep or {}).get("error") or "the worker stopped (code %s)" % p.returncode)
     except Exception as e:     # never let the thread die
@@ -164,32 +167,39 @@ def run_job(job):
 
 
 def editor_for(job):
-    """The hand editor's long-lived worker for this job: start it if it is not running (it analyses once, ~a minute),
-    then keep it. Returns (entry, ready_payload)."""
+    """The hand editor's long-lived worker for this job: start it if it is not running (it analyses once, ~10 s+),
+    then keep it. Returns (entry, ready_payload). It is started right after the job (pre-open) and again on demand;
+    whoever comes second waits on the entry's lock, which the starter holds until the ready line is read."""
     jid = job["id"]
     with EDITORS_LOCK:
         e = EDITORS.get(jid)
-        if e and e["proc"].poll() is None:
+        if e is not None and e["proc"].poll() is None:
             e["used"] = time.time()
-            return e, e["ready"]
-        if not EDIT_WORKER:
-            return None, {"error": "the editor worker (maxmatch_edit) is not built yet"}
-        d = job_dir(jid)
-        if not os.path.isfile(os.path.join(d, "vocal.wav")):
-            return None, {"error": "this result cannot be edited (no source on the server any more)"}
-        args = [EDIT_WORKER, os.path.abspath(d)] + (["--natural"] if job.get("natural") else []) + (["--refkey"] if job.get("refkey") else [])
-        proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                text=True, encoding="utf-8", errors="replace", bufsize=1, **NOWIN)
-        e = {"proc": proc, "lock": threading.Lock(), "used": time.time(), "ready": None}
-        EDITORS[jid] = e
-    # read the ready line under the entry's own lock, so a command waits for it without holding EDITORS_LOCK for ~a minute
-    with e["lock"]:
+        else:
+            e = None
+            if not EDIT_WORKER:
+                return None, {"error": "the editor worker (maxmatch_edit) is not built yet"}
+            d = job_dir(jid)
+            if not os.path.isfile(os.path.join(d, "vocal.wav")):
+                return None, {"error": "this result cannot be edited (no source on the server any more)"}
+            args = [EDIT_WORKER, os.path.abspath(d)] + (["--natural"] if job.get("natural") else []) + (["--refkey"] if job.get("refkey") else [])
+            proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    text=True, encoding="utf-8", errors="replace", bufsize=1, **NOWIN)
+            new = {"proc": proc, "lock": threading.Lock(), "used": time.time(), "ready": None}
+            new["lock"].acquire()
+            EDITORS[jid] = new
+    if e is not None:
         if e["ready"] is None:
-            try:
-                e["ready"] = json.loads(e["proc"].stdout.readline() or "{}")
-            except Exception:
-                e["ready"] = {"error": "the editor failed to start"}
-    return e, e["ready"]
+            with e["lock"]:
+                pass
+        return e, e["ready"]
+    try:
+        new["ready"] = json.loads(new["proc"].stdout.readline() or "{}")
+    except Exception:
+        new["ready"] = {"error": "the editor failed to start"}
+    finally:
+        new["lock"].release()
+    return new, new["ready"]
 
 
 def editor_command(job, line):
@@ -426,6 +436,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 line = "regionclear %.3f %.3f" % (float(body["t0"]), float(body["t1"]))
             elif cmd == "reset":
                 line = "reset"
+            elif cmd == "multi":       # several notes at once: items [[op, index, value], ...]
+                items = body.get("items") or []
+                ops = {"note", "clear", "vibrato", "drift", "formant", "gain"}
+                if not isinstance(items, list) or not 0 < len(items) <= 5000 or any(not isinstance(x, list) or len(x) != 3 or x[0] not in ops for x in items):
+                    return self.send_json({"error": "bad items"}, 400)
+                line = "multi %d %s" % (len(items), " ".join("%s %d %.3f" % (x[0], int(x[1]), float(x[2])) for x in items))
             else:
                 return self.send_json({"error": "bad command"}, 400)
             reply, code = editor_command(job, line)

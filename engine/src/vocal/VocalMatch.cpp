@@ -2135,10 +2135,16 @@ namespace maxdsp::vocal
             {
                 if (m.decision == MatchDecision::kept && std::isnan (m.manualCents)) continue;
                 const int k0 = std::max (0, m.note.firstFrame), k1 = std::min (m.note.lastFrame, (int) n - 1);
-                const int c0 = k0 + (k1 - k0) / 6, c1 = k1 - (k1 - k0) / 6;
+                // the middle as the editor draws it: the median of the line between 40 ms in from each end (2026-12-11:
+                // with the middle two thirds, notes moved by hand landed up to 35 c off their block in the page)
+                const int e40 = std::max (1, (int) std::lround (0.04 / e.hopSeconds));
+                int c0 = k0 + e40, c1 = k1 - e40;
+                if (c1 - c0 < 4) { c0 = k0; c1 = k1; }
                 v.clear();
-                for (int k = c0; k <= c1; ++k) if (a.user.frames[(size_t) k].voiced) v.push_back (a.user.frames[(size_t) k].cents + e.shiftCents[(size_t) k]);
-                if (v.size() < 4) continue;
+                // every 2nd frame from an even one: the frames the editor draws (curves.json), so on a gliding note the
+                // block and the engine agree on its middle (with every frame they were up to 19 c apart)
+                for (int k = c0 + (c0 & 1); k <= c1; k += 2) if (a.user.frames[(size_t) k].voiced) v.push_back (a.user.frames[(size_t) k].cents + e.shiftCents[(size_t) k]);
+                if (v.size() < 2) continue;
                 std::nth_element (v.begin(), v.begin() + (long) v.size() / 2, v.end());
                 const double d = std::clamp (m.targetCents - v[v.size() / 2], -100.0, 100.0);
                 if (std::abs (d) < 0.5) continue;
@@ -2189,6 +2195,31 @@ namespace maxdsp::vocal
             {
                 if (left[(size_t) k]) { lim = 15.0; continue; }
                 e.shiftCents[(size_t) k] = std::clamp (e.shiftCents[(size_t) k], -lim, lim); lim += 15.0;
+            }
+        }
+        // Notes set by hand land on their block: Leave's 15 c-a-hop limit next to an untouched neighbour could hold a
+        // short note's middle up to ~35 c short of where the editor put it (2026-12-11, "C" on four notes: -13..+19 c).
+        // The rest is added once more over the same middle, ramped 30 ms inside the note.
+        if (s.centreNotes)
+        {
+            const int rmp = std::max (1, (int) std::lround (0.03 / e.hopSeconds)), e40 = std::max (1, (int) std::lround (0.04 / e.hopSeconds));
+            std::vector<double> v;
+            for (const auto& m : a.notes)
+            {
+                if (std::isnan (m.manualCents)) continue;
+                const int k0 = std::max (0, m.note.firstFrame), k1 = std::min (m.note.lastFrame, (int) n - 1);
+                int c0 = k0 + e40, c1 = k1 - e40;
+                if (c1 - c0 < 4) { c0 = k0; c1 = k1; }
+                v.clear();
+                // every 2nd frame from an even one: the frames the editor draws (curves.json), so on a gliding note the
+                // block and the engine agree on its middle (with every frame they were up to 19 c apart)
+                for (int k = c0 + (c0 & 1); k <= c1; k += 2) if (a.user.frames[(size_t) k].voiced) v.push_back (a.user.frames[(size_t) k].cents + e.shiftCents[(size_t) k]);
+                if (v.size() < 2) continue;
+                std::nth_element (v.begin(), v.begin() + (long) v.size() / 2, v.end());
+                const double d = std::clamp (m.targetCents - v[v.size() / 2], -100.0, 100.0);
+                if (std::abs (d) < 1.0) continue;
+                for (int k = k0; k <= k1; ++k)
+                    e.shiftCents[(size_t) k] += d * std::min ({ 1.0, (double) (k - k0 + 1) / rmp, (double) (k1 - k + 1) / rmp });
             }
         }
         // Repair: the places the check found (MatchCheck.h), fixed on the shift
