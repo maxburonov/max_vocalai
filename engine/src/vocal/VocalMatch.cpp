@@ -1496,7 +1496,11 @@ namespace maxdsp::vocal
                     const double off = std::abs (m.refCents - m.userCents);
                     const bool held = m.note.end - m.note.start >= 0.35 && m.features.v[6] > 0.5 && m.features.v[9] < 0.3;
                     const bool slipLimitOk = off <= 150.0 + (0.5 - s.ownWay) * 200.0;
-                    m.decision = (off < 150.0 && ! held && slipLimitOk && ! (m.note.end - m.note.start < 0.08 && off > 100.0))
+                    // (user, 2026-12-12: he put back 2 of the engine's moves by hand in his own song - notes sung dead on a degree of the key,
+                    // 1 and 9 c from it, the model 96-99 % "on purpose", while the reference sings the NEXT degree 94-105 c away: the
+                    // singer's own degree, not a slip.) Sung within 10 c of a degree that is not the reference's degree, and not a blip (0.18 s and more: a 0.12 s one with the same look, he accepted): it stays.
+                    const bool ownDegree = m.prob[1] >= 0.9 && m.note.end - m.note.start >= 0.18 && std::abs (m.ownCents - m.userCents) <= 10.0 && std::abs (m.refDegreeCents - m.ownCents) > 50.0;
+                    m.decision = (off < 150.0 && ! held && ! ownDegree && slipLimitOk && ! (m.note.end - m.note.start < 0.08 && off > 100.0))
                                ? (off < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned) : MatchDecision::kept;
                 }
             }
