@@ -14,7 +14,7 @@ def chk(c, n):
 try:
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
-        pg = b.new_page(viewport={'width': 900, 'height': 900}); errs = []
+        pg = b.new_page(viewport={'width': 1600, 'height': 1000}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text + ' @ ' + str(m.location.get('url'))) if m.type == 'error' else None); pg.on('response', lambda r: errs.append('%d %s' % (r.status, r.url)) if r.status >= 400 else None)
         pg.goto("http://127.0.0.1:%d/" % port); pg.wait_for_timeout(300)
         chk(pg.is_disabled('#go'), "start disabled before files")
@@ -44,7 +44,7 @@ try:
         chk(pg.evaluate("au().currentTime") > 1.0, "a click in the pitch lane seeks")
 
         # --- the hand editor: open it (analyses once, ~a minute), drag a note, undo ---
-        pg.evaluate("au().currentTime=0; drawPitch()"); pg.wait_for_timeout(200)
+        pg.evaluate("au().pause(); au().currentTime=0; drawPitch()"); pg.wait_for_timeout(200)
         pg.click('#e_on')
         for _ in range(120):
             if pg.evaluate("edit.on"): break
@@ -67,6 +67,7 @@ try:
                 return {x:X(a.t),y:Y(a.c)};}""", {"c": cents, "t": tnote})
         if coord:
             ti = coord['i']
+            pg.evaluate("document.getElementById('c_pitch').scrollIntoView({block:'center'})"); pg.wait_for_timeout(150)
             settle(); pg.wait_for_timeout(250)                       # let yr converge
             nt = pg.evaluate("curves.notes[%d]" % ti); tm = (nt[0] + nt[1]) / 2
             p0 = px(nt[4], tm); pg.mouse.move(p0['x'], p0['y']); pg.mouse.down()
@@ -85,7 +86,7 @@ try:
             # cut the note in the middle and drag the 2nd piece up (fresh coords each time)
             tc = pg.evaluate("(i)=>{const n=curves.notes[i];const tc=(n[0]+n[1])/2;edit.sel=i;addCut(i,tc);return tc;}", ti)
             chk(pg.evaluate("!!edit.cuts[%d]" % ti), "a note can be cut into pieces")
-            settle(); pg.wait_for_timeout(200)
+            pg.evaluate("document.getElementById('c_pitch').scrollIntoView({block:'center'})"); settle(); pg.wait_for_timeout(200)
             n4 = pg.evaluate("curves.notes[%d][4]" % ti); segt = (tc + pg.evaluate("curves.notes[%d][1]" % ti)) / 2
             q0 = px(n4, segt); pg.mouse.move(q0['x'], q0['y']); pg.mouse.down()
             chk(pg.evaluate("edit.drag && edit.drag.si!=null"), "pressing a piece grabs that piece, not the whole note")
