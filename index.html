@@ -422,14 +422,16 @@ function drawPitch(){
  g.fillStyle="#131319";g.fillRect(0,0,w,h);g.font="10px ui-monospace,Consolas,monospace";
  const px=100/(yr[1]-yr[0])*(h-12);
  for(let m=Math.ceil((yr[0]-tun)/100);m*100+tun<=yr[1];m++){const y=Math.round(Y(m*100+tun))+.5,pc=((m%12)+12)%12,black=[1,3,6,8,10].includes(pc);
-  if(black){g.fillStyle="rgba(0,0,0,.22)";g.fillRect(left,y-px/2,w-left,px)}
-  g.strokeStyle=pc==0?"rgba(255,255,255,.09)":"rgba(255,255,255,.035)";g.beginPath();g.moveTo(left,y);g.lineTo(w,y);g.stroke();
+  // lanes (user 2026-12-12): every semitone is a band ±50 c around its pitch - light rows for the white keys, dark for the black -
+  // with a hairline at its EDGES and none through its middle, so a note's body sitting in the middle of its band is plainly on pitch
+  g.fillStyle=black?"rgba(0,0,0,.30)":"rgba(255,255,255,.04)";g.fillRect(left,y-px/2,w-left,px);
+  g.fillStyle=(pc==0||pc==5)?"rgba(255,255,255,.10)":"rgba(255,255,255,.04)";g.fillRect(left,Math.round(y+px/2),w-left,1);
   if(fwOn){ // a piano down the left: light keys, the black ones as dark bars from the edge, C named
    g.fillStyle=black?"#0b0d11":"#232832";g.fillRect(0,y-px/2,black?36:left-1,px);if(black){g.fillStyle="#232832";g.fillRect(36,y-px/2,left-37,px)}
    if(pc==0||pc==5){g.fillStyle="#363c48";g.fillRect(0,Math.round(y+px/2),left-1,1)}
    if(pc==0){g.fillStyle="#9aa2b1";g.fillText("C"+(Math.floor(m/12)-1),38,y+3.5)}}
   else if(px>=11||pc==0||pc==5){g.fillStyle=pc==0?"#8891a1":"#565e6c";g.fillText(NN[pc]+(Math.floor(m/12)-1),6,y+3)}}
- if(fwOn&&edit.sel>=0&&curves.notes[edit.sel]){const sc=edit.multi.size>1?null:noteC(edit.sel);if(sc!=null){const yy=Y(gridC(sc));g.fillStyle="rgba(123,92,255,.55)";g.fillRect(0,yy-px/2,left-1,px)}}
+ if(fwOn&&edit.sel>=0&&curves.notes[edit.sel]){const sc=edit.multi.size>1?null:noteC(edit.sel);if(sc!=null){const yy=Y(gridC(sc));g.fillStyle="rgba(123,92,255,.55)";g.fillRect(0,yy-px/2,left-1,px);g.fillStyle="rgba(123,92,255,.09)";g.fillRect(left,yy-px/2,w-left,px)}}
  g.strokeStyle="#262b35";g.beginPath();g.moveTo(left+.5,0);g.lineTo(left+.5,h);g.stroke();
  g.save();g.beginPath();g.rect(left+1,0,w-left,h);g.clip();
  // the notes: each one a body at its pitch whose thickness is the voice's level there (curves.level), in the colour of
