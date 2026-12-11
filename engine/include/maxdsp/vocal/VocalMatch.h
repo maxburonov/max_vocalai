@@ -249,7 +249,8 @@ namespace maxdsp::vocal
     // WSOLA on `guide` (25 ms windows, +-6 ms search); every channel takes the guide's grain positions, so they stay together
     // the same anchors plus one for the consonant before each moved note, so the consonant moves whole with its vowel
     std::vector<TimingAnchor> keepConsonants (const MatchAnalysis& a, const std::vector<TimingAnchor>& anchors);
-    std::vector<Signal> timeWarp (const Signal& guide, const std::vector<Signal>& channels, const std::vector<TimingAnchor>& anchors);
+    std::vector<Signal> timeWarp (const Signal& guide, const std::vector<Signal>& channels, const std::vector<TimingAnchor>& anchors, const F0Track* track = nullptr);
+    // with the vocal's track the time goes into the steady parts of vowels (and silence); consonants and voicing edges are played at speed 1
 
     // How close a take is to the reference's line: the share of the hops (the vocal, the reference at the lined-up time
     // and the take all voiced) whose pitch is within `withinCents` of the reference's there, in the vocal's octave and

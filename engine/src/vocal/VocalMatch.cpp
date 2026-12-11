@@ -2499,7 +2499,7 @@ namespace maxdsp::vocal
         return out;
     }
 
-    std::vector<Signal> timeWarp (const Signal& guide, const std::vector<Signal>& channels, const std::vector<TimingAnchor>& anchors)
+    std::vector<Signal> timeWarp (const Signal& guide, const std::vector<Signal>& channels, const std::vector<TimingAnchor>& anchors, const F0Track* track)
     {
         bool moves = false;
         for (auto& an : anchors) if (std::abs (an.to - an.from) > 1e-6) moves = true;
@@ -2508,8 +2508,57 @@ namespace maxdsp::vocal
         const long len = (long) guide.samples.size();
         // output sample -> input sample, linear through (0,0), the anchors, (end,end)
         std::vector<double> xo { 0.0 }, xi { 0.0 };
-        for (auto& an : anchors) { xo.push_back (an.to * sr); xi.push_back (an.from * sr); }
-        xo.push_back ((double) len); xi.push_back ((double) len);
+        {
+            // Where the time goes (user, 2026-12-12: "even where it touches, it must not be noticed"). Between two anchors the
+            // input is longer or shorter by D seconds; instead of spreading D evenly (every consonant squeezed a little) it
+            // is taken from where a change cannot be heard: the steady part of a vowel first, a little from silence, almost
+            // nothing from a consonant's noise or a voicing edge. Those stay the input's own samples, at speed 1.
+            std::vector<double> ki { 0.0 }, ko { 0.0 };
+            for (auto& an : anchors) { ki.push_back (an.from); ko.push_back (an.to); }
+            ki.push_back ((double) len / sr); ko.push_back ((double) len / sr);
+            const double hop = track && track->frames.size() > 2 ? track->hopSeconds : 0.0;
+            auto weightAt = [&] (double t)
+            {
+                const long k = std::clamp ((long) std::lround (t / hop), 0L, (long) track->frames.size() - 1);
+                const auto& f = track->frames[(size_t) k];
+                if (f.rmsDb < -55.0) return 0.35;                         // silence
+                if (! f.voiced) return 0.02;                              // a consonant
+                double w = 1.0;
+                const long reach = (long) std::lround (0.03 / hop);       // 30 ms from a voicing edge or a pitch step: little
+                for (long d = -reach; d <= reach; d += 2)
+                {
+                    const long j = std::clamp (k + d, 0L, (long) track->frames.size() - 1);
+                    const auto& g = track->frames[(size_t) j];
+                    if (! g.voiced) { w = std::min (w, 0.15); break; }
+                    if (f.cents != 0.0 && g.cents != 0.0 && std::abs (g.cents - f.cents) > 120.0) w = std::min (w, 0.3);
+                }
+                return w;
+            };
+            for (size_t i = 0; i + 1 < ki.size(); ++i)
+            {
+                const double Lin = ki[i + 1] - ki[i], Lout = ko[i + 1] - ko[i];
+                if (! track || hop <= 0.0 || Lin < 0.03 || std::abs (Lout - Lin) < 1e-4)
+                {
+                    xo.push_back (ko[i + 1] * sr); xi.push_back (ki[i + 1] * sr);
+                    continue;
+                }
+                // pieces of about one hop; the speed of a piece is 1 + k*weight, k found so the pieces add up to Lout
+                struct Piece { double len, w; };
+                std::vector<Piece> pc;
+                for (double t = ki[i]; t < ki[i + 1] - 1e-9; t += hop) pc.push_back ({ std::min (hop, ki[i + 1] - t), weightAt (t + 0.5 * std::min (hop, ki[i + 1] - t)) });
+                auto total = [&] (double k) { double sum = 0; for (auto& p : pc) sum += p.len * std::clamp (1.0 + k * p.w, 0.5, 2.0); return sum; };
+                double lo = -50.0, hi = 50.0;
+                for (int it = 0; it < 60; ++it) { const double mid = 0.5 * (lo + hi); (total (mid) < Lout ? lo : hi) = mid; }
+                const double k = 0.5 * (lo + hi);
+                double tin = ki[i], tout = ko[i];
+                for (auto& p : pc)
+                {
+                    tin += p.len; tout += p.len * std::clamp (1.0 + k * p.w, 0.5, 2.0);
+                    xo.push_back (tout * sr); xi.push_back (tin * sr);
+                }
+                xo.back() = ko[i + 1] * sr; xi.back() = ki[i + 1] * sr;
+            }
+        }
         auto map = [&] (double o)
         {
             if (o <= 0) return o;
@@ -2519,8 +2568,8 @@ namespace maxdsp::vocal
             const double f = (o - xo[k - 1]) / std::max (1e-9, xo[k] - xo[k - 1]);
             return xi[k - 1] + f * (xi[k] - xi[k - 1]);
         };
-        int N = (int) std::lround (sr * 0.025); N += N % 2;
-        const int H = N / 2, S = (int) std::lround (sr * 0.006);
+        int N = (int) std::lround (sr * 0.030); N += N % 2;        // 30 ms pieces, 50 % overlap: Max Studio's Soloist
+        const int H = N / 2;
         std::vector<double> w ((size_t) N);
         for (int n = 0; n < N; ++n) w[(size_t) n] = 0.5 - 0.5 * std::cos (2 * pi * n / N);
         auto g = [&] (long i) { return (i >= 0 && i < len) ? (double) guide.samples[(size_t) i] : 0.0; };
@@ -2533,19 +2582,45 @@ namespace maxdsp::vocal
             if (prevIn > -1000000000L)
             {
                 const long natural = prevIn + H;
-                if (std::abs (is - natural) > 0)
+                // (user, 2026-12-12: the same 1.8 s piece, the noise of a consonant had its bursts doubled and re-ordered.) While the
+                // map is within 4 ms of the natural continuation the input is simply played on - untouched, no search; the
+                // grain is only changed when the difference has grown past that, and then by one jump to the most similar spot.
+                const long tol = (long) std::lround (sr * 0.004);
+                if (std::abs (is - natural) <= tol) is = natural;
+                else
                 {
-                    // the grain most like the natural continuation of the previous one, near where the map says
-                    double best = -1e300; long pick = is;
-                    for (long d = -S; d <= S; ++d)
+                    // Max Studio's Soloist rules (WORKLOG 77, tuned against a reference stretcher in 308): the place whose NORMALISED
+                    // waveform matches the natural continuation best (a plain dot product favoured the loudest grain - the bursts of a
+                    // consonant's noise came out doubled); a place far from the map pays a little (0.1 x its distance / the search
+                    // range); the map's own place wins unless another is clearly better; a silent continuation just keeps time.
+                    const long ideal = is, tolS = (long) std::lround (sr * 0.0125);
+                    const int len = H;
+                    auto sim = [&] (long pa, long pb, int step)
                     {
-                        double sum = 0;
-                        for (int n = 0; n < N; n += 2) sum += g (is + d + n) * g (natural + n);
-                        if (d == 0) sum *= 1.0 + 1e-9;
-                        if (sum > best) { best = sum; pick = is + d; }
+                        double ab = 0, aa = 0, bb = 0;
+                        for (int n = 0; n < len; n += step) { const double x = g (pa + n), y = g (pb + n); ab += x * y; aa += x * x; bb += y * y; }
+                        return aa * bb > 1.0e-12 ? ab / std::sqrt (aa * bb) : 0.0;
+                    };
+                    double ne = 0;
+                    for (int n = 0; n < len; n += 4) { const double v = g (natural + n); ne += v * v; }
+                    const bool quiet = ne / (len / 4) < 1.0e-8;
+                    if (! quiet)
+                    {
+                        constexpr double margin = 1.0e-3, drift = 0.1;
+                        auto pull = [&] (long p) { return drift * (double) std::abs (p - ideal) / (double) tolS; };
+                        double best = sim (ideal, natural, 4);
+                        long bestPos = ideal;
+                        for (long p = ideal - tolS; p <= ideal + tolS; p += 4)
+                            if (const double sc = sim (p, natural, 4) - pull (p); sc > best + margin) { best = sc; bestPos = p; }
+                        best = sim (bestPos, natural, 1) - pull (bestPos);
+                        const long centre = bestPos;
+                        for (long p = centre - 4; p <= centre + 4; ++p)
+                        {
+                            const double sc = sim (p, natural, 1) - pull (p);
+                            if (sc > best + margin || (sc >= best - margin && std::abs (p - ideal) < std::abs (bestPos - ideal) && sc >= best)) { best = sc; bestPos = p; }
+                        }
+                        is = bestPos;
                     }
-                    if (std::abs (natural - is) <= S) { double sn = 0; for (int n = 0; n < N; n += 2) sn += g (natural + n) * g (natural + n); if (sn >= best) pick = natural; }
-                    is = pick;
                 }
             }
             for (size_t c = 0; c < channels.size(); ++c)
@@ -2657,7 +2732,7 @@ namespace maxdsp::vocal
         g2.samples.assign (pitched.empty() ? 0 : pitched[0].samples.size(), 0.0f);
         for (auto& c : pitched)
             for (size_t i = 0; i < std::min (g2.samples.size(), c.samples.size()); ++i) g2.samples[i] += c.samples[i] / (float) pitched.size();
-        return timeWarp (g2, pitched, anchors);
+        return timeWarp (g2, pitched, anchors, &a.user);
     }
 
     Signal renderMatch (const Signal& vocal, const MatchAnalysis& a, const MatchSettings& s)

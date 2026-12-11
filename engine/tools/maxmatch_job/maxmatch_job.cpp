@@ -178,7 +178,7 @@ int main (int argc, char** argv)
         const auto anchors = keepConsonants (a, noteAnchors);
         timingAnchors = (int) noteAnchors.size();
         for (auto& an : noteAnchors) { const double ms = std::abs (an.to - an.from) * 1000.0; if (ms >= 1.0) ++timingMoved; timingMaxMs = std::max (timingMaxMs, ms); }
-        if (! anchors.empty()) out = timeWarp (monoOf (out), out, anchors);
+        if (! anchors.empty()) out = timeWarp (monoOf (out), out, anchors, &a.user);
     }
     if (! writeWavChannels (dir + "/tuned.wav", out, 24)) return failWith (dir, "could not write tuned.wav");
     // peaks.json: the two waveforms for the page (min / max per column in thousandths of full scale), so the browser
