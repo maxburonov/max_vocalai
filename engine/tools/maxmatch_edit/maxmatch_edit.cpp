@@ -64,6 +64,7 @@ int main (int argc, char** argv)
     s.expression = 0.0;
     s.expressionPitch = 0.3;
     s.leaveCents = 12.0;
+    s.centreNotes = true;
     s.follow = natural ? 0.0 : 1.0;
     s.timing = 0;                       // the editor works on the pitch render; Timing is not applied here
     decideMatch (a, s);

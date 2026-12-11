@@ -182,7 +182,7 @@ uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang:
  places_note:"Dastur xavotirli deb topgan joylar. Ustiga bosing: o'sha joydan eshitasiz. Natijani doim quloq bilan tekshiring.",
  acc:"Originalga yaqinlik",key:"Kalit",notes:"Nota",tuned:"Tuzatildi",kept:"O'zicha qoldi",tunednote:"Tuzatilgan nota",pitchline:"Pitch",assung:"Tegilmadi",sung:"Tegilmay qoldi",harmony:"Harmoniya","in tune":"Toza edi","no reference":"Originalda yo'q",
  off_grid:"nota qatordan chiqqan",crackle:"chirsillash",robot:"robot kabi qadam",none:"Xavotirli joy topilmadi.",took:"Vaqt",sec:"son.",
- upfail:"Yuklashda xato: ",net:"Aloqa xatosi",t_pitch:"Pitch",drift:"Dreyf",rendering:"Qayta ishlanmoqda…",cuthint2:"Kesildi: bo'laklarni alohida torting",edit:"✎ Tahrirlash",keep_toggle:"O'zicha / Tort",undo:"Qaytarish",resetall:"Tiklash",note_i:"Nota",vibrato:"Vibrato",tembr:"Tembr",ovoz:"Ovoz",cut:"Kesish",clearnote:"Tozalash",cutpick:"Avval notani belgilang.",cuthint:"Notaning kesiladigan joyiga bosing.",editprep:"Tahrirlagich tayyorlanmoqda… (bir oz kuting)",edithint:"Notani torting · bo'sh joyga bosish — playhead · 1–6 asboblar · Space ijro · Ctrl+Z qaytarish · 2× bosish — avtomatik"},
+ upfail:"Yuklashda xato: ",net:"Aloqa xatosi",t_pitch:"Pitch",drift:"Dreyf",rendering:"Qayta ishlanmoqda…",cuthint2:"Kesildi: bo'laklarni alohida torting",edit:"✎ Tahrirlash",keep_toggle:"O'zicha / Tort",undo:"Qaytarish",resetall:"Tiklash",note_i:"Nota",vibrato:"Vibrato",tembr:"Tembr",ovoz:"Ovoz",cut:"Kesish",clearnote:"Tozalash",cutpick:"Avval notani belgilang.",cuthint:"Notaning kesiladigan joyiga bosing.",editprep:"Tahrirlagich tayyorlanmoqda… (bir oz kuting)",edithint:"Notani torting · bo'sh joyga bosish — playhead · 1–6 asboblar · Space ijro · Ctrl+Z qaytarish · 2× bosish — markazga · Delete — avtomatik"},
 ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузите два выделенных вокала: свой и оригинальный. Ваш голос будет подстроен под оригинал.",
  pitch:"Питч (линия нот)",voice:"Голос",minus:"Минус",minus_s:"только для прослушивания",addminus:"+ Добавить минус (фонограмму): слушать вместе с голосом",strong:"Ближе к оригиналу",natural:"Естественнее",o_timing:"Исправить и ритм (тест)",o_refkey:"Перенести в тональность оригинала",noref:"Можно и без оригинала: голос очищается по тональности песни.",shift:"Разница тональности",semi:"полутон.",mode:"Режим",m_noref:"без оригинала",m_timing:"ритм",tracks:"Дорожки",drop:"Перетащите файл сюда или нажмите",
  mine:"Мой голос",mine_s:"выделенный вокал, без музыки",orig:"Оригинальный вокал",orig_s:"референс, выделенный вокал",go:"Начать",
@@ -192,7 +192,7 @@ ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузи
  places_note:"Места, которые программа сочла сомнительными. Нажмите: прослушаете с этого места. Результат всегда проверяйте на слух.",
  acc:"Близость к оригиналу",key:"Тональность",notes:"Нот",tuned:"Исправлено",kept:"Оставлено",tunednote:"Исправленная нота",pitchline:"Питч",assung:"Не тронуто",sung:"Осталось нетронутым",harmony:"Гармония","in tune":"Были чистыми","no reference":"Нет в оригинале",
  off_grid:"нота вне строя",crackle:"треск",robot:"роботный шаг",none:"Сомнительных мест не найдено.",took:"Время",sec:"с",
- upfail:"Ошибка загрузки: ",net:"Ошибка связи",t_pitch:"Питч",drift:"Дрейф",rendering:"Обработка…",cuthint2:"Разрезано: тяните части отдельно",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",note_i:"Нота",vibrato:"Вибрато",tembr:"Тембр",ovoz:"Громк.",cut:"Разрез",clearnote:"Сброс ноты",cutpick:"Сначала выберите ноту.",cuthint:"Нажмите на ноту в месте разреза.",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту · клик по пустому месту — плейхед · 1–6 инструменты · Space — играть · Ctrl+Z — отменить · 2× клик — авто"}};
+ upfail:"Ошибка загрузки: ",net:"Ошибка связи",t_pitch:"Питч",drift:"Дрейф",rendering:"Обработка…",cuthint2:"Разрезано: тяните части отдельно",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",note_i:"Нота",vibrato:"Вибрато",tembr:"Тембр",ovoz:"Громк.",cut:"Разрез",clearnote:"Сброс ноты",cutpick:"Сначала выберите ноту.",cuthint:"Нажмите на ноту в месте разреза.",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту · клик по пустому месту — плейхед · 1–6 инструменты · Space — играть · Ctrl+Z — отменить · 2× клик — в центр · Delete — авто"}};
 let L="uz";try{L=localStorage.getItem("mm_lang")||((navigator.language||"").startsWith("ru")?"ru":"uz")}catch(_){}
 let heldPos=null,S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,opening:false,tool:"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{}};
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
@@ -407,12 +407,19 @@ $("c_pitch").addEventListener("pointerup",e=>{const d=edit.drag;edit.drag=null;i
    sendEdit(off==0?{cmd:"regionclear",t0:d.s0,t1:d.s1}:{cmd:"region",t0:d.s0,t1:d.s1,cents:off})}}
  else{edit.undo.push({tool:d.tool,i:d.i,prev:d.v0});sendEdit(paramCmd(d.tool,d.i,d.c))}
  drawPitch()});
-$("c_pitch").addEventListener("dblclick",e=>{if(!edit.on)return;const h=hitSeg(e.clientX,e.clientY);if(!h)return;edit.sel=h.i;editClearSel()});
+// double-click = the note (or the cut piece) straight onto the nearest semitone of the song's tuning; Delete = back to automatic
+function gridC(c){const tun=curves.tuning_cents||0;return Math.round((c-tun)/100)*100+tun}
+$("c_pitch").addEventListener("dblclick",e=>{if(!edit.on||edit.tool=="cut")return;const h=hitSeg(e.clientX,e.clientY);if(!h)return;edit.sel=h.i;edit.drag=null;
+ if(h.si==null){const c=noteC(h.i),g=Math.round(gridC(c));pushUndo(h.i);edit.pending={tool:"pitch",i:h.i,si:null,c:g,v0:c,segC:c};sendEdit({cmd:"note",index:h.i,cents:g})}
+ else{const key=rkey(h.i,h.s0,h.s1),base=edit.regionOff[key]||0,c=segC(h.i,h.s0,h.s1),off=Math.round(base+gridC(c)-c);if(off==base){drawPitch();return}
+  edit.undo.push({region:1,i:h.i,s0:h.s0,s1:h.s1,prev:base});edit.regionOff[key]=off;sendEdit(off==0?{cmd:"regionclear",t0:h.s0,t1:h.s1}:{cmd:"region",t0:h.s0,t1:h.s1,cents:off})}
+ showSel();drawPitch()});
 document.addEventListener("keyup",e=>{if(e.code=="Space"&&curves){const tg=e.target&&e.target.tagName;if(tg!="INPUT"&&tg!="TEXTAREA")e.preventDefault()}});
 document.addEventListener("keydown",e=>{if(!curves||$("s_res").classList.contains("hide"))return;const tg=e.target&&e.target.tagName;if(tg=="INPUT"||tg=="TEXTAREA"||tg=="SELECT")return;
  if(e.code=="Space"){e.preventDefault();if(e.repeat)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();toggle();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="z"){e.preventDefault();editUndo();return}
  if(e.key=="Escape"){edit.sel=-1;edit.selSeg=null;showSel();drawPitch();return}
+ if((e.key=="Delete"||e.key=="Backspace")&&edit.on&&edit.sel>=0){e.preventDefault();editClearSel();return}
  const k=["1","2","3","4","5","6"].indexOf(e.key);if(k>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey){setTool(["pitch","vibrato","drift","gain","formant","cut"][k]);e.preventDefault()}});
 
 // --- the hand editor ---

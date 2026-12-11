@@ -2122,6 +2122,33 @@ namespace maxdsp::vocal
         //   middle within leaveCents and 90 % of its frames within twice that - not a note set by hand;
         //   a stretch of 60 ms and more that asks for less than half of leaveCents.
         // Next to such a place the shift comes in at 15 c a hop at most, counted from its edge - inside the neighbour.
+        // Centre (user 2026-12-11 19:03, "the cleaned voice is not in the centre either"): Follow, the ornaments and the
+        // slew limits left the middle of a tuned note off its target - on the user's three songs 23-25 % of the tuned
+        // notes more than 15 c off (median 6-7 c, measured on the render's line, middle two thirds of each note).
+        // Each note that is tuned (any decision but "kept", or set by hand) gets one constant on top, ramped 30 ms, so
+        // the median of its line - what the editor draws as the block - sits on the target. Its shape stays.
+        if (s.centreNotes)
+        {
+            const int rmp = std::max (1, (int) std::lround (0.03 / e.hopSeconds));
+            std::vector<double> v;
+            for (const auto& m : a.notes)
+            {
+                if (m.decision == MatchDecision::kept && std::isnan (m.manualCents)) continue;
+                const int k0 = std::max (0, m.note.firstFrame), k1 = std::min (m.note.lastFrame, (int) n - 1);
+                const int c0 = k0 + (k1 - k0) / 6, c1 = k1 - (k1 - k0) / 6;
+                v.clear();
+                for (int k = c0; k <= c1; ++k) if (a.user.frames[(size_t) k].voiced) v.push_back (a.user.frames[(size_t) k].cents + e.shiftCents[(size_t) k]);
+                if (v.size() < 4) continue;
+                std::nth_element (v.begin(), v.begin() + (long) v.size() / 2, v.end());
+                const double d = std::clamp (m.targetCents - v[v.size() / 2], -100.0, 100.0);
+                if (std::abs (d) < 0.5) continue;
+                for (int k = k0; k <= k1; ++k)
+                {
+                    const double w = std::min ({ 1.0, (double) (k - k0 + 1) / rmp, (double) (k1 - k + 1) / rmp });
+                    e.shiftCents[(size_t) k] += w * d;
+                }
+            }
+        }
         if (s.leaveCents > 0.0)
         {
             std::vector<char> left (n, 0);
@@ -2138,7 +2165,8 @@ namespace maxdsp::vocal
                 for (auto& x : v) x = std::abs (x);
                 std::sort (v.begin(), v.end());
                 const double p90 = v[std::min (v.size() - 1, (size_t) (0.9 * (double) v.size()))];
-                if (std::abs (mid) <= s.leaveCents && p90 <= 2.0 * s.leaveCents)
+                const double lc = s.centreNotes ? std::min (s.leaveCents, s.centreLeaveCents) : s.leaveCents;
+                if (std::abs (mid) <= lc && p90 <= 2.0 * s.leaveCents)
                     for (long k = k0; k <= k1; ++k) left[(size_t) k] = 1;
             }
             const long minLen = std::max (1L, std::lround (0.06 / e.hopSeconds));

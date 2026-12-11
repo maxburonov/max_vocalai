@@ -83,6 +83,9 @@ namespace maxdsp::vocal
                                         // of which all the tuning asks less than this in its middle (twice this in 90 %
                                         // of its frames), a stretch of 60 ms+ that asks under half of it, and a wander
                                         // inside it. 0 = off (the DAW); the online service 12 / 18 (natural)
+        bool centreNotes = false;       // every note that is tuned (not one kept on purpose) has its middle put exactly on its
+                                        // target (VocalMatch.cpp, "Centre"); the online service: on (user 2026-12-11)
+        double centreLeaveCents = 5.0;  // with centreNotes, a whole note is left as sung only when its middle is this close
         std::vector<double>* followLineOut = nullptr;   // (research) per hop the line Follow heads for (cents, 0 = none)
         bool toReferenceKey = false;    // the vocal sings in another key than the reference (MatchAnalysis::keyShiftCents):
                                         // off = it keeps its own key (the beat it was sung to) and follows the reference
