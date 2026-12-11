@@ -63,7 +63,9 @@ int main (int argc, char** argv)
 
     const auto tStart = std::chrono::steady_clock::now();
     auto since = [&] { return std::chrono::duration<double> (std::chrono::steady_clock::now() - tStart).count(); };
-    auto a = analyseMatch (v, r);
+    MatchExtras extras;
+    if (noRef && ! std::getenv ("MM_OWN_TUNING")) { extras.song.valid = true; extras.song.tuningCents = 0.0; extras.song.confidence = 0.0; extras.song.assumed = true; }   // see maxmatch_job
+    auto a = analyseMatch (v, r, {}, extras);
     if (std::getenv ("MM_PROFILE")) std::fprintf (stderr, "analyse %.2f s\n", since());
     a.refStartInVocal = 0.0;
     MatchSettings s;
@@ -72,6 +74,7 @@ int main (int argc, char** argv)
     s.expressionPitch = 0.3;
     s.leaveCents = 12.0;
     s.centreNotes = true;
+    s.noRefStrength = 0.85;   // no reference (or a silent one): 0.85 of the way to the grid, as his Melodyne versions (see MatchSettings)
     s.follow = natural ? 0.0 : 1.0;
     s.timing = 0;                       // the editor works on the pitch render; Timing is not applied here
     decideMatch (a, s);

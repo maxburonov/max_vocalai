@@ -1227,7 +1227,10 @@ namespace maxdsp::vocal
             // degrees learned on the vocal that sit within 25 c of it move onto it (one further off is a degree
             // between the semitones and stays); the track's key replaces the vocal's own when the finder is sure
             a.keyFromSong = false;
-            if (a.keyFromVocal && extras.song.valid)
+            a.placeShiftCents = 0.0;
+            if (a.keyFromVocal && extras.song.valid && extras.song.assumed)
+                a.placeShiftCents = std::remainder (extras.song.tuningCents - a.tuningCents, 100.0);
+            else if (a.keyFromVocal && extras.song.valid)
             {
                 const double grid = std::remainder (extras.song.tuningCents, 100.0);
                 for (double& d : a.degrees)
@@ -1371,8 +1374,8 @@ namespace maxdsp::vocal
             }
             for (auto& rn : refNotes)
                 if (rn.lastFrame >= rlo && rn.firstFrame <= rhi) ++m.refNotes;
-            m.harmonyCents = nearestScaleCents (a, m.userCents);
-            m.ownCents = ownTargetCents (a, m.userCents);
+            m.harmonyCents = nearestScaleCents (a, m.userCents) + a.placeShiftCents;
+            m.ownCents = ownTargetCents (a, m.userCents) + a.placeShiftCents;
             a.notes.push_back (m);
         }
         for (int i = 0; i < (int) a.notes.size(); ++i)
@@ -1391,7 +1394,7 @@ namespace maxdsp::vocal
 
     namespace
     {
-        void setTarget (MatchNote& m, const MatchSettings& s)
+        void setTarget (MatchNote& m, const MatchSettings& s, double placeShift)
         {
             if (! std::isnan (m.manualCents)) { m.targetCents = m.manualCents; return; }     // by hand: exactly there
             switch (m.decision)
@@ -1424,7 +1427,7 @@ namespace maxdsp::vocal
                     if (s.tuneByKey)
                     {
                         const double d = m.ownCents - m.userCents;
-                        if (std::abs (d) >= s.inTuneCents && std::abs (d) <= 50.0) m.targetCents = m.userCents + s.amount * d;
+                        if (std::abs (d) >= s.inTuneCents && std::abs (d) <= 50.0 + std::abs (placeShift)) m.targetCents = m.userCents + s.amount * s.noRefStrength * d;
                     }
                     break;
                 default: m.targetCents = m.userCents; break;
@@ -1438,7 +1441,7 @@ namespace maxdsp::vocal
         const double w = std::exp ((s.ownWay - 0.5) * 4.0);
         for (auto& m : a.notes)
         {
-            if (m.userChoice) { setTarget (m, s); continue; }
+            if (m.userChoice) { setTarget (m, s, a.placeShiftCents); continue; }
             if (m.refVoiced < 0.4) m.decision = MatchDecision::noReference;
             else
             {
@@ -1467,7 +1470,7 @@ namespace maxdsp::vocal
                                ? (off < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned) : MatchDecision::kept;
                 }
             }
-            setTarget (m, s);
+            setTarget (m, s, a.placeShiftCents);
         }
     }
 
@@ -1526,7 +1529,7 @@ namespace maxdsp::vocal
         const bool moving = m.decision == MatchDecision::tuned || m.decision == MatchDecision::harmony;
         m.decision = moving ? MatchDecision::kept : MatchDecision::tuned;
         m.userChoice = true;
-        setTarget (m, s);
+        setTarget (m, s, a.placeShiftCents);
     }
 
     void setMatchNoteTarget (MatchAnalysis& a, int index, double cents, const MatchSettings& s)
@@ -1536,7 +1539,7 @@ namespace maxdsp::vocal
         m.manualCents = cents;
         m.userChoice = true;
         if (m.decision == MatchDecision::noReference || m.decision == MatchDecision::inTune) m.decision = MatchDecision::tuned;
-        setTarget (m, s);
+        setTarget (m, s, a.placeShiftCents);
     }
 
     void clearMatchNoteTarget (MatchAnalysis& a, int index, const MatchSettings& s)
@@ -1555,7 +1558,7 @@ namespace maxdsp::vocal
         m.decision = MatchDecision::kept;      // a kept note chosen by hand: Follow and Steady leave it as sung
         m.userChoice = true;
         m.manualCents = m.ownCents;            // ... and the centre pass puts its middle on the nearest semitone
-        setTarget (m, s);
+        setTarget (m, s, a.placeShiftCents);
     }
 
     void setMatchNoteVibrato (MatchAnalysis& a, int index, double keep)

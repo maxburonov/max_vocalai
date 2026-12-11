@@ -60,7 +60,11 @@ int main (int argc, char** argv)
     if (chans.empty()) chans.push_back (v);
 
     int lastPct = -1;
-    auto a = analyseMatch (v, r, [&] (double x) { const int p = (int) (x * 90); if (p != lastPct) { lastPct = p; std::fprintf (stderr, "PROGRESS %d\n", p); } return true; });
+    // no reference: the grid is the standard A=440 (his Melodyne versions of three songs all sit on it; the vocal's own average
+    // tuning was up to 26 c away: user's pairs 2026-12-11), the key stays the vocal's own (confidence 0 = no key from the song)
+    MatchExtras extras;
+    if (noRef && ! std::getenv ("MM_OWN_TUNING")) { extras.song.valid = true; extras.song.tuningCents = 0.0; extras.song.confidence = 0.0; extras.song.assumed = true; }
+    auto a = analyseMatch (v, r, [&] (double x) { const int p = (int) (x * 90); if (p != lastPct) { lastPct = p; std::fprintf (stderr, "PROGRESS %d\n", p); } return true; }, extras);
     a.refStartInVocal = 0.0;
     MatchSettings s;
     s.toReferenceKey = refKey;
@@ -68,6 +72,7 @@ int main (int argc, char** argv)
     s.expressionPitch = 0.3;       // over it: on the user's third song 4 % of the 100 ms blocks moved over 3 dB); the pitch part stays
     s.leaveCents = 12.0;
     s.centreNotes = true;
+    s.noRefStrength = 0.85;   // no reference (or a silent one): 0.85 of the way to the grid, as his Melodyne versions (see MatchSettings)
     if (const char* x = std::getenv ("MM_ENGINE")) s.engine = std::atoi (x);   // research only: 0 PSOLA, 2 harmonic (default)           // what is good as sung is not touched at all (user 2026-12-10: "why are the places the singer sang well
                                    // spoilt too?"); 12 c: at 15 the check's own off-the-scale count on his excerpt went 1 -> 8
     s.follow = natural ? 0.0 : 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")

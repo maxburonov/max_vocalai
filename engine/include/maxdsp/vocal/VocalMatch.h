@@ -72,6 +72,8 @@ namespace maxdsp::vocal
         double scaleCapCents = 45.0;     // ... up to this far (v14 part 6: 35 left notes both voices sing 36-45 c off the scale as
                                         // they were - the user heard falsh left, 2026-11-23 04:18)
         bool tuneByKey = true;          // a note where the reference is silent is cleaned by the song's key (off: left as sung)
+        double noRefStrength = 1.0;     // how far a note moves toward the song's grid when there is no reference (1 = onto it). The user's three
+                                        // Melodyne-cleaned songs moved 0.75-0.9 of the way; best 0.8-0.9 on two, 0.8 on the third (2026-12-11)
         bool partOrnaments = true;      // an ornament covering part of a note is taken over where the singer sings it too
         double driftCapCents = 5.0;     // the slow wander left inside a note after Steady is held to about this (0 = off)
         double follow = 0.0;            // 0..1 (the online service: 1): after the note-by-note tuning and the ornaments, wherever
@@ -137,6 +139,7 @@ namespace maxdsp::vocal
         double keyShiftCents = 0.0;           // the vocal is in another key: this many cents (whole semitones, within an
                                               // octave) from the reference's, the whole song long (0 = the same key)
         double tuningCents = 0.0;             // the reference's tuning against A=440 (-50 .. +50), plus keyShiftCents
+        double placeShiftCents = 0.0;         // added to the targets read on the vocal's own tuning (no reference: the assumed grid's offset)
         int keyRoot = 0;                      // 0 = C
         bool keyMinor = false;
         std::array<bool, 12> scale {};        // pitch classes of the key: the ones the reference really sings (learned), else the key's
@@ -184,7 +187,11 @@ namespace maxdsp::vocal
         // the song's key and tuning read from its backing track (Max Guide, maxdsp/KeyFinder.h). Used when there is no
         // reference to read them from (MatchAnalysis::keyFromVocal): the tuning always - a vocal is cleaned onto the
         // track's pitch, not onto its own average - and the key when the finder is sure enough (confidence 0.15)
-        struct Song { bool valid = false; int root = 0; bool minor = false; double tuningCents = 0.0; double confidence = 0.0; };
+        struct Song { bool valid = false; int root = 0; bool minor = false; double tuningCents = 0.0; double confidence = 0.0;
+                     // true = no track was heard: tuningCents (A=440 = 0) is only assumed. The notes are told apart on the vocal's
+                     // own tuning (a singer 26 c flat all song still means the semitone below) and then PLACED on the assumed grid
+                     // (MatchAnalysis::placeShiftCents). User's three Melodyne-cleaned songs, 2026-12-11: all sit on A=440
+                     bool assumed = false; };
         Song song;
     };
     // our track with the neural pitch put in (see MatchExtras); a sure octave disagreement keeps ours
