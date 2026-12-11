@@ -332,10 +332,16 @@ function pitchWin(){const d=au().duration||dur||0,c=heldPos!=null?heldPos:(au().
 function drawPitch(){
  if(!curves||$("s_res").classList.contains("hide"))return;const[g,w,h]=fit($("c_pitch"));const[t0,t1,cur]=pitchWin(),hop=curves.hop,left=fwOn?58:44;
  const k0=Math.max(0,Math.floor(t0/hop)),k1=Math.min(curves.vocal.length-1,Math.ceil(t1/hop));
- let lo=1e9,hi=-1e9;{const vs=[];for(const nm of["vocal","reference","tuned"]){const a=curves[nm];for(let k=k0;k<=k1;k++)if(a[k]>0)vs.push(a[k])}
+ let lo=1e9,hi=-1e9;
+ if(fwOn){ // the full-window editor stands still like a piano roll: the vertical range is the whole song's (1-99 %), set once; only the time follows the playhead
+  if(!curves._yr){const vs=[];for(const nm of["vocal","reference","tuned"]){const a=curves[nm];for(let k=0;k<a.length;k+=2)if(a[k]>0)vs.push(a[k])}
+   let a0=5400,a1=6600;if(vs.length>8){vs.sort((x,y)=>x-y);a0=vs[Math.floor(vs.length*.01)];a1=vs[Math.floor(vs.length*.99)]}
+   a0=Math.floor((a0-200)/100)*100;a1=Math.ceil((a1+200)/100)*100;if(a1-a0<1200){const m=(a0+a1)/2;a0=Math.floor((m-600)/100)*100;a1=a0+1200}curves._yr=[a0,a1]}
+  yr=[curves._yr[0],curves._yr[1]];lo=yr[0];hi=yr[1]}
+ else{const vs=[];for(const nm of["vocal","reference","tuned"]){const a=curves[nm];for(let k=k0;k<=k1;k++)if(a[k]>0)vs.push(a[k])}
   if(vs.length>8){vs.sort((x,y)=>x-y);lo=vs[Math.floor(vs.length*.03)];hi=vs[Math.floor(vs.length*.97)]}}      // (the middle 94 %: one stray frame does not squeeze the picture)
- if(lo>hi){lo=yr?yr[0]+150:5400;hi=yr?yr[1]-150:6600}lo-=150;hi+=150;if(hi-lo<900){const m=(lo+hi)/2;lo=m-450;hi=m+450}
- if(!yr)yr=[lo,hi];else{yr[0]+=(lo-yr[0])*.12;yr[1]+=(hi-yr[1])*.12}
+ if(!fwOn){if(lo>hi){lo=yr?yr[0]+150:5400;hi=yr?yr[1]-150:6600}lo-=150;hi+=150;if(hi-lo<900){const m=(lo+hi)/2;lo=m-450;hi=m+450}
+  if(!yr)yr=[lo,hi];else{yr[0]+=(lo-yr[0])*.12;yr[1]+=(hi-yr[1])*.12}}
  const X=t=>left+(t-t0)/(t1-t0)*(w-left),Y=c=>h-6-(c-yr[0])/(yr[1]-yr[0])*(h-12),tun=curves.tuning_cents||0;
  g.fillStyle="#131319";g.fillRect(0,0,w,h);g.font="10px ui-monospace,Consolas,monospace";
  const px=100/(yr[1]-yr[0])*(h-12);

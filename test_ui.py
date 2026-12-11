@@ -153,6 +153,13 @@ try:
             hgt = pg.evaluate("document.getElementById('c_pitch').getBoundingClientRect().height")
             chk(pg.evaluate("fwOn && !document.getElementById('fw').classList.contains('hide') && document.getElementById('c_pitch').parentNode.id=='fw_lane'") and hgt > 600, "E opens the full-window editor (pitch lane %d px high)" % hgt)
             chk(pg.evaluate("PM.left")==58 and pg.evaluate("document.getElementById('c_ov').width")>0, "full window: piano keys and the song overview are drawn")
+            # the lane stands still vertically while the playhead moves (like a piano roll): same range at the start, middle and end, the time window does follow
+            yrs = []; wins = []
+            for fr in (0.1, 0.45, 0.8):
+                pg.evaluate("(f)=>{au().currentTime=au().duration*f}", fr); pg.wait_for_timeout(250)
+                yrs.append(pg.evaluate("PM.yr.map(Math.round)")); wins.append(pg.evaluate("PM.t0"))
+            chk(yrs[0] == yrs[1] == yrs[2], "full window: the vertical range stays put while the playhead moves %s" % yrs[0])
+            chk(wins[0] < wins[1] < wins[2], "full window: the time window follows the playhead (%.1f %.1f %.1f s)" % tuple(wins))
             pw0 = pg.evaluate("PW"); pg.evaluate("zoom(1/1.4)"); chk(pg.evaluate("PW") < pw0, "zoom in narrows the view (%.1f -> %.1f s)" % (pw0, pg.evaluate("PW"))); pg.evaluate("PW=4.5")
             pg.screenshot(path='/tmp/mmshots/9_fullwindow.png')
             q2 = pg.evaluate("""()=>{const r=document.getElementById('c_ov').getBoundingClientRect();return{x:r.left+r.width*0.5,y:r.top+r.height/2}}""")
