@@ -2580,6 +2580,34 @@ namespace maxdsp::vocal
         auto g = [&] (long i) { return (i >= 0 && i < len) ? (double) guide.samples[(size_t) i] : 0.0; };
         std::vector<Signal> out (channels.size());
         for (size_t c = 0; c < channels.size(); ++c) { out[c].sampleRate = channels[c].sampleRate; out[c].samples.assign (channels[c].samples.size(), 0.0f); }
+        // Attacks are not joined over (user, 2026-12-12 06:55 - the way the best stretchers keep a voice's letters: a "t", a
+        // "d", a word's first instant is played as it was sung). An attack = the 2.5 ms energy jumping 9 dB or more over the
+        // 10 ms before it (and above -50 dBFS); 5 ms before it to 20 ms after it no piece is joined - the input plays on.
+        std::vector<char> attack ((size_t) len / 120 + 2, 0);
+        {
+            const int fr = 120;                                                 // 2.5 ms at 48 kHz
+            const long nf = len / fr;
+            std::vector<double> edb ((size_t) nf + 1, -120.0);
+            for (long f = 0; f < nf; ++f)
+            {
+                double e2 = 0;
+                for (int q = 0; q < fr; ++q) { const double v = g (f * fr + q); e2 += v * v; }
+                edb[(size_t) f] = 10.0 * std::log10 (e2 / fr + 1e-12);
+            }
+            for (long f = 4; f < nf; ++f)
+            {
+                double prev = 0;
+                for (int q = 1; q <= 4; ++q) prev += std::pow (10.0, edb[(size_t) (f - q)] / 10.0);
+                const double pdb = 10.0 * std::log10 (prev / 4.0 + 1e-12);
+                if (edb[(size_t) f] > -50.0 && edb[(size_t) f] - pdb >= 9.0)
+                    for (long q = std::max (0L, f - 2); q <= std::min (nf, f + 8); ++q) attack[(size_t) q] = 1;
+            }
+        }
+        auto nearAttack = [&] (long a0, long a1)
+        {
+            for (long f = std::max (0L, a0 / 120); f <= std::min ((long) attack.size() - 1, a1 / 120); ++f) if (attack[(size_t) f]) return true;
+            return false;
+        };
         long prevIn = -1000000000L;
         for (long os = -H; os < len; os += H)
         {
@@ -2609,6 +2637,7 @@ namespace maxdsp::vocal
                     if (! steady) tol = (long) std::lround (sr * 0.025);
                 }
                 tol = -1;                                              // (user, 2026-12-12 05:33: "without making the wave jump") as Soloist: a small search every piece, never a held-then-jump
+                if (nearAttack (natural, natural + N)) tol = (long) std::lround (sr * 0.025);   // across an attack: no join (see above)
                 if (std::abs (is - natural) <= tol) is = natural;
                 else
                 {
