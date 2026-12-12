@@ -40,8 +40,11 @@ try:
         chk(abs(t - d / 2) < 1.0, "seek to the middle (%.1f of %.1f)" % (t, d))
         if n: pg.click('#places div >> nth=0'); pg.wait_for_timeout(1200); chk(pg.evaluate("!document.getElementById('au').paused"), "clicking a place starts playback there")
         chk(pg.evaluate("!!curves && curves.vocal.length > 100 && curves.notes.length > 5") and pg.is_visible('#c_pitch'), "pitch lane has its curves")
-        cv = pg.locator('#c_pitch').bounding_box(); pg.mouse.click(cv['x'] + 44 + (cv['width'] - 44) * 0.75, cv['y'] + 50); pg.wait_for_timeout(300)
+        cv = pg.locator('#c_pitch').bounding_box(); pg.evaluate("au().pause()"); pg.wait_for_timeout(200); w_0 = pg.evaluate("pitchWin()"); pg.mouse.click(cv['x'] + 44 + (cv['width'] - 44) * 0.75, cv['y'] + 50); pg.wait_for_timeout(300)
         chk(pg.evaluate("au().currentTime") > 1.0, "a click in the pitch lane seeks")
+        w_1 = pg.evaluate("pitchWin()"); pl = pg.evaluate("PM.left"); px_ = cv['x'] + pl + (w_1[2] - w_1[0]) / (w_1[1] - w_1[0]) * (cv['width'] - pl)
+        chk(abs(w_1[0] - w_0[0]) < 1e-6 or w_0[0] == 0, "a click in the pitch lane leaves the window where it is (%.2f -> %.2f)" % (w_0[0], w_1[0]))
+        chk(abs(px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)) < 2, "the playhead lands exactly under the click (%.1f px off)" % (px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)))
 
         # --- the hand editor: open it (analyses once, ~a minute), drag a note, undo ---
         pg.evaluate("au().pause(); au().currentTime=0; drawPitch()"); pg.wait_for_timeout(200)
