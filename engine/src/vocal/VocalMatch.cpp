@@ -2599,11 +2599,21 @@ namespace maxdsp::vocal
                     // range); the map's own place wins unless another is clearly better; a silent continuation just keeps time.
                     const long ideal = is, tolS = (long) std::lround (sr * 0.0125);
                     const int len = H;
+                    // (user, 2026-12-12, RX: broadband bars at the note starts that the stretching put there: the plain waveform
+                    // match is led by the low harmonics, so a jump could land a few samples off in the high ones - a burst of
+                    // 6-13 dB at 7 of 151 note starts. The match is now half on the waveform, half on its first difference
+                    // (pre-emphasis), where the high harmonics count as much as the low ones.)
                     auto sim = [&] (long pa, long pb, int step)
                     {
-                        double ab = 0, aa = 0, bb = 0;
-                        for (int n = 0; n < len; n += step) { const double x = g (pa + n), y = g (pb + n); ab += x * y; aa += x * x; bb += y * y; }
-                        return aa * bb > 1.0e-12 ? ab / std::sqrt (aa * bb) : 0.0;
+                        double ab = 0, aa = 0, bb = 0, db = 0, da = 0, dd = 0;
+                        for (int n = 0; n < len; n += step)
+                        {
+                            const double x = g (pa + n), y = g (pb + n), xd = x - g (pa + n - 1), yd = y - g (pb + n - 1);
+                            ab += x * y; aa += x * x; bb += y * y; db += xd * yd; da += xd * xd; dd += yd * yd;
+                        }
+                        const double r1 = aa * bb > 1.0e-12 ? ab / std::sqrt (aa * bb) : 0.0;
+                        const double r2 = da * dd > 1.0e-16 ? db / std::sqrt (da * dd) : r1;
+                        return 0.5 * (r1 + r2);
                     };
                     double ne = 0;
                     for (int n = 0; n < len; n += 4) { const double v = g (natural + n); ne += v * v; }
