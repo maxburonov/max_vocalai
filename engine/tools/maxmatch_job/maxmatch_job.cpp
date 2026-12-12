@@ -66,6 +66,23 @@ int main (int argc, char** argv)
     // tuning was up to 26 c away: user's pairs 2026-12-11), the key stays the vocal's own (confidence 0 = no key from the song)
     MatchExtras extras;
     if (noRef && ! std::getenv ("MM_OWN_TUNING")) { extras.song.valid = true; extras.song.tuningCents = 0.0; extras.song.confidence = 0.0; extras.song.assumed = true; }
+    // (research, user 2026-12-12 07:29) MM_RMVPE_VOCAL / MM_RMVPE_REF: float32 files of Hz per 10 ms (0 = unvoiced) from
+    // RMVPE - they replace our tracker completely (pitch and voicing)
+    std::vector<double> rmV, rmR;
+    auto readHz = [] (const char* path, std::vector<double>& out) { std::ifstream f (path, std::ios::binary); float x; while (f.read ((char*) &x, 4)) out.push_back (x); };
+    // (user 2026-12-12 07:35: "RMVPE tabiiy ancha") the server writes <name>_hz.f32 next to each WAV (rmvpe_hz.py); when
+    // both are there RMVPE does all of the hearing. A vocal without its file: our tracker for both, as before.
+    auto hzPath = [] (const std::string& wav) { const auto d = wav.rfind ('.'); return (d == std::string::npos ? wav : wav.substr (0, d)) + "_hz.f32"; };
+    const char* pv = std::getenv ("MM_RMVPE_VOCAL"); const char* pr = std::getenv ("MM_RMVPE_REF");
+    readHz (pv ? pv : hzPath (vocalPath).c_str(), rmV);
+    if (! noRef) readHz (pr ? pr : hzPath (refPath).c_str(), rmR);
+    if (! rmV.empty() && (noRef || ! rmR.empty()))
+    {
+        extras.vocalNeuralHz = &rmV; extras.neuralReplaces = true;
+        if (! noRef) extras.referenceNeuralHz = &rmR;
+    }
+    const bool usedRmvpe = extras.neuralReplaces;
+    extras.neuralHopSeconds = 0.01;
     auto a = analyseMatch (v, r, [&] (double x) { const int p = (int) (x * 90); if (p != lastPct) { lastPct = p; std::fprintf (stderr, "PROGRESS %d\n", p); } return true; }, extras);
     a.refStartInVocal = 0.0;
     MatchSettings s;
@@ -262,7 +279,7 @@ int main (int argc, char** argv)
     j << "{\n  \"ok\": true, \"strength\": \"" << (natural ? "natural" : "strong") << "\",\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << (noRef ? 0.0 : r.durationSeconds())
       << ",\n  \"seconds_taken\": " << secs << ",\n  \"key\": \"" << esc (a.keyName()) << "\", \"tuning_cents\": " << a.tuningCents
       << ", \"octave_cents\": " << a.octaveCents << ", \"key_shift_cents\": " << a.keyShiftCents
-      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost
+      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"pitch_tracker\": \"" << (usedRmvpe ? "rmvpe" : "own") << "\"" << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost
       << ",\n  \"notes\": { \"total\": " << a.notes.size();
     for (auto& kv : count) j << ", \"" << esc (kv.first) << "\": " << kv.second;
     j << " },\n  \"check\": { \"steady_stretches\": " << ck.steadyStretches << ", \"off_grid_stretches\": " << ck.falshStretches << ", \"off_grid_share\": " << ck.falshShare

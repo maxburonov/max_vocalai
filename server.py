@@ -145,6 +145,34 @@ def tool_args(kind, st):
     return args
 
 
+RMVPE_SCRIPT = os.path.join(ROOT, "rmvpe_hz.py")
+_RMVPE_OK = None
+
+
+def rmvpe_ready():
+    """RMVPE hears the voices when its model and the Python package are there (user 2026-12-12 07:35: "RMVPE tabiiy
+    ancha"); otherwise the worker's own tracker, as before. Checked once."""
+    global _RMVPE_OK
+    if _RMVPE_OK is None:
+        model = os.environ.get("MM_RMVPE_MODEL") or os.path.join(ROOT, "rmvpe.onnx")
+        ok = os.path.isfile(RMVPE_SCRIPT) and os.path.isfile(model) and not os.environ.get("MM_NO_RMVPE")
+        if ok:
+            r = subprocess.run([sys.executable, "-c", "import rmvpe_onnx"], capture_output=True, **NOWIN)
+            ok = r.returncode == 0
+        _RMVPE_OK = ok
+    return _RMVPE_OK
+
+
+def rmvpe_hz(d, kind):
+    """<kind>_hz.f32 next to <kind>.wav in the job folder; False when it could not be made"""
+    out = os.path.join(d, kind + "_hz.f32")
+    try:
+        r = subprocess.run([sys.executable, RMVPE_SCRIPT, os.path.join(d, kind + ".wav"), out], capture_output=True, timeout=900, **NOWIN)
+        return r.returncode == 0 and os.path.isfile(out)
+    except Exception:
+        return False
+
+
 def run_job(job):
     jid = job["id"]
     d = job_dir(jid)
@@ -165,8 +193,17 @@ def run_job(job):
         worker = {"tune": WORKER, "dyn": DYN_WORKER, "double": DOUBLE_WORKER}[kind]
         if not worker:
             return set_state(job, status="error", error="the worker for this tool is not built yet")
-        set_state(job, status="running", progress=5, message="analysing")
         t0 = time.time()
+        if kind == "tune" and rmvpe_ready():
+            set_state(job, status="running", progress=3, message="listening")
+            made = [rmvpe_hz(d, k) for k in (("vocal", "reference") if has_ref else ("vocal",))]
+            if not all(made):                   # half of it is no use: both voices are heard the same way or by our own tracker
+                for k in ("vocal", "reference"):
+                    try:
+                        os.remove(os.path.join(d, k + "_hz.f32"))
+                    except OSError:
+                        pass
+        set_state(job, status="running", progress=5, message="analysing")
         # relative names + cwd = the job folder: the worker never sees a path with non-ASCII letters (Windows user names)
         if kind == "tune":
             args = [worker, "vocal.wav", "reference.wav" if has_ref else "-", "."] + (["--natural"] if job.get("natural") else []) \

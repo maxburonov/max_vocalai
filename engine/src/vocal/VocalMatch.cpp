@@ -1024,13 +1024,31 @@ namespace maxdsp::vocal
         return t;
     }
 
+    // the neural track takes over completely: pitch and voicing, frame by frame (see MatchExtras::neuralReplaces)
+    static F0Track neuralOnly (const F0Track& ours, const std::vector<double>& hz, double hop)
+    {
+        F0Track t = ours;
+        if (hz.empty() || hop <= 0) return t;
+        for (auto& fr : t.frames)
+        {
+            const double x = fr.time / hop;
+            const size_t i0 = std::min (hz.size() - 1, (size_t) std::max (0.0, std::floor (x))), i1 = std::min (hz.size() - 1, i0 + 1);
+            double v = 0;
+            if (hz[i0] > 0 && hz[i1] > 0) v = std::exp (std::log (hz[i0]) + (std::log (hz[i1]) - std::log (hz[i0])) * (x - (double) i0));
+            else v = (x - (double) i0 < 0.5 ? hz[i0] : hz[i1]);
+            if (v > 0) { fr.voiced = true; fr.hz = v; fr.cents = hzToCents (v); fr.voicedProb = 1.0; fr.confidence = 1.0; }
+            else { fr.voiced = false; fr.hz = 0.0; fr.cents = 0.0; fr.voicedProb = 0.0; fr.confidence = 0.0; }
+        }
+        return t;
+    }
+
     MatchAnalysis analyseMatch (const Signal& vocal, const Signal& reference, const std::function<bool (double)>& progress, const MatchExtras& extras)
     {
         MatchAnalysis a;
         auto report = [&] (double x) { return ! progress || progress (x); };
         a.user = neuralTrack (vocal, PYin().analyse (vocal), net(), NeuralMode::hybrid, net().voicingAssist,
                               [&] (double x) { return report (0.35 * x); });
-        if (extras.vocalNeuralHz != nullptr) a.user = withNeuralPitch (a.user, *extras.vocalNeuralHz, extras.neuralHopSeconds);
+        if (extras.vocalNeuralHz != nullptr) a.user = extras.neuralReplaces ? neuralOnly (a.user, *extras.vocalNeuralHz, extras.neuralHopSeconds) : withNeuralPitch (a.user, *extras.vocalNeuralHz, extras.neuralHopSeconds);
         static const bool noRepair = researchEnv ("VM_NO_REPAIR") != nullptr;      // (research switch)
         if (! noRepair) repairTrack (a.user);
         if (extras.vocalFillHz != nullptr && ! extras.vocalFillHz->empty() && extras.neuralHopSeconds > 0)
@@ -1047,7 +1065,7 @@ namespace maxdsp::vocal
         if (! report (0.35)) return a;
         a.ref = neuralTrack (reference, PYin().analyse (reference), net(), NeuralMode::hybrid, net().voicingAssist,
                              [&] (double x) { return report (0.35 + 0.35 * x); });
-        if (extras.referenceNeuralHz != nullptr) a.ref = withNeuralPitch (a.ref, *extras.referenceNeuralHz, extras.neuralHopSeconds);
+        if (extras.referenceNeuralHz != nullptr) a.ref = extras.neuralReplaces ? neuralOnly (a.ref, *extras.referenceNeuralHz, extras.neuralHopSeconds) : withNeuralPitch (a.ref, *extras.referenceNeuralHz, extras.neuralHopSeconds);
         if (! noRepair) repairTrack (a.ref);
         if (! report (0.70)) return a;
         a.refFrameOfUser = alignTakes (vocal, a.user, reference, a.ref, &a.alignCost, extras.vocalContent, extras.referenceContent);

@@ -16,6 +16,10 @@ if not exist "bin\maxmatch_job.exe" if not exist "engine\build-win\Release\maxma
   echo maxmatch_job.exe topilmadi. GitHub Actions'dagi Max-Match-Windows papkasidan ishga tushiring.
   pause & exit /b 1
 )
+rem RMVPE: with rmvpe.onnx in this folder the voices are heard by RMVPE; its package (rmvpe-onnx, MIT) is installed once
+if exist "rmvpe.onnx" (
+  %PY% -c "import rmvpe_onnx" >nul 2>nul || (echo == RMVPE paketi o'rnatilyapti, bir marta == & %PY% -m pip install --user --quiet rmvpe-onnx)
+)
 start "" /min cmd /c "timeout /t 2 >nul & start http://127.0.0.1:%MM_PORT%/"
 echo == Max Match: http://127.0.0.1:%MM_PORT%/   (to'xtatish: shu oynani yoping) ==
 %PY% server.py

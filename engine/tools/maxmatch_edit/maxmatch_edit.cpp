@@ -65,6 +65,16 @@ int main (int argc, char** argv)
     auto since = [&] { return std::chrono::duration<double> (std::chrono::steady_clock::now() - tStart).count(); };
     MatchExtras extras;
     if (noRef && ! std::getenv ("MM_OWN_TUNING")) { extras.song.valid = true; extras.song.tuningCents = 0.0; extras.song.confidence = 0.0; extras.song.assumed = true; }   // see maxmatch_job
+    // the same hearing as the job (RMVPE when the server wrote vocal_hz.f32 / reference_hz.f32, see maxmatch_job)
+    std::vector<double> rmV, rmR;
+    auto readHz = [] (const std::string& path, std::vector<double>& out) { std::ifstream f (path, std::ios::binary); float x; while (f.read ((char*) &x, 4)) out.push_back (x); };
+    readHz (dir + "/vocal_hz.f32", rmV);
+    if (! noRef) readHz (dir + "/reference_hz.f32", rmR);
+    if (! rmV.empty() && (noRef || ! rmR.empty()))
+    {
+        extras.vocalNeuralHz = &rmV; extras.neuralReplaces = true; extras.neuralHopSeconds = 0.01;
+        if (! noRef) extras.referenceNeuralHz = &rmR;
+    }
     auto a = analyseMatch (v, r, {}, extras);
     if (std::getenv ("MM_PROFILE")) std::fprintf (stderr, "analyse %.2f s\n", since());
     a.refStartInVocal = 0.0;

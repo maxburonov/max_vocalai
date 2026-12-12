@@ -189,6 +189,9 @@ namespace maxdsp::vocal
         // every sung bit (the independent test found 0.8 s of short sung stretches left in the old key)
         const std::vector<double>* vocalFillHz = nullptr;
         double neuralHopSeconds = 0.01;
+        // (research, user 2026-12-12 07:29: "let RMVPE do all of the hearing") true: the neural tracks above replace ours
+        // completely - pitch AND voicing (a frame is voiced where the neural track has a pitch); our loudness stays
+        bool neuralReplaces = false;
         // the song's key and tuning read from its backing track (Max Guide, maxdsp/KeyFinder.h). Used when there is no
         // reference to read them from (MatchAnalysis::keyFromVocal): the tuning always - a vocal is cleaned onto the
         // track's pitch, not onto its own average - and the key when the finder is sure enough (confidence 0.15)

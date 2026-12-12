@@ -20,6 +20,12 @@ if [ "$need" = 1 ]; then
   cmake --build engine/build --target maxmatch_job maxmatch_edit maxmatch_dyn maxmatch_double -j4 || { read -r -p "build xato. Enter..."; exit 1; }
   mkdir -p bin && cp "$(find engine/build -name maxmatch_job -type f | head -1)" "$BIN" && cp "$(find engine/build -name maxmatch_edit -type f | head -1)" "$EDIT" && cp "$(find engine/build -name maxmatch_dyn -type f | head -1)" "$DYN" && cp "$(find engine/build -name maxmatch_double -type f | head -1)" "$DBL"
 fi
+# RMVPE (user 2026-12-12: "RMVPE tabiiy ancha"): with rmvpe.onnx in this folder the voices are heard by RMVPE; its Python
+# package (rmvpe-onnx, MIT; numpy, onnxruntime MIT, librosa ISC, scipy BSD) is installed once. Without it: the engine's own tracker.
+if [ -f "$HERE/rmvpe.onnx" ] && ! python3 -c "import rmvpe_onnx" 2>/dev/null; then
+  echo "== RMVPE paketi o'rnatilyapti (bir marta, 1-3 daqiqa) =="
+  python3 -m pip install --user --quiet rmvpe-onnx || echo "RMVPE o'rnatilmadi: dvijok o'z tracker'i bilan ishlaydi"
+fi
 export MM_PORT="${MM_PORT:-8765}"
 ( sleep 2; open "http://127.0.0.1:$MM_PORT/" ) &
 echo "== Max Match: http://127.0.0.1:$MM_PORT/   (to'xtatish: Ctrl+C) =="
