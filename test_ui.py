@@ -50,6 +50,13 @@ try:
         chk(abs(pg.evaluate("au().currentTime") - ct_0) > 0.05, "a click in the pitch lane seeks")
         w_1 = pg.evaluate("pitchWin()"); pl = pg.evaluate("PM.left"); px_ = cv['x'] + pl + (w_1[2] - w_1[0]) / (w_1[1] - w_1[0]) * (cv['width'] - pl)
         chk(abs(w_1[0] - w_0[0]) < 1e-6 or w_0[0] == 0, "a click in the pitch lane leaves the window where it is (%.2f -> %.2f)" % (w_0[0], w_1[0]))
+        # page by page (user 2026-12-12 07:51): inside the page the window stands still, at its right edge it turns over
+        pw0 = pg.evaluate("pitchWin()"); t_in = pw0[0] + (pw0[1] - pw0[0]) * 0.9
+        pg.evaluate("(t)=>{au().currentTime=t}", t_in); pg.wait_for_timeout(150); pw1 = pg.evaluate("pitchWin()")
+        chk(abs(pw1[0] - pw0[0]) < 1e-6, "the window stands still while the playhead crosses the page (%.2f -> %.2f)" % (pw0[0], pw1[0]))
+        pg.evaluate("(t)=>{au().currentTime=t}", pw0[1] + 0.05); pg.wait_for_timeout(150); pw2 = pg.evaluate("pitchWin()")
+        chk(pw2[0] > pw0[0] + (pw0[1] - pw0[0]) * 0.9 and pw2[2] - pw2[0] < (pw2[1] - pw2[0]) * 0.1, "at the right edge it turns to the next page (%.2f -> %.2f)" % (pw0[0], pw2[0]))
+        pg.evaluate("(t)=>{au().currentTime=t}", pw0[2])
         chk(abs(px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)) < 2, "the playhead lands exactly under the click (%.1f px off)" % (px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)))
 
         # --- the hand editor: open it (analyses once, ~a minute), drag a note, undo ---
