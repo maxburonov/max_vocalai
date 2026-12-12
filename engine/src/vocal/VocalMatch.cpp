@@ -2520,7 +2520,8 @@ namespace maxdsp::vocal
             std::vector<double> ki { 0.0 }, ko { 0.0 };
             for (auto& an : anchors) { ki.push_back (an.from); ko.push_back (an.to); }
             ki.push_back ((double) len / sr); ko.push_back ((double) len / sr);
-            const double hop = track && track->frames.size() > 2 ? track->hopSeconds : 0.0;
+            const bool pureSoloist = true;      // test: Max Studio's Soloist exactly (even speed, search every piece)
+            const double hop = ! pureSoloist && track && track->frames.size() > 2 ? track->hopSeconds : 0.0;
             auto weightAt = [&] (double t)
             {
                 const long k = std::clamp ((long) std::lround (t / hop), 0L, (long) track->frames.size() - 1);
@@ -2589,7 +2590,25 @@ namespace maxdsp::vocal
                 // (user, 2026-12-12: the same 1.8 s piece, the noise of a consonant had its bursts doubled and re-ordered.) While the
                 // map is within 4 ms of the natural continuation the input is simply played on - untouched, no search; the
                 // grain is only changed when the difference has grown past that, and then by one jump to the most similar spot.
-                const long tol = (long) std::lround (sr * 0.004);
+                // (user, 2026-12-12 05:24: "it comes out when the time is moved" - RX bars at the note starts. A jump was made
+                // wherever the drift passed 4 ms, ~12 per second, also right on a note start / consonant, where two grains
+                // overlap with the attack at two places: a broadband bar. A jump is now made only inside the steady part of
+                // a vowel; near a voicing edge, in a consonant or across an attack the input plays on, up to 25 ms behind.)
+                long tol = (long) std::lround (sr * 0.004);
+                if (track && track->frames.size() > 2 && std::abs (is - natural) < (long) std::lround (sr * 0.025))
+                {
+                    const double th = track->hopSeconds;
+                    const long k0 = (long) std::floor ((double) natural / sr / th) - (long) std::lround (0.03 / th);
+                    const long k1 = (long) std::ceil ((double) (natural + N) / sr / th) + (long) std::lround (0.03 / th);
+                    bool steady = true;
+                    for (long k = k0; k <= k1 && steady; ++k)
+                    {
+                        const auto& f = track->frames[(size_t) std::clamp (k, 0L, (long) track->frames.size() - 1)];
+                        if (! f.voiced || f.rmsDb < -45.0) steady = false;
+                    }
+                    if (! steady) tol = (long) std::lround (sr * 0.025);
+                }
+                tol = -1;                                              // (user, 2026-12-12 05:33: "without making the wave jump") as Soloist: a small search every piece, never a held-then-jump
                 if (std::abs (is - natural) <= tol) is = natural;
                 else
                 {
@@ -2603,6 +2622,7 @@ namespace maxdsp::vocal
                     // match is led by the low harmonics, so a jump could land a few samples off in the high ones - a burst of
                     // 6-13 dB at 7 of 151 note starts. The match is now half on the waveform, half on its first difference
                     // (pre-emphasis), where the high harmonics count as much as the low ones.)
+                    const bool plainSim = true;
                     auto sim = [&] (long pa, long pb, int step)
                     {
                         double ab = 0, aa = 0, bb = 0, db = 0, da = 0, dd = 0;
@@ -2613,7 +2633,7 @@ namespace maxdsp::vocal
                         }
                         const double r1 = aa * bb > 1.0e-12 ? ab / std::sqrt (aa * bb) : 0.0;
                         const double r2 = da * dd > 1.0e-16 ? db / std::sqrt (da * dd) : r1;
-                        return 0.5 * (r1 + r2);
+                        return plainSim ? r1 : 0.5 * (r1 + r2);
                     };
                     double ne = 0;
                     for (int n = 0; n < len; n += 4) { const double v = g (natural + n); ne += v * v; }
@@ -2635,6 +2655,7 @@ namespace maxdsp::vocal
                         }
                         is = bestPos;
                     }
+                    if (std::getenv ("MM_WARPLOG")) std::fprintf (stderr, "JUMP out %.4f in %.4f d %ld\n", (os + H) / sr, (is + H) / sr, is - natural);
                 }
             }
             for (size_t c = 0; c < channels.size(); ++c)
