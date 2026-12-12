@@ -21,6 +21,7 @@
 //   command: {"ok":false,"error":"..."}.
 #include "maxdsp/vocal/VocalMatch.h"
 #include "maxdsp/vocal/WavIO.h"
+#include "../learned.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -91,6 +92,8 @@ int main (int argc, char** argv)
     s.timing = 0;                       // the editor works on the pitch render; Timing is not applied here
     decideMatch (a, s);
     if (a.notes.empty()) { fail ("no sung notes were found"); return 1; }
+    const auto learnedCases = maxlearn::load (dir + "/learned.txt");      // what the job applied (tools/learned.h): the same here
+    maxlearn::apply (a, s, learnedCases);
 
     // the baseline pitch render, the buffer edits splice into
     if (std::getenv ("MM_PROFILE")) std::fprintf (stderr, "decide %.2f s\n", since());
@@ -198,6 +201,7 @@ int main (int argc, char** argv)
             for (size_t i = 0; i < a.notes.size(); ++i) { a.notes[i].manualCents = std::numeric_limits<double>::quiet_NaN(); a.notes[i].userChoice = false; a.notes[i].vibrato = 1.0; a.notes[i].drift = 1.0; a.notes[i].formantShift = 0.0; a.notes[i].gain = 0.0; }
             a.manualRegions.clear();
             decideMatch (a, s);
+            maxlearn::apply (a, s, learnedCases);
             cur = renderMatchChannels (v, chans, a, s); writeOut();
             std::string nn; notesJson (nn);
             std::printf ("{\"ok\":true,\"reset\":true,\"notes\":%s}\n", nn.c_str()); std::fflush (stdout);

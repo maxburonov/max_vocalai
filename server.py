@@ -145,6 +145,103 @@ def tool_args(kind, st):
     return args
 
 
+# Learning from the user's hand corrections (user 2026-12-12 08:01): every correction in the editor is kept as a case -
+# the note's features (curves.json "notes_x", written by the job) and what was done with it. Before a new job the cases
+# go into its folder as learned.txt; the job and the editor apply them (engine tools/learned.h). data/learn/cases.json.
+LEARN_LOCK = threading.Lock()
+
+
+def learn_path():
+    return os.path.join(DATA, "learn", "cases.json")
+
+
+def learn_load():
+    try:
+        with open(learn_path(), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def learn_save(cases):
+    os.makedirs(os.path.dirname(learn_path()), exist_ok=True)
+    tmp = learn_path() + ".part"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cases, f)
+    os.replace(tmp, learn_path())
+
+
+def learn_record(job, body):
+    """keeps the correction just made in the editor (only on a tune job whose curves carry notes_x)"""
+    try:
+        with open(os.path.join(job_dir(job["id"]), "curves.json"), encoding="utf-8") as f:
+            cv = json.load(f)
+        notes, xs = cv.get("notes") or [], cv.get("notes_x") or []
+    except Exception:
+        return
+    if not xs:
+        return
+    cmd = body.get("cmd")
+    items = []
+    if cmd == "multi":
+        items = [(x[0], int(x[1]), float(x[2])) for x in (body.get("items") or []) if x[0] in ("note", "own", "clear")]
+    elif cmd == "note":
+        items = [("note", int(body["index"]), float(body["cents"]))]
+    elif cmd in ("toggle", "clear"):
+        items = [(cmd, int(body["index"]), 0.0)]
+    elif cmd != "reset":
+        return
+    jid = job["id"]
+    with LEARN_LOCK:
+        cases = learn_load()
+        if cmd == "reset":
+            for k in [k for k in cases if k.startswith(jid + ":")]:
+                del cases[k]
+        for op, i, val in items:
+            if not 0 <= i < min(len(notes), len(xs)):
+                continue
+            key = "%s:%d" % (jid, i)
+            x = xs[i]
+            sung = float(notes[i][3]); target = sung + 100.0 * x[0]; ref = sung + 100.0 * x[1]
+            off = target - 100.0 * round(target / 100.0)
+            grid = lambda v: off + 100.0 * round((v - off) / 100.0)
+            rule, k = None, 0
+            if op == "clear":
+                cases.pop(key, None)
+                continue
+            if op == "own":
+                rule = "own"
+            elif op == "toggle":
+                rule = "own" if notes[i][2] != "kept" else "ref"
+                if key in cases:                    # toggled back: the correction is undone
+                    cases.pop(key)
+                    continue
+            elif op == "note":
+                if abs(val - grid(ref)) < 35 and abs(grid(ref) - target) >= 40:
+                    rule = "ref"
+                elif abs(val - grid(sung)) < 35 and abs(grid(sung) - target) >= 40:
+                    rule = "sung"
+                else:
+                    k = int(round((val - target) / 100.0))
+                    rule = "rel" if k != 0 else None
+            if rule is None:
+                cases.pop(key, None)
+                continue
+            cases[key] = {"x": x, "rule": rule, "k": k, "t": int(time.time())}
+        learn_save(cases)
+
+
+def learn_write(job):
+    """the cases of the other jobs into this job's folder (learned.txt); none: no file"""
+    with LEARN_LOCK:
+        cases = learn_load()
+    lines = ["%s %s %d" % (" ".join("%.3f" % v for v in c["x"]), c["rule"], c.get("k", 0))
+             for key, c in cases.items() if not key.startswith(job["id"] + ":") and len(c.get("x") or []) == 6]
+    if lines:
+        with open(os.path.join(job_dir(job["id"]), "learned.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+
+
 RMVPE_SCRIPT = os.path.join(ROOT, "rmvpe_hz.py")
 _RMVPE_OK = None
 
@@ -203,6 +300,8 @@ def run_job(job):
                         os.remove(os.path.join(d, k + "_hz.f32"))
                     except OSError:
                         pass
+        if kind == "tune" and not os.environ.get("MM_NO_LEARN"):
+            learn_write(job)
         set_state(job, status="running", progress=5, message="analysing")
         # relative names + cwd = the job folder: the worker never sees a path with non-ASCII letters (Windows user names)
         if kind == "tune":
@@ -573,6 +672,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             else:
                 return self.send_json({"error": "bad command"}, 400)
             reply, code = editor_command(job, line)
+            if code == 200 and isinstance(reply, dict) and reply.get("ok"):
+                try:
+                    learn_record(job, body)
+                except Exception:
+                    pass        # learning never breaks an edit
             return self.send_json(reply, code)
         m = re.match(r"^/api/job/([0-9a-f]{32})/edit/close$", path)
         if m:

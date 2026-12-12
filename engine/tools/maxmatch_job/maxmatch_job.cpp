@@ -11,6 +11,7 @@
 #include "maxdsp/vocal/MatchCheck.h"
 #include "maxdsp/vocal/VocalMatch.h"
 #include "maxdsp/vocal/WavIO.h"
+#include "../learned.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -98,6 +99,14 @@ int main (int argc, char** argv)
     s.follow = natural ? 0.0 : 1.0;                // the online service: all the way to the reference's line (user 2026-12-10: "maksimal ... tozalik, melizmalar")
     decideMatch (a, s);
     if (a.notes.empty()) return failWith (dir, "no sung notes were found in the vocal");
+    // what the user taught in the editor (learned.txt from the server, see tools/learned.h): the notes' features as they
+    // were decided (written as "notes_x", so the server can keep the user's next corrections as cases), then the cases
+    std::vector<std::array<double, 6>> notesX;
+    for (int i = 0; i < (int) a.notes.size(); ++i) notesX.push_back (maxlearn::features (a, i));
+    auto lpath = [] (const std::string& wav) { const auto sl = wav.find_last_of ("/\\"); return (sl == std::string::npos ? std::string() : wav.substr (0, sl + 1)) + "learned.txt"; };
+    const auto learnedNotes = maxlearn::apply (a, s, maxlearn::load (lpath (vocalPath)));
+    std::vector<char> isLearned (a.notes.size(), 0);
+    for (int i : learnedNotes) isLearned[(size_t) i] = 1;
 
     std::map<std::string, int> count;
     for (auto& n : a.notes) ++count[decisionName (n.decision)];
@@ -270,7 +279,14 @@ int main (int argc, char** argv)
             // the rest is the 5 ms at each end where it meets what was moved)
             int vo = 0, sm = 0;
             for (int k = std::max (0, m.note.firstFrame); k <= m.note.lastFrame && k < (int) asSung.size(); ++k) if (a.user.frames[(size_t) k].voiced) { ++vo; sm += asSung[(size_t) k]; }
-            c << "," << (vo > 0 && 3 * sm >= 2 * vo ? 1 : 0) << "]";
+            c << "," << (vo > 0 && 3 * sm >= 2 * vo ? 1 : 0) << "," << (int) isLearned[i] << "]";     // (the seventh: 1 = set by what was learned)
+        }
+        c << "],\n  \"notes_x\": [";
+        for (size_t i = 0; i < notesX.size(); ++i)
+        {
+            c << (i ? "," : "") << "[";
+            for (size_t q = 0; q < 6; ++q) c << (q ? "," : "") << std::round (notesX[i][q] * 1000.0) / 1000.0;
+            c << "]";
         }
         c << "]\n}\n";
     }
@@ -279,7 +295,7 @@ int main (int argc, char** argv)
     j << "{\n  \"ok\": true, \"strength\": \"" << (natural ? "natural" : "strong") << "\",\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << (noRef ? 0.0 : r.durationSeconds())
       << ",\n  \"seconds_taken\": " << secs << ",\n  \"key\": \"" << esc (a.keyName()) << "\", \"tuning_cents\": " << a.tuningCents
       << ", \"octave_cents\": " << a.octaveCents << ", \"key_shift_cents\": " << a.keyShiftCents
-      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"pitch_tracker\": \"" << (usedRmvpe ? "rmvpe" : "own") << "\"" << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost
+      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"pitch_tracker\": \"" << (usedRmvpe ? "rmvpe" : "own") << "\"" << ", \"learned_notes\": " << learnedNotes.size() << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost
       << ",\n  \"notes\": { \"total\": " << a.notes.size();
     for (auto& kv : count) j << ", \"" << esc (kv.first) << "\": " << kv.second;
     j << " },\n  \"check\": { \"steady_stretches\": " << ck.steadyStretches << ", \"off_grid_stretches\": " << ck.falshStretches << ", \"off_grid_share\": " << ck.falshShare
