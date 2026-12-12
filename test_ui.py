@@ -40,8 +40,14 @@ try:
         chk(abs(t - d / 2) < 1.0, "seek to the middle (%.1f of %.1f)" % (t, d))
         if n: pg.click('#places div >> nth=0'); pg.wait_for_timeout(1200); chk(pg.evaluate("!document.getElementById('au').paused"), "clicking a place starts playback there")
         chk(pg.evaluate("!!curves && curves.vocal.length > 100 && curves.notes.length > 5") and pg.is_visible('#c_pitch'), "pitch lane has its curves")
-        cv = pg.locator('#c_pitch').bounding_box(); pg.evaluate("au().pause()"); pg.wait_for_timeout(200); w_0 = pg.evaluate("pitchWin()"); pg.mouse.click(cv['x'] + 44 + (cv['width'] - 44) * 0.75, cv['y'] + 50); pg.wait_for_timeout(300)
-        chk(pg.evaluate("au().currentTime") > 1.0, "a click in the pitch lane seeks")
+        # (QA 2026-12-12: the lane can be scrolled above the viewport after a place click - the click then hit nothing)
+        pg.evaluate("document.getElementById('c_pitch').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
+        cv = pg.locator('#c_pitch').bounding_box(); pg.evaluate("au().pause()"); pg.wait_for_timeout(200); w_0 = pg.evaluate("pitchWin()"); ct_0 = pg.evaluate("au().currentTime")
+        # (QA 2026-12-12: y+50 can land on a note there, which selects it instead of seeking - click an empty height)
+        cx_ = cv['x'] + 44 + (cv['width'] - 44) * 0.75
+        cy_ = next((cv['y'] + yy for yy in range(20, int(cv['height']) - 10, 6) if pg.evaluate("(a)=>hitSeg(a[0],a[1])===null", [cx_, cv['y'] + yy])), cv['y'] + 50)
+        pg.mouse.click(cx_, cy_); pg.wait_for_timeout(300)
+        chk(abs(pg.evaluate("au().currentTime") - ct_0) > 0.05, "a click in the pitch lane seeks")
         w_1 = pg.evaluate("pitchWin()"); pl = pg.evaluate("PM.left"); px_ = cv['x'] + pl + (w_1[2] - w_1[0]) / (w_1[1] - w_1[0]) * (cv['width'] - pl)
         chk(abs(w_1[0] - w_0[0]) < 1e-6 or w_0[0] == 0, "a click in the pitch lane leaves the window where it is (%.2f -> %.2f)" % (w_0[0], w_1[0]))
         chk(abs(px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)) < 2, "the playhead lands exactly under the click (%.1f px off)" % (px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)))
@@ -178,7 +184,9 @@ try:
             tc = pg.evaluate("(edit.cuts[%d]||[0])[0]" % ti)
             chk(pg.evaluate("!!edit.cuts[%d]" % ti), "a note can be cut into pieces")
             pg.evaluate("document.getElementById('c_pitch').scrollIntoView({block:'center'})"); settle(); pg.wait_for_timeout(200)
-            n4 = pg.evaluate("curves.notes[%d][4]" % ti); segt = (tc + pg.evaluate("curves.notes[%d][1]" % ti)) / 2
+            # (QA 2026-12-12: a cut piece is drawn - and hit - at its own line segC, not at the note's target n[4])
+            segt = (tc + pg.evaluate("curves.notes[%d][1]" % ti)) / 2
+            n4 = pg.evaluate("(a)=>{const b=segBounds(a[0]);for(let si=0;si<b.length-1;si++)if(a[1]>=b[si]&&a[1]<=b[si+1])return segC(a[0],b[si],b[si+1]);return curves.notes[a[0]][4]}", [ti, segt])
             q0 = px(n4, segt); pg.mouse.move(q0['x'], q0['y']); pg.mouse.down()
             chk(pg.evaluate("edit.drag && edit.drag.si!=null"), "pressing a piece grabs that piece, not the whole note")
             q1 = px(n4 + 200, segt); pg.mouse.move(q1['x'], q1['y'], steps=2); pg.mouse.up(); settle()

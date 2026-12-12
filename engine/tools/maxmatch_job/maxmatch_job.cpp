@@ -15,6 +15,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <map>
@@ -46,6 +47,7 @@ int main (int argc, char** argv)
     const bool noRef = refPath == "-";                       // reference "-": none - the vocal is cleaned by its own key       // --natural: without Follow (the singer's own way stays where it differs)
     for (int i = 4; i < argc; ++i) { const std::string x = argv[i]; if (x == "--timing") timing = true; else if (x == "--natural") natural = true; else if (x == "--refkey") refKey = true; }
     const auto t0 = std::chrono::steady_clock::now();
+    { std::error_code ec; std::filesystem::create_directories (dir, ec); }      // (QA 2026-12-12: a missing folder failed only after the whole job)
 
     Signal v, r;
     std::string err;
@@ -257,7 +259,7 @@ int main (int argc, char** argv)
     }
     const double secs = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
     std::ofstream j (dir + "/report.json");
-    j << "{\n  \"ok\": true, \"strength\": \"" << (natural ? "natural" : "strong") << "\",\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << r.durationSeconds()
+    j << "{\n  \"ok\": true, \"strength\": \"" << (natural ? "natural" : "strong") << "\",\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << (noRef ? 0.0 : r.durationSeconds())
       << ",\n  \"seconds_taken\": " << secs << ",\n  \"key\": \"" << esc (a.keyName()) << "\", \"tuning_cents\": " << a.tuningCents
       << ", \"octave_cents\": " << a.octaveCents << ", \"key_shift_cents\": " << a.keyShiftCents
       << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost

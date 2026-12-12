@@ -587,7 +587,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", ""))
         except ValueError:
             return self.send_json({"error": "length required"}, 411)
-        if n <= 0 or n > MAX_MB * 1024 * 1024:
+        if n <= 0:
+            return self.send_json({"error": "the file is empty"}, 400)
+        if n > MAX_MB * 1024 * 1024:
             drain = min(n, 4 * 1024 * 1024)        # read a little of the body (capped) so the client can receive the 413, not a reset
             while drain > 0:
                 b = self.rfile.read(min(1 << 20, drain))

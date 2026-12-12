@@ -2520,7 +2520,10 @@ namespace maxdsp::vocal
             std::vector<double> ki { 0.0 }, ko { 0.0 };
             for (auto& an : anchors) { ki.push_back (an.from); ko.push_back (an.to); }
             ki.push_back ((double) len / sr); ko.push_back ((double) len / sr);
-            const bool pureSoloist = true;      // test: Max Studio's Soloist exactly (even speed, search every piece)
+            // (2026-12-12 06:16, independent check of the Soloist-only version: better in vowels, worse in consonants -
+            // 49 of 108 consonants got a join and 18 changed length by 5 ms or more.) The time is again taken from the
+            // vowels (speed 1 inside a consonant's noise and at a voicing edge); inside a steady vowel the Soloist way.
+            const bool pureSoloist = false;
             const double hop = ! pureSoloist && track && track->frames.size() > 2 ? track->hopSeconds : 0.0;
             auto weightAt = [&] (double t)
             {
@@ -2594,7 +2597,9 @@ namespace maxdsp::vocal
                 // wherever the drift passed 4 ms, ~12 per second, also right on a note start / consonant, where two grains
                 // overlap with the attack at two places: a broadband bar. A jump is now made only inside the steady part of
                 // a vowel; near a voicing edge, in a consonant or across an attack the input plays on, up to 25 ms behind.)
-                long tol = (long) std::lround (sr * 0.004);
+                // inside a steady vowel: Soloist - a small search every piece (tol -1); anywhere else the input plays on,
+                // untouched, until it is 25 ms behind
+                long tol = -1;
                 if (track && track->frames.size() > 2 && std::abs (is - natural) < (long) std::lround (sr * 0.025))
                 {
                     const double th = track->hopSeconds;
@@ -2608,7 +2613,6 @@ namespace maxdsp::vocal
                     }
                     if (! steady) tol = (long) std::lround (sr * 0.025);
                 }
-                tol = -1;                                              // (user, 2026-12-12 05:33: "without making the wave jump") as Soloist: a small search every piece, never a held-then-jump
                 if (std::abs (is - natural) <= tol) is = natural;
                 else
                 {

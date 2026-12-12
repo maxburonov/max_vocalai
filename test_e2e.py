@@ -87,7 +87,7 @@ try:
     rp = st.get("report") or {}
     ok(st.get("status") == "done" and rp.get("timing") is True and rp.get("strength") == "natural" and rp.get("to_reference_key") is True, "options natural + timing + refkey reach the worker (%s)" % st.get("error"))
     c, _ = jcall("PUT", "%s/api/job/%s/upload/vocal?name=a.txt" % (base, j2id), b"hello"); ok(c == 415, "unsupported type refused")
-    c, _ = jcall("PUT", "%s/api/job/%s/upload/vocal?name=a.wav" % (base, j2id), b""); ok(c in (411, 413), "empty upload refused")
+    c, _ = jcall("PUT", "%s/api/job/%s/upload/vocal?name=a.wav" % (base, j2id), b""); ok(c in (400, 411), "empty upload refused (400: the file is empty)")
     # not audio with a .wav name
     open(tmp + "/bad.wav", "wb").write(b"this is not audio" * 100)
     jid3, j3 = run_pair(base, tmp + "/bad.wav", R); ok(j3.get("status") == "error" and j3.get("error"), "garbage file -> clear error: %s" % j3.get("error"))
