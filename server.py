@@ -8,6 +8,7 @@ offers the tuned file + the places to listen to.   Standard library only.   Run:
 Settings by environment:  MM_PORT (8765)  MM_HOST (127.0.0.1)  MM_DATA (./data)  MM_WORKER (path of maxmatch_job)
                           MM_MAX_MB (300 per file)  MM_MAX_SECONDS (600 per file)  MM_KEEP_HOURS (24: jobs and files are deleted after that)
 """
+from urllib.parse import quote
 import http.server, json, os, queue, re, shutil, socketserver, subprocess, sys, threading, time, uuid, wave
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -229,6 +230,7 @@ def learn_record(job, body):
                 continue
             cases[key] = {"x": x, "rule": rule, "k": k, "t": int(time.time())}
         learn_save(cases)
+        return len(cases)
 
 
 def learn_write(job):
@@ -516,7 +518,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             name = m.group(2)
             if not job or name not in SERVED or not os.path.isfile(os.path.join(job_dir(job["id"]), name)):
                 return self.send_json({"error": "not found"}, 404)
-            return self.send_file(os.path.join(job_dir(job["id"]), name), name)
+            dl = None
+            if "dl=1" in (self.path.split("?", 1)[1] if "?" in self.path else "") and name.endswith(".wav"):
+                stem = os.path.splitext(job.get("name") or "")[0].strip() or "vocal"      # (QA 2026-12-14: was always "tuned.wav")
+                dl = stem + "_" + name
+            return self.send_file(os.path.join(job_dir(job["id"]), name), name, dl)
         m = re.match(r"^/api/job/([0-9a-f]{32})/edit/open$", path)
         if m:
             job = self.job_from_path(m.group(1))
@@ -537,7 +543,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send_json({"worker": bool(WORKER), "dyn": bool(DYN_WORKER), "double": bool(DOUBLE_WORKER), "max_mb": MAX_MB, "max_seconds": MAX_SECONDS, "keep_hours": KEEP_HOURS})
         self.send_json({"error": "not found"}, 404)
 
-    def send_file(self, p, name):
+    def send_file(self, p, name, dl=None):
         size = os.path.getsize(p)
         ctype = {"wav": "audio/wav", "json": "application/json"}.get(name.rsplit(".", 1)[-1], "application/octet-stream")
         start, end, code = 0, size - 1, 200
@@ -562,6 +568,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not name.endswith(".wav"):                      # (the .wav itself as before: a media element seeks through ranges)
             self.send_header("Cache-Control", "no-store")
         self.send_header("Accept-Ranges", "bytes")
+        if dl:
+            ascii_name = re.sub(r"[^A-Za-z0-9 ._-]", "_", dl)
+            self.send_header("Content-Disposition", "attachment; filename=\"%s\"; filename*=UTF-8''%s" % (ascii_name, quote(dl)))
         self.send_header("Content-Length", str(end - start + 1))
         if code == 206:
             self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
@@ -674,7 +683,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             reply, code = editor_command(job, line)
             if code == 200 and isinstance(reply, dict) and reply.get("ok"):
                 try:
-                    learn_record(job, body)
+                    n = learn_record(job, body)
+                    if n is not None:
+                        reply = dict(reply, learn_cases=n)       # shown under the editor: what is kept as a lesson
                 except Exception:
                     pass        # learning never breaks an edit
             return self.send_json(reply, code)

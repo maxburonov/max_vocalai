@@ -57,6 +57,15 @@ try:
         pg.evaluate("(t)=>{au().currentTime=t}", pw0[1] + 0.05); pg.wait_for_timeout(150); pw2 = pg.evaluate("pitchWin()")
         chk(pw2[0] > pw0[0] + (pw0[1] - pw0[0]) * 0.9 and pw2[2] - pw2[0] < (pw2[1] - pw2[0]) * 0.1, "at the right edge it turns to the next page (%.2f -> %.2f)" % (pw0[0], pw2[0]))
         pg.evaluate("(t)=>{au().currentTime=t}", pw0[2])
+        # keys (2026-12-14): B switches Before/After, Shift+N = next place looped; download named after the song
+        pl0 = pg.evaluate("place"); pg.keyboard.press("b"); pg.wait_for_timeout(150)
+        chk(pg.evaluate("place") != pl0, "B switches Before/After (%s -> %s)" % (pl0, pg.evaluate("place")))
+        pg.keyboard.press("b"); pg.wait_for_timeout(150)
+        if pg.evaluate("((report&&report.places_to_listen)||[]).length"):
+            pg.keyboard.press("Shift+N"); pg.wait_for_timeout(250)
+            chk(pg.evaluate("!!edit.loop"), "Shift+N jumps to the next place and loops it")
+            pg.evaluate("edit.loop=null;au().pause()")
+        chk(pg.evaluate("$('dl').getAttribute('download')").endswith("_tuned.wav") and pg.evaluate("$('dl').getAttribute('download')") != "_tuned.wav", "the download is named after the song (%s)" % pg.evaluate("$('dl').getAttribute('download')"))
         chk(abs(px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)) < 2, "the playhead lands exactly under the click (%.1f px off)" % (px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)))
 
         # --- the hand editor: open it (analyses once, ~a minute), drag a note, undo ---
