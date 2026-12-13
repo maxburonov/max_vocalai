@@ -176,9 +176,40 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 .hintb{padding:9px 16px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
 
 .lane3.wvl{height:380px;border-top:1px solid var(--line);cursor:pointer}
+.nodbl .f-dbl{display:none!important}
+.modes{display:flex;gap:10px;padding:14px 14px 4px}.modes button{flex:1;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--txt);cursor:pointer;font:600 14px -apple-system,Segoe UI,sans-serif}
+.modes button small{display:block;color:var(--dim);font-weight:400;font-size:12px;margin-top:2px}.modes button.on{border-color:var(--a);background:rgba(0,224,164,.08)}
+.fchk{display:block;font:500 12px var(--mono);margin-top:4px}.fchk.ok{color:var(--a)}.fchk.bad{color:#ff4d8d}
+.helpv{margin:4px 14px 10px;border:1px dashed rgba(123,92,255,.5);background:rgba(123,92,255,.08);border-radius:10px;padding:9px 12px;color:#cfc5ff;font-size:13px;cursor:pointer}.helpv ol{margin:8px 0 2px 18px;color:var(--txt)}.helpv ol li{margin:3px 0}
+.steps{display:flex;flex-direction:column;gap:7px;margin:14px 0 4px}.steps div{display:flex;align-items:center;gap:10px;color:var(--dim)}.steps i{width:20px;height:20px;border-radius:50%;border:1.5px solid #3a4152;display:inline-flex;align-items:center;justify-content:center;font:700 11px var(--mono);font-style:normal}
+.steps .dn{color:var(--txt)}.steps .dn i{background:var(--a);border-color:var(--a);color:#03140e}.steps .cur{color:var(--a)}.steps .cur i{border-color:var(--a)}.eta{color:var(--faint);font-size:12.5px;margin-top:8px}
+.hero6{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.3fr) minmax(260px,1fr);gap:14px;margin-bottom:14px}.hero6 .panel{margin:0}
+.sc6{padding:16px 18px}.k6{font:600 10.5px var(--mono);letter-spacing:1.4px;color:var(--dim);text-transform:uppercase}.big6{line-height:1;margin:6px 0 2px}.big6 b{font:800 54px -apple-system,Segoe UI,sans-serif;color:var(--a)}.big6 span{font:700 22px -apple-system,sans-serif;color:var(--a)}
+.dim6{color:var(--dim);font-size:13px}.chips6{display:flex;gap:8px;margin-top:12px}.chips6 div{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2)}.chips6 b{display:block;font:700 19px var(--mono)}.chips6 span{font-size:11.5px;color:var(--dim)}.chips6 .lrn b{color:#22d3ee}
+.more6{margin-top:10px;color:var(--faint);font-size:12.5px;cursor:pointer}.more6:hover{color:var(--dim)}
+.pl6 .places{max-height:232px}.pl6 .places div{align-items:center}.pl6 .places .pp6{width:28px;height:28px;border-radius:50%;border:1px solid #3a4152;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none;color:var(--txt)}
+.pl6 .places .ck6{margin-left:auto;width:22px;height:22px;border-radius:6px;border:1px solid #3a4152;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:transparent;flex:none}.pl6 .places .ck6.on{background:var(--a);border-color:var(--a);color:#03140e}
+.pbn{padding:8px 14px;color:var(--faint);font-size:12px;border-top:1px solid var(--line)}
+.ac6{padding:14px;display:flex;flex-direction:column;gap:9px}.ac6 .dl{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:0}.ac6 .dl small{font:500 11.5px var(--mono);opacity:.75;margin-top:2px}
+.ac6 .btn3{height:auto;min-height:44px;justify-content:center;flex-direction:column;gap:1px;padding:8px 14px}.ac6 .btn3 small{font-weight:400;font-size:11.5px;opacity:.8}.row6{display:flex;gap:8px}.row6 .btn3{flex:1}
+@media(max-width:1100px){.hero6{grid-template-columns:1fr 1fr}.ac6{grid-column:1/-1}}
+@media(max-width:700px){.hero6{grid-template-columns:1fr}}
+#p_pitch>.ph{flex-wrap:wrap;gap:8px;align-items:center}#p_pitch>.ph>span:first-child{order:2;width:100%;justify-content:flex-end}#p_pitch>.ph>.etb{order:1;flex-wrap:wrap}
+.pre6{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.pre6 button{flex:1;min-width:90px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);cursor:pointer;font:600 13px -apple-system,Segoe UI,sans-serif}.pre6 button.on{border-color:var(--v);background:rgba(123,92,255,.14);color:#cfc5ff}
+.pc-only{display:none}
+@media(max-width:700px){
+ .top{flex-wrap:wrap;gap:8px;padding:8px 12px;height:auto;min-height:48px}.top .nav a{margin-right:12px;font-size:13px}.top .lang button{padding:4px 8px}
+ #p_pitch>.ph>.etb,#e_bar,.hintb{display:none!important}#p_pitch .pc-only{display:block;padding:10px 14px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line)}
+ #p_pitch>.ph>span:first-child{justify-content:flex-start}
+ .ac6{position:sticky;bottom:0;z-index:5;background:var(--panel);box-shadow:0 -10px 24px rgba(0,0,0,.45)}.ac6 .row6,#b_all small{display:none}
+ .big6 b{font-size:46px}.modes{flex-direction:column}
+}
+.cmp6{display:flex;gap:12px;align-items:stretch;margin:6px 0 22px;flex-wrap:wrap}.cmp6>div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);min-width:190px}.cmp6 small{display:block;color:var(--dim);font-size:12px}.cmp6 b{display:block;font:800 22px -apple-system,Segoe UI,sans-serif}.cmp6 span{color:var(--dim);font-size:12px}.cmp6 .mm{border-color:var(--a)}.cmp6 .mm b{color:var(--a)}.cmp6 .btn3{align-self:center}
+.solo #d_reference,.solo .ref-only{display:none!important}
+
 </style>
 </head>
-<body>
+<body class="nodbl">
 <div class="top">
  <a class="logo" href="#/"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M3 16h4l2-7 3 14 3-18 3 16 2-8 2 3h7" stroke="#00e0a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span>MAX <i>MATCH</i></span></a>
  <div class="nav"><a href="#/" data-r="home" data-t="nav_home"></a><a href="#/projects" data-r="projects" data-t="nav_proj"></a></div>
@@ -193,24 +224,37 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 
 <div id="s_up" class="panel">
   <div class="ph"><span data-t="tracks"></span><span>48 kHz</span></div>
+  <div class="modes"><button id="md_solo" onclick="setMode('solo')"><span data-t="md_solo"></span><small data-t="md_solo_s"></small></button><button id="md_ref" onclick="setMode('ref')"><span data-t="md_ref"></span><small data-t="md_ref_s"></small></button></div>
   <div class="trk" id="d_vocal" style="--c:var(--b)" onclick="pick('vocal')"><div class="hd"><b data-t="mine"></b><small data-t="mine_s"></small></div><div class="lane" id="n_vocal" data-t="drop"></div></div>
+  <div class="helpv" onclick="this.classList.toggle('open');$('hv_steps').classList.toggle('hide')"><b data-t="hv_t"></b> <span data-t="hv_s"></span><ol id="hv_steps" class="hide"><li data-t="hv1"></li><li data-t="hv2"></li><li data-t="hv3"></li></ol></div>
   <div class="trk" id="d_reference" style="--c:var(--a)" onclick="pick('reference')"><div class="hd"><b data-t="orig"></b><small data-t="orig_s"></small></div><div class="lane" id="n_reference" data-t="drop"></div></div>
   <input type="file" id="f_vocal" class="hide" accept=".wav,.mp3,.m4a,.aac,.flac,.aif,.aiff,.ogg,audio/*">
   <input type="file" id="f_reference" class="hide" accept=".wav,.mp3,.m4a,.aac,.flac,.aif,.aiff,.ogg,audio/*">
   <div class="go"><button class="main" id="go" onclick="start()" data-t="go" disabled></button>
    <div class="ab" style="margin-left:0" id="str"><button id="st_strong" class="on" onclick="setStr('strong')" data-t="strong"></button><button id="st_natural" onclick="setStr('natural')" data-t="natural"></button></div><label class="opt"><input type="checkbox" id="o_timing"><span data-t="o_timing"></span></label>
-   <label class="opt"><input type="checkbox" id="o_refkey"><span data-t="o_refkey"></span></label></div>
+   <label class="opt ref-only"><input type="checkbox" id="o_refkey"><span data-t="o_refkey"></span></label></div>
   <div class="pb note" style="border-top:1px solid var(--line);padding:10px 14px"><span data-t="limits"></span> <span data-t="noref"></span></div>
 </div>
 
 <div id="s_work" class="panel hide"><div class="ph"><span id="w_title"></span></div><div class="pb">
   <div class="bar"><i id="w_bar"></i></div>
-  <div class="msg" id="w_msg"></div></div>
+  <div class="msg" id="w_msg"></div>
+  <div class="steps" id="w_steps"></div>
+  <div class="eta" id="w_eta"></div></div>
 </div>
 
 <div id="s_err" class="panel hide"><div class="pb"><div class="err" id="e_txt"></div><br><button class="again" onclick="again()" data-t="again"></button></div></div>
 
 <div id="s_res" class="hide">
+<div class="hero6">
+  <div class="panel sc6"><div class="k6" data-t="res_cap"></div><div class="big6"><b id="r_after">–</b><span>%</span></div><div class="dim6" id="r_before"></div>
+   <div class="chips6"><div><b id="r_tuned">0</b><span data-t="tuned"></span></div><div><b id="r_kept">0</b><span data-t="ch_kept"></span></div><div class="lrn"><b id="r_learned">0</b><span data-t="ch_learned"></span></div></div>
+   <div class="more6" onclick="$('p_stats').classList.toggle('hide')">▸ <span data-t="details"></span> <span id="r_more"></span></div></div>
+  <div class="panel pl6"><div class="ph"><span data-t="places"></span><span id="pl_n"></span></div><div class="places" id="places"></div><div class="pbn" id="pl_cnt"></div></div>
+  <div class="panel ac6"><a class="dl" id="dl"><span data-t="dl"></span><small id="dl_name"></small></a>
+   <button class="btn3 vio" onclick="runAll()" id="b_all"><span data-t="all"></span><small data-t="all_s"></small></button>
+   <div class="row6"><button class="btn3" onclick="goNext('dyn','tuned',job)" data-t="n_dyn"></button><button class="f-dbl btn3" onclick="goNext('double','tuned',job)" data-t="n_dbl"></button><button class="btn3" onclick="again()" data-t="again"></button></div></div>
+</div>
   <div class="panel">
     <div class="tp">
       <button class="play" id="pp" onclick="toggle()">&#9654;</button>
@@ -225,20 +269,16 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
       <div id="head"></div>
     </div>
     <audio id="au" preload="auto"></audio><audio id="au2" preload="auto"></audio><input type="file" id="f_minus" class="hide" accept="audio/*,.wav,.mp3,.m4a,.flac">
-    <div class="acts"><a class="dl" id="dl" data-t="dl"></a><button class="again" style="border-color:rgba(123,92,255,.6);color:#cfc5ff" onclick="goNext('dyn','tuned',job)" data-t="n_dyn"></button><button class="again" style="border-color:rgba(61,139,255,.6);color:#a9ccff" onclick="goNext('double','tuned',job)" data-t="n_dbl"></button><button class="again" onclick="again()" data-t="again"></button></div>
   </div>
   <div class="panel" id="p_pitch">
-    <div class="ph"><span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span data-t="pitch"></span><span class="lg"><i style="background:#8a7de2;height:9px;border-radius:3px"></i><span data-t="tunednote"></span><i style="background:#b0709f;height:9px;border-radius:3px"></i><span data-t="kept"></span><i style="background:#6a6886;height:9px;border-radius:3px"></i><span data-t="assung"></span><i style="background:#fff"></i><span data-t="pitchline"></span></span></span><span class="etb" id="tools"><button data-tool="pitch" class="on" onclick="setTool('pitch')"><kbd>1</kbd><span data-t="t_pitch"></span></button><button data-tool="vibrato" onclick="setTool('vibrato')"><kbd>2</kbd><span data-t="vibrato"></span></button><button data-tool="drift" onclick="setTool('drift')"><kbd>3</kbd><span data-t="drift"></span></button><button data-tool="gain" onclick="setTool('gain')"><kbd>4</kbd><span data-t="ovoz"></span></button><button data-tool="formant" onclick="setTool('formant')"><kbd>5</kbd><span data-t="tembr"></span></button><button data-tool="cut" onclick="setTool('cut')"><kbd>6</kbd><span data-t="cut"></span></button><i class="tsep"></i><button onclick="editCentre()" id="b_centre"><kbd>C</kbd><span data-t="centre"></span></button><label class="kuch"><span data-t="strength"></span><input type="range" id="k_str" min="10" max="100" step="10" value="100" oninput="edit.strength=+this.value;$('k_strv').textContent=this.value+'%'"><b id="k_strv">100%</b></label><button onclick="editOwn()" id="b_own" data-tt="own_tt"><kbd>R</kbd><span data-t="own"></span></button><button onclick="editLoop()" id="b_loop"><kbd>L</kbd><span data-t="loop"></span></button><button onclick="nextPlace()"><kbd>N</kbd><span data-t="nextplace"></span></button><i class="tsep"></i><button onclick="editUndo()" data-t="undo"></button><button onclick="editReset()" data-t="resetall"></button><button onclick="fwOpen()" id="b_fw" class="fwopen"><kbd>E</kbd><span data-t="fwopen"></span></button></span></div>
+    <div class="ph"><span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span data-t="pitch"></span><span class="lg"><i style="background:#8a7de2;height:9px;border-radius:3px"></i><span data-t="tunednote"></span><i style="background:#b0709f;height:9px;border-radius:3px"></i><span data-t="kept"></span><i style="background:#6a6886;height:9px;border-radius:3px"></i><span data-t="assung"></span><i style="background:none;border:2px solid #22d3ee;height:9px;border-radius:3px"></i><span data-t="ch_learned"></span><i style="background:#fff"></i><span data-t="pitchline"></span></span></span><span class="etb" id="tools"><button data-tool="pitch" class="on" onclick="setTool('pitch')"><kbd>1</kbd><span data-t="t_pitch"></span></button><button data-tool="vibrato" onclick="setTool('vibrato')"><kbd>2</kbd><span data-t="vibrato"></span></button><button data-tool="drift" onclick="setTool('drift')"><kbd>3</kbd><span data-t="drift"></span></button><button data-tool="gain" onclick="setTool('gain')"><kbd>4</kbd><span data-t="ovoz"></span></button><button data-tool="formant" onclick="setTool('formant')"><kbd>5</kbd><span data-t="tembr"></span></button><button data-tool="cut" onclick="setTool('cut')"><kbd>6</kbd><span data-t="cut"></span></button><i class="tsep"></i><button onclick="editCentre()" id="b_centre"><kbd>C</kbd><span data-t="centre"></span></button><label class="kuch"><span data-t="strength"></span><input type="range" id="k_str" min="10" max="100" step="10" value="100" oninput="edit.strength=+this.value;$('k_strv').textContent=this.value+'%'"><b id="k_strv">100%</b></label><button onclick="editOwn()" id="b_own" data-tt="own_tt"><kbd>R</kbd><span data-t="own"></span></button><button onclick="editLoop()" id="b_loop"><kbd>L</kbd><span data-t="loop"></span></button><button onclick="nextPlace()"><kbd>N</kbd><span data-t="nextplace"></span></button><i class="tsep"></i><button onclick="editUndo()" data-t="undo"></button><button onclick="editRedo()" data-t="redo"></button><button onclick="editReset()" data-t="resetall"></button><button onclick="fwOpen()" id="b_fw" class="fwopen"><kbd>E</kbd><span data-t="fwopen"></span></button></span></div>
     <div id="e_bar"><span id="e_sel"></span><span id="e_stat"></span></div>
+    <div class="pc-only" data-t="edit_pc"></div>
     <canvas id="c_pitch" style="display:block;width:100%;height:clamp(260px,46vh,520px);cursor:pointer;background:#090b0e"></canvas>
   </div>
-  <div class="panel">
+  <div class="panel hide" id="p_stats">
     <div class="ph"><span data-t="found"></span></div>
     <div class="meters" id="stats"></div>
-  </div>
-  <div class="panel">
-    <div class="ph"><span data-t="places"></span></div>
-    <div class="places" id="places"></div>
     <div class="pb note" data-t="places_note" style="border-top:1px solid var(--line)"></div>
   </div>
 </div>
@@ -249,13 +289,15 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
  <div class="hero"><div><div class="cap" data-t="h_cap"></div><h1 data-t="h_h1"></h1><p data-t="h_sub"></p>
   <div class="chips"><span class="chip"><i></i><span data-t="c1"></span></span><span class="chip"><i></i><span data-t="c2"></span></span><span class="chip"><i></i><span data-t="c3"></span></span></div></div>
   <div class="demo"><canvas id="h_demo"></canvas></div></div>
+ <div class="cmp6"><div><small data-t="cmp_studio"></small><b id="c_studio"></b><span data-t="cmp_2d"></span></div><div class="mm"><small>Max Match</small><b id="c_price"></b><span data-t="cmp_1m"></span></div>
+  <button class="btn3 pri hide" id="b_demo" onclick="demoPlay()"><span data-t="demo_b"></span></button><audio id="au_demo" preload="none"></audio></div>
  <div class="lab"><div class="n">1</div><h2 data-t="home_tools"></h2></div>
  <div class="tools3">
   <a class="tool" href="#/tune" style="--c:var(--a)"><div class="tn">1</div><h3 data-t="tl1"></h3><p data-t="tl1d"></p><span class="go2" data-t="open"></span></a>
   <a class="tool" href="#/dyn" style="--c:var(--v)"><div class="tn">2</div><h3 data-t="tl2"></h3><p data-t="tl2d"></p><span class="go2" data-t="open"></span></a>
-  <a class="tool" href="#/double" style="--c:var(--b)"><div class="tn">3</div><h3 data-t="tl3"></h3><p data-t="tl3d"></p><span class="go2" data-t="open"></span></a>
+  <a class="tool f-dbl" href="#/double" style="--c:var(--b)"><div class="tn">3</div><h3 data-t="tl3"></h3><p data-t="tl3d"></p><span class="go2" data-t="open"></span></a>
  </div>
- <div class="flow"><span data-t="flow"></span> <b data-t="c_raw"></b><s>→</s><b data-t="c_tune"></b><s>→</s><b data-t="c_dyn"></b><s>→</s><b data-t="c_dbl"></b></div>
+ <div class="flow"><span data-t="flow"></span> <b data-t="c_raw"></b><s>→</s><b data-t="c_tune"></b><s>→</s><b data-t="c_dyn"></b><s class="f-dbl">→</s><b class="f-dbl" data-t="c_dbl"></b></div>
  <div class="lab"><div class="n">2</div><h2 data-t="home_proj"></h2></div>
  <div class="hist" id="h_hist"></div>
 </div>
@@ -276,8 +318,8 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 </div>
 <script>
 const T={
-uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang: o'zingizniki va original. Ovozingiz originalga moslab tuzatiladi.",
- pitch:"Pitch (notalar chizig'i)",voice:"Ovoz",minus:"Minus",minus_s:"faqat tinglash uchun",addminus:"+ Minus (fonogramma) qo'shish: ovoz bilan birga eshitasiz",strong:"Originalga yaqin",natural:"Tabiiyroq",o_timing:"Ritmni ham to'g'rilash (sinovda)",o_refkey:"Original tonalligiga ko'chirish",noref:"Original bo'lmasa ham bo'ladi: ovoz qo'shiq tonalligi bo'yicha tozalanadi.",shift:"Tonallik farqi",semi:"yarim ton",mode:"Rejim",m_noref:"originalsiz",m_timing:"ritm",m_learned:"o'rganilganidan tuzatildi",expired:"Bu ish topilmadi yoki muddati o'tgan (fayllar 24 soat saqlanadi). Qaytadan yuklang.",learn_kept:"Tuzatishingiz dars sifatida saqlandi (jami: %n). 3 ta o'xshash tuzatishdan keyin dvijok buni o'zi qiladi.",tracks:"Treklar",drop:"Faylni shu yerga tashlang yoki bosing",
+uz:{h1:"Ovozni tozalash",sub:"Vokalingizni tashlang — 1 daqiqada notalar joyiga tushadi. Xohlasangiz original vokal ham qo'shing: ovozingiz uning notalariga moslanadi.",
+ pitch:"Pitch (notalar chizig'i)",voice:"Ovoz",minus:"Minus",minus_s:"faqat tinglash uchun",addminus:"+ Minus (fonogramma) qo'shish: ovoz bilan birga eshitasiz",strong:"Originalga yaqin",natural:"Tabiiyroq",o_timing:"Ritmni ham to'g'rilash (sinovda)",o_refkey:"Original tonalligiga ko'chirish",noref:"Original bo'lmasa ham bo'ladi: ovoz qo'shiq tonalligi bo'yicha tozalanadi.",shift:"Tonallik farqi",semi:"yarim ton",mode:"Rejim",m_noref:"originalsiz",m_timing:"ritm",m_learned:"o'rganilganidan tuzatildi",r_key:"nota tonallikka moslandi · %s",cmp_studio:"Studiyada",cmp_2d:"1–2 kun",cmp_1m:"1 daqiqa",som:"so'm",beta_free:"Beta: bepul",demo_b:"▶ 10 soniyalik namuna: oldin / keyin",demo_after:"■ Keyin — bosing: oldin",demo_before:"■ Oldin — bosing: keyin",edit_pc:"Notalarni qo'lda tahrirlash kompyuterda qulayroq. Telefonda tinglang va yuklab oling.",pre_wed:"To'y — kuchli",pre_pop:"Estrada — tabiiy",pre_soft:"Yumshoq",sel_learned:"oldingi tuzatishlaringizdan o'rganildi (o'zgartirish: torting yoki R)",redo:"Qayta qilish",res_cap:"Natija",r_was:"notalar originalga mos (oldin %s %)",ch_kept:"o'zidek",ch_learned:"o'rgangan",details:"batafsil",pl_done:"%a / %b tekshirildi",all:"✦ Hammasini bajarish",all_s:"tozalash + dinamika",ws1:"Fayllar tayyorlanyapti",ws2:"Ovoz tinglanyapti",ws3:"Notalar topilyapti",ws4:"Tozalanyapti",ws5:"Sifat tekshiruvi",w_left:"taxminan %s soniya qoldi",w_close:"Sahifani yopsangiz ham bo'ladi — natija «Loyihalarim»da turadi",md_solo:"Faqat mening ovozim",md_solo_s:"tonallikka moslab tozalanadi · tavsiya",md_ref:"Original vokal bilan",md_ref_s:"original qo'shiqchining notalariga moslanadi",hv_t:"Akapellangiz yo'qmi?",hv_s:"Ovozni qanday olish — 3 qadam",hv1:"Ovozingizni yozgan studiya yoki aranjirovkachidan vokal trekni alohida (musiqasiz) so'rang.",hv2:"Agar faqat tayyor qo'shiq bo'lsa, uni ovoz ajratuvchi dastur bilan vokal va minusga ajrating.",hv3:"Vokalni WAV qilib yuklang: musiqasiz, reverbsiz, imkon bo'lsa 48 kHz.",fc_ok:"mos",fc_short:"juda qisqa (kamida 3 soniya)",fc_long:"juda uzun (10 daqiqagacha)",fc_bad:"bu faylni o'qib bo'lmadi",expired:"Bu ish topilmadi yoki muddati o'tgan (fayllar 24 soat saqlanadi). Qaytadan yuklang.",learn_kept:"Tuzatishingiz dars sifatida saqlandi (jami: %n). 3 ta o'xshash tuzatishdan keyin dvijok buni o'zi qiladi.",tracks:"Treklar",drop:"Faylni shu yerga tashlang yoki bosing",
  mine:"Mening ovozim",mine_s:"ajratilgan vokal, musiqasiz",orig:"Original vokal",orig_s:"reference, ajratilgan vokal",go:"Boshlash",
  limits:"wav, mp3, m4a, flac. Har fayl 10 daqiqagacha. Fayllar 24 soatdan keyin o'chiriladi.",
  working:"Ishlanyapti",st_converting:"Fayllar tayyorlanyapti",st_waiting:"Navbatda",st_analysing:"Ovozlar tahlil qilinyapti",st_rendering:"Ovoz tuzatilyapti",
@@ -286,8 +328,8 @@ uz:{h1:"Ovozni original bo'yicha tozalash",sub:"Ikkita ajratilgan vokal yuklang:
  acc:"Originalga yaqinlik",key:"Kalit",notes:"Nota",tuned:"Tuzatildi",kept:"O'zicha qoldi",tunednote:"Tuzatilgan nota",pitchline:"Pitch",assung:"Tegilmadi",sung:"Tegilmay qoldi",harmony:"Harmoniya","in tune":"Toza edi","no reference":"Originalda yo'q",
  off_grid:"nota qatordan chiqqan",crackle:"chirsillash",robot:"o'tishni tinglang",none:"Xavotirli joy topilmadi.",took:"Vaqt",sec:"son.",
  upfail:"Yuklashda xato: ",net:"Aloqa xatosi",t_pitch:"Pitch",drift:"Dreyf",rendering:"Qayta ishlanmoqda…",cuthint2:"Kesildi: bo'laklarni alohida torting",edit:"✎ Tahrirlash",keep_toggle:"O'zicha / Tort",undo:"Qaytarish",resetall:"Tiklash",note_i:"Nota",vibrato:"Vibrato",tembr:"Tembr",ovoz:"Ovoz",cut:"Kesish",clearnote:"Tozalash",cutpick:"Avval notani belgilang.",cuthint:"Notaning kesiladigan joyiga bosing.",editprep:"Tahrirlagich tayyorlanmoqda… (bir oz kuting)",edithint:"Notani torting · bo'sh joyda sudrash — bir nechtasini tanlash · Shift+bosish — qo'shish · ↑↓ yarim ton (Shift 10 c) · ←→ nota · C markazga · R asliga qaytarib tozalash · S kesish · L aylantirish · N keyingi joy · 2× markazga · Delete avtomatik",centre:"Markazga",own_tt:"Tanlangan notalar ovozdagidek qaytadi, faqat o'rtasi o'z yarim toniga qo'yiladi (R)",own:"Asliga qaytarish",nota_s:"nota",fwopen:"To'liq oynada",fwback:"Natija",dlshort:"↓ Yuklab olish",strength:"Kuch",loop:"Aylantirish",nextplace:"Keyingi joy",nsel:" nota tanlandi",selfirst:"Avval notalarni tanlang (Ctrl+A — hammasi)."},
-ru:{h1:"Очистка голоса по оригиналу",sub:"Загрузите два выделенных вокала: свой и оригинальный. Ваш голос будет подстроен под оригинал.",
- pitch:"Питч (линия нот)",voice:"Голос",minus:"Минус",minus_s:"только для прослушивания",addminus:"+ Добавить минус (фонограмму): слушать вместе с голосом",strong:"Ближе к оригиналу",natural:"Естественнее",o_timing:"Исправить и ритм (тест)",o_refkey:"Перенести в тональность оригинала",noref:"Можно и без оригинала: голос очищается по тональности песни.",shift:"Разница тональности",semi:"полутон.",mode:"Режим",m_noref:"без оригинала",m_timing:"ритм",m_learned:"исправлено по выученному",expired:"Задание не найдено или устарело (файлы хранятся 24 часа). Загрузите заново.",learn_kept:"Ваша правка сохранена как урок (всего: %n). После 3 похожих правок движок будет делать так сам.",tracks:"Дорожки",drop:"Перетащите файл сюда или нажмите",
+ru:{h1:"Очистка голоса",sub:"Загрузите вокал — за минуту ноты встанут на место. Можно добавить оригинальный вокал: голос подстроится под его ноты.",
+ pitch:"Питч (линия нот)",voice:"Голос",minus:"Минус",minus_s:"только для прослушивания",addminus:"+ Добавить минус (фонограмму): слушать вместе с голосом",strong:"Ближе к оригиналу",natural:"Естественнее",o_timing:"Исправить и ритм (тест)",o_refkey:"Перенести в тональность оригинала",noref:"Можно и без оригинала: голос очищается по тональности песни.",shift:"Разница тональности",semi:"полутон.",mode:"Режим",m_noref:"без оригинала",m_timing:"ритм",m_learned:"исправлено по выученному",r_key:"нот подстроено к тональности · %s",cmp_studio:"В студии",cmp_2d:"1–2 дня",cmp_1m:"1 минута",som:"сум",beta_free:"Бета: бесплатно",demo_b:"▶ Пример 10 секунд: до / после",demo_after:"■ После — нажмите: до",demo_before:"■ До — нажмите: после",edit_pc:"Править ноты вручную удобнее на компьютере. На телефоне — слушайте и скачивайте.",pre_wed:"Свадьба — плотно",pre_pop:"Эстрада — естественно",pre_soft:"Мягко",sel_learned:"выучено по вашим прошлым правкам (изменить: перетащите или R)",redo:"Повторить",res_cap:"Результат",r_was:"нот совпадает с оригиналом (было %s %)",ch_kept:"как спето",ch_learned:"выучено",details:"подробнее",pl_done:"проверено %a / %b",all:"✦ Сделать всё",all_s:"чистка + динамика",ws1:"Готовим файлы",ws2:"Слушаем голос",ws3:"Находим ноты",ws4:"Чистим",ws5:"Проверка качества",w_left:"осталось около %s секунд",w_close:"Страницу можно закрыть — результат будет в «Мои проекты»",md_solo:"Только мой голос",md_solo_s:"чистится по тональности · рекомендуем",md_ref:"С оригинальным вокалом",md_ref_s:"подстраивается под ноты оригинала",hv_t:"Нет акапеллы?",hv_s:"Как получить голос — 3 шага",hv1:"Попросите у студии или аранжировщика отдельную дорожку вокала (без музыки).",hv2:"Если есть только готовая песня, разделите её программой на вокал и минус.",hv3:"Загрузите вокал в WAV: без музыки, без реверба, лучше 48 кГц.",fc_ok:"подходит",fc_short:"слишком коротко (минимум 3 секунды)",fc_long:"слишком длинно (до 10 минут)",fc_bad:"файл не читается",expired:"Задание не найдено или устарело (файлы хранятся 24 часа). Загрузите заново.",learn_kept:"Ваша правка сохранена как урок (всего: %n). После 3 похожих правок движок будет делать так сам.",tracks:"Дорожки",drop:"Перетащите файл сюда или нажмите",
  mine:"Мой голос",mine_s:"выделенный вокал, без музыки",orig:"Оригинальный вокал",orig_s:"референс, выделенный вокал",go:"Начать",
  limits:"wav, mp3, m4a, flac. До 10 минут каждый файл. Файлы удаляются через 24 часа.",
  working:"Обработка",st_converting:"Готовим файлы",st_waiting:"В очереди",st_analysing:"Анализ голосов",st_rendering:"Подстройка голоса",
@@ -300,7 +342,7 @@ let L="uz";try{L=localStorage.getItem("mm_lang")||"uz"}catch(_){}   // (2026-12-
 let pinR=1/3,memPatched=0,memBuf={},heldPos=null,S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,opening:false,tool:"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:100,loop:null,mq:null};
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
-function setLang(l){L=l;try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
+function setLang(l){L=l;setTimeout(()=>{try{cfgShow()}catch(_){}},0);try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
  document.querySelectorAll("[data-t]").forEach(e=>{if(!(e.classList.contains("lane")&&e.parentNode.classList.contains("has")))e.textContent=t(e.dataset.t)});
  document.querySelectorAll("[data-tt]").forEach(e=>e.title=t(e.dataset.tt));
  $("l_uz").className=l=="uz"?"on":"";$("l_ru").className=l=="ru"?"on":"";$("l_en").className=l=="en"?"on":"";
@@ -311,7 +353,18 @@ for(const k of["vocal","reference"]){
  $("f_"+k).onchange=e=>take(k,e.target.files[0]);
  const d=$("d_"+k);d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");take(k,e.dataTransfer.files[0])}}
-function take(k,f){if(!f)return;files[k]=f;$("d_"+k).classList.add("has");$("n_"+k).textContent=f.name;$("go").disabled=!files.vocal}
+// v6 (user 2026-12-14 "Tasdiqlayman"): "only my voice" (tuned to its key) is the main way, the original vocal is a choice
+let upMode="solo";try{upMode=localStorage.getItem("mm_mode")||"solo"}catch(_){}
+function setMode(m){upMode=m;try{localStorage.setItem("mm_mode",m)}catch(_){}$("s_up").classList.toggle("solo",m=="solo");$("md_solo").classList.toggle("on",m=="solo");$("md_ref").classList.toggle("on",m=="ref");
+ if(m=="solo"&&files.reference){delete files.reference;$("d_reference").classList.remove("has");$("n_reference").textContent=t("drop")}}
+// the file is checked before anything is sent: length and type, read by the browser
+const MAXSEC=600;
+let vBad=false;const goState=()=>{$("go").disabled=!files.vocal||vBad};
+function take(k,f){if(!f)return;files[k]=f;$("d_"+k).classList.add("has");$("n_"+k).textContent=f.name;if(k=="vocal")vBad=false;goState();
+ const u=URL.createObjectURL(f),a=new Audio();a.preload="metadata";const sh=(ok,txt)=>{const el=document.createElement("span");el.className="fchk "+(ok?"ok":"bad");el.textContent=txt;$("n_"+k).appendChild(el)};
+ a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(u);if(!isFinite(d))return;const mb=(f.size/1048576).toFixed(1)+" MB";
+  if(d<3){sh(false,"✗ "+mmss(d)+" — "+t("fc_short"));if(k=="vocal"){vBad=true;goState()}}else if(d>MAXSEC){sh(false,"✗ "+mmss(d)+" — "+t("fc_long"));if(k=="vocal"){vBad=true;goState()}}else sh(true,"✓ "+mmss(d)+" · "+mb+" — "+t("fc_ok"))};
+ a.onerror=()=>{URL.revokeObjectURL(u);sh(false,"✗ "+t("fc_bad"));if(k=="vocal"){vBad=true;goState()}};a.src=u}
 function show(id){for(const s of["s_up","s_work","s_err","s_res"])$(s).classList.toggle("hide",s!=id)}
 function upload(id,k,f,done){const x=new XMLHttpRequest();x.open("PUT","/api/job/"+id+"/upload/"+k+"?name="+encodeURIComponent(f.name));
  x.upload.onprogress=e=>{if(e.lengthComputable)prog(!files.reference?e.loaded/e.total:k=="vocal"?e.loaded/e.total*0.5:0.5+e.loaded/e.total*0.5)};
@@ -322,19 +375,43 @@ function fail(m){clearInterval(poll);$("e_txt").textContent=m;show("s_err")}
 async function start(){
  show("s_work");$("w_title").textContent=t("working");prog(0);$("w_msg").textContent="";
  try{const r=await fetch("/api/job",{method:"POST"});job=(await r.json()).id;regProject(job)}catch(_){return fail(t("net"))}
- const two=!!files.reference,after=async()=>{
-  const r=await fetch("/api/job/"+job+"/start?strength="+strength+($("o_timing").checked?"&timing=1":"")+($("o_refkey").checked?"&refkey=1":""),{method:"POST"});const j=await r.json();if(!r.ok)return fail(j.error||r.status);
+ const two=!!files.reference&&upMode=="ref",after=async()=>{
+  const r=await fetch("/api/job/"+job+"/start?strength="+strength+($("o_timing").checked?"&timing=1":"")+(($("o_refkey").checked&&two)?"&refkey=1":""),{method:"POST"});const j=await r.json();if(!r.ok)return fail(j.error||r.status);
   poll=setInterval(tick,1000);tick()};
  upload(job,"vocal",files.vocal,two?()=>upload(job,"reference",files.reference,after):after)}
 async function tick(){try{const r=await fetch("/api/job/"+job);S=await r.json();render(S)}catch(_){}}
+// v6: the work in steps (files, listening, notes, tuning, quality check) and the time left
+let wT0=0;
+function workSteps(s){const m=s.message||"",p=s.progress||0;
+ const cur=s.status=="queued"?0:m=="converting"?1:m=="listening"?2:(m=="analysing"&&p<40)?2:m=="analysing"?3:m=="rendering"?4:5;
+ const L=[t("ws1"),t("ws2"),t("ws3"),t("ws4"),t("ws5")];
+ $("w_steps").innerHTML=L.map((x,i)=>{const k=i+1;return `<div class="${k<cur?"dn":k==cur?"cur":""}"><i>${k<cur?"✓":k}</i>${x}</div>`}).join("");
+ if(!wT0&&s.status=="running")wT0=Date.now();let eta="";
+ if(wT0&&p>8&&p<100){const el=(Date.now()-wT0)/1000,left=Math.max(3,el*(100-p)/p);eta=t("w_left").replace("%s",Math.round(left))}
+ $("w_eta").textContent=(eta?eta+" · ":"")+t("w_close")}
 function render(s){
  if(s.status=="error"){return fail(s.error||"error")}
- if(s.status=="done"){clearInterval(poll);return done(s)}
+ if(s.status=="done"){clearInterval(poll);wT0=0;return done(s)}
+ workSteps(s);
  $("w_title").textContent=t("working");prog(s.progress/100);
  $("w_msg").textContent=s.status=="queued"?(t("st_waiting")+(s.queue_position>1?" ("+t("queue")+s.queue_position+")":"")):t("st_"+(s.message||"analysing"))+"  "+s.progress+"%"}
 function done(s){report=s.report;show("s_res");place="after";peaks={};dur=0;setupAudio();showReport();loadPeaks();loadCurves();draw()}
+let PL6=[];
+function plChecked(){try{return new Set(JSON.parse(localStorage.getItem("mm_chk_"+job)||"[]"))}catch(_){return new Set()}}
+function plCheck(i){const c=plChecked();c.has(i)?c.delete(i):c.add(i);try{localStorage.setItem("mm_chk_"+job,JSON.stringify([...c]))}catch(_){}
+ const el=$("places").children[i];if(el)el.querySelector(".ck6").classList.toggle("on",c.has(i));plCount()}
+function plCount(){const c=plChecked();$("pl_cnt").classList.toggle("hide",!PL6.length);$("pl_cnt").textContent=PL6.length?t("pl_done").replace("%a",[...c].filter(i=>i<PL6.length).length).replace("%b",PL6.length):""}
+function heroFill(){const r=report;if(!r)return;const n=r.notes||{},acc=r.accuracy||{};
+ const solo=!acc.hops;      // only the voice: no closeness to an original - the notes put into the song's key instead
+ $("r_after").textContent=solo?(n.total||0):Math.round(acc.after*100);$("r_after").nextElementSibling.textContent=solo?"":"%";
+ $("r_before").textContent=solo?t("r_key").replace("%s",r.key||""):t("r_was").replace("%s",Math.round(acc.before*100));
+ $("r_tuned").textContent=solo?(n.total||0)-(n.kept||0):(n.tuned||0);$("r_kept").textContent=n.kept||0;$("r_learned").textContent=r.learned_notes||0;
+ $("r_more").textContent=[r.key,(n.total||0)+" "+t("nota_s"),Math.round(S&&S.seconds||r.seconds_taken||0)+" "+t("sec")].filter(Boolean).join(" · ");
+ $("dl_name").textContent=dlName();plCount()}
+// "do it all": the cleaned voice goes on to Dinamika by itself (Double stays out for now, user 2026-12-14 03:42)
+function runAll(){const id=job;goNext('dyn','tuned',id);let n=0;const w=setInterval(()=>{n++;if(TS.dy&&TS.dy.from==id){clearInterval(w);tsStart('dy')}else if(n>50)clearInterval(w)},100)}
 function showReport(){
- const r=report;if(!r)return;const n=r.notes||{};const m=[];
+ const r=report;if(!r)return;const n=r.notes||{};const m=[];heroFill();
  if(r.accuracy&&r.accuracy.hops)m.push([t("acc"),Math.round(r.accuracy.before*100)+" → "+Math.round(r.accuracy.after*100)+" %",1]);
  if(r.as_sung&&r.as_sung.voiced_hops)m.push([t("sung"),Math.round(r.as_sung.share*100)+" %"]);
  m.push([t("key"),r.key]);if(r.key_shift_cents)m.push([t("shift"),(r.key_shift_cents>0?"+":"")+Math.round(r.key_shift_cents/100)+" "+t("semi")]);
@@ -343,7 +420,8 @@ function showReport(){
  $("stats").innerHTML=m.map(c=>`<div class="meter${c[2]?" big":""}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
  const p=r.places_to_listen||[];
  const G=[];for(const x of p.slice().sort((a,b)=>a.time-b.time)){const g=G[G.length-1];if(g&&g.kind==x.kind&&x.time-g.last<2.5){g.n++;g.last=x.time}else G.push({time:x.time,last:x.time,kind:x.kind,value:x.value,n:1})}
- $("places").innerHTML=G.length?G.map(x=>`<div onclick="jump(${x.time})"><b>${mmss(x.time)}</b><span>${t(x.kind)}${x.kind=="off_grid"?" ("+Math.round(x.value)+" c)":""}${x.n>1?" ×"+x.n:""}</span></div>`).join(""):`<div style="cursor:default"><span>${t("none")}</span></div>`;
+ PL6=G;$("pl_n").textContent=G.length||"";
+ $("places").innerHTML=G.length?G.map((x,i)=>`<div onclick="jump(${x.time})"><span class="pp6">▶</span><b>${mmss(x.time)}</b><span>${t(x.kind)}${x.kind=="off_grid"?" ("+Math.round(x.value)+" c)":""}${x.n>1?" ×"+x.n:""}</span><span class="ck6${plChecked().has(i)?" on":""}" onclick="event.stopPropagation();plCheck(${i})">✓</span></div>`).join(""):`<div style="cursor:default"><span>${t("none")}</span></div>`;plCount();
  draw()}
 const au=()=>$("au");
 const srcOf=w=>mem[w]||("/api/job/"+job+"/file/"+(w=="before"?"vocal.wav":"tuned.wav"));
@@ -452,10 +530,12 @@ function drawPitch(){
  const lv=curves.level,hMax=Math.max(5,Math.min(16,px*.62)),hMin=1.3,nK=curves.vocal.length;
  // one note's body [ka,kb] at baseline cents bc (thickness = the voice's level); a block when short
  const pillH=Math.max(22,Math.min(60,px*1.6)),rad=Math.min(11,pillH/2.6);
- const drawBody=(ka,kb,bc,col,sel)=>{const y=Y(bc),x0=X(ka*hop),x1=Math.max(x0+6,X((kb+1)*hop)),t=y-pillH/2;
+ const drawBody=(ka,kb,bc,col,sel,lrn)=>{const y=Y(bc),x0=X(ka*hop),x1=Math.max(x0+6,X((kb+1)*hop)),t=y-pillH/2;
   const gr=g.createLinearGradient(0,t,0,t+pillH);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);
-  g.beginPath();g.roundRect(x0,t,x1-x0,pillH,rad);g.fillStyle=gr;g.fill();
-  g.strokeStyle=sel?"#ffffff":"rgba(255,255,255,.16)";g.lineWidth=sel?1.6:1;g.stroke();
+  g.beginPath();g.roundRect(x0,t,x1-x0,pillH,rad);g.fillStyle=gr;g.globalAlpha=.55;g.fill();g.globalAlpha=1;
+  g.strokeStyle=sel?"#ffffff":col[0];g.lineWidth=sel?1.6:1;g.stroke();
+  if(lrn){g.beginPath();g.roundRect(x0-1.5,t-1.5,x1-x0+3,pillH+3,rad+1.5);g.strokeStyle="#22d3ee";g.lineWidth=2;g.stroke();
+   g.beginPath();g.arc(x1-8,t+8,3.5,0,7);g.fillStyle="#22d3ee";g.fill()}
   if(x1-x0>10){g.beginPath();g.arc((x0+x1)/2,t,3.6,0,7);g.fillStyle="#1b1a24";g.fill();g.strokeStyle="#d9d3ff";g.lineWidth=1.2;g.stroke()}
   return y};
  let pn=null;const BF=place=="before";
@@ -471,7 +551,7 @@ function drawPitch(){
     if(si>0){const xd=X(s0),yd=Y(yc);g.setLineDash([3,3]);g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=1;g.beginPath();g.moveTo(xd,yd-15);g.lineTo(xd,yd+15);g.stroke();g.setLineDash([])}}
    pn=[n[0],n[1],0,0,n[4],0,base,Y(n[4])]}
   else{const drg=!BF&&live&&live.si==null&&(live.i==ni||(live.group&&live.group.includes(ni))),nc=BF?noteB(ni):(drg?noteC(ni)+(live.c-live.v0):noteC(ni));
-   const yy=drawBody(Math.max(0,Math.round(n[0]/hop)),Math.min(nK-1,Math.round(n[1]/hop)),nc,drg?DRG:base,edit.on&&(isSel(ni)||drg));
+   const yy=drawBody(Math.max(0,Math.round(n[0]/hop)),Math.min(nK-1,Math.round(n[1]/hop)),nc,drg?DRG:base,edit.on&&(isSel(ni)||drg),n[6]==1&&!edit.manual[ni]);
    pn=[n[0],n[1],0,0,nc,0,base,yy]}}
  const lines=[[place=="before"?"vocal":"tuned","rgba(255,255,255,.95)",1.5]];
  // the line moves with what is being edited, before the engine answers (Melodyne-like): a note or piece shifted,
@@ -520,7 +600,7 @@ function selIdx(){if(edit.multi.size)return[...edit.multi].sort((a,b)=>a-b);retu
 function isSel(i){return edit.multi.has(i)||edit.sel==i}
 function showSel(){const n=edit.sel>=0&&curves?curves.notes[edit.sel]:null;
  if(edit.multi.size>1){$("e_sel").textContent=edit.multi.size+t("nsel")+(n?"  ·  "+noteName(noteC(edit.sel)):"");return}
- $("e_sel").textContent=n?noteName(noteC(edit.sel))+"  ·  "+t("vibrato")+" "+Math.round(noteVal(n,"vibrato")*100)+"%  ·  "+t("drift")+" "+Math.round(noteVal(n,"drift")*100)+"%  ·  "+t("ovoz")+" "+noteVal(n,"gain")+" dB  ·  "+t("tembr")+" "+noteVal(n,"formant")+" c":""}
+ $("e_sel").textContent=n?noteName(noteC(edit.sel))+"  ·  "+t("vibrato")+" "+Math.round(noteVal(n,"vibrato")*100)+"%  ·  "+t("drift")+" "+Math.round(noteVal(n,"drift")*100)+"%  ·  "+t("ovoz")+" "+noteVal(n,"gain")+" dB  ·  "+t("tembr")+" "+noteVal(n,"formant")+" c"+(n[6]==1&&!edit.manual[edit.sel]?"  ·  "+t("sel_learned"):""):""}
 function setTool(x){edit.tool=x;document.querySelectorAll("#tools [data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool==x))}
 function paramCmd(tool,i,v){return tool=="vibrato"?{cmd:"vibrato",index:i,keep:v}:tool=="drift"?{cmd:"drift",index:i,keep:v}:tool=="gain"?{cmd:"gain",index:i,db:v}:{cmd:"formant",index:i,cents:v}}
 $("c_pitch").addEventListener("pointerdown",e=>{if(!curves)return;const hit=hitSeg(e.clientX,e.clientY);
@@ -559,21 +639,22 @@ $("c_pitch").addEventListener("pointerup",e=>{
   else multiEdit(d.group.map(i=>[d.tool,i,d.c]));
   drawPitch();return}
  if(d.tool=="pitch"){if(d.si==null){pushUndo(d.i);sendEdit({cmd:"note",index:d.i,cents:Math.round(d.c)})}
-  else{const key=rkey(d.i,d.s0,d.s1),off=Math.round(d.c);edit.undo.push({region:1,i:d.i,s0:d.s0,s1:d.s1,prev:d.base});edit.regionOff[key]=off;
+  else{const key=rkey(d.i,d.s0,d.s1),off=Math.round(d.c);(clearRedo(),edit.undo).push({region:1,i:d.i,s0:d.s0,s1:d.s1,prev:d.base});edit.regionOff[key]=off;
    sendEdit(off==0?{cmd:"regionclear",t0:d.s0,t1:d.s1}:{cmd:"region",t0:d.s0,t1:d.s1,cents:off})}}
- else{edit.undo.push({tool:d.tool,i:d.i,prev:d.v0});sendEdit(paramCmd(d.tool,d.i,d.c))}
+ else{(clearRedo(),edit.undo).push({tool:d.tool,i:d.i,prev:d.v0});sendEdit(paramCmd(d.tool,d.i,d.c))}
  drawPitch()});
 // double-click = the note (or the cut piece) straight onto the nearest semitone of the song's tuning; Delete = back to automatic
 function gridC(c){const tun=curves.tuning_cents||0;return Math.round((c-tun)/100)*100+tun}
 $("c_pitch").addEventListener("dblclick",e=>{if(!edit.on||edit.tool=="cut")return;const h=hitSeg(e.clientX,e.clientY);if(!h)return;edit.sel=h.i;edit.drag=null;
  if(h.si==null){const c=noteC(h.i),g=Math.round(c+(gridC(c)-c)*edit.strength/100);pushUndo(h.i);edit.pending={tool:"pitch",i:h.i,si:null,c:g,v0:c,segC:c};sendEdit({cmd:"note",index:h.i,cents:g})}
  else{const key=rkey(h.i,h.s0,h.s1),base=edit.regionOff[key]||0,c=segC(h.i,h.s0,h.s1),off=Math.round(base+(gridC(c)-c)*edit.strength/100);if(off==base){drawPitch();return}
-  edit.undo.push({region:1,i:h.i,s0:h.s0,s1:h.s1,prev:base});edit.regionOff[key]=off;sendEdit(off==0?{cmd:"regionclear",t0:h.s0,t1:h.s1}:{cmd:"region",t0:h.s0,t1:h.s1,cents:off})}
+  (clearRedo(),edit.undo).push({region:1,i:h.i,s0:h.s0,s1:h.s1,prev:base});edit.regionOff[key]=off;sendEdit(off==0?{cmd:"regionclear",t0:h.s0,t1:h.s1}:{cmd:"region",t0:h.s0,t1:h.s1,cents:off})}
  showSel();drawPitch()});
 document.addEventListener("keyup",e=>{if(e.code=="Space"&&curves){const tg=e.target&&e.target.tagName;if(tg!="INPUT"&&tg!="TEXTAREA")e.preventDefault()}});
 document.addEventListener("keydown",e=>{if(!curves||$("s_res").classList.contains("hide"))return;const tg=e.target&&e.target.tagName;if(tg=="INPUT"||tg=="TEXTAREA"||tg=="SELECT")return;
  if(e.code=="Space"){e.preventDefault();if(e.repeat)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();toggle();return}
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="z"){e.preventDefault();editUndo();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="z"){e.preventDefault();e.shiftKey?editRedo():editUndo();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="y"){e.preventDefault();editRedo();return}
  if(e.key=="Escape"){if(fwOn&&edit.sel<0&&!edit.multi.size){fwClose();return}edit.sel=-1;edit.selSeg=null;edit.multi.clear();showSel();drawPitch();return}
  if((e.key=="Delete"||e.key=="Backspace")&&edit.on&&edit.sel>=0){e.preventDefault();if(edit.multi.size>1)multiEdit(selIdx().map(i=>["clear",i,0]));else editClearSel();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="a"){e.preventDefault();edit.multi=new Set(curves.notes.map((_,i)=>i));edit.sel=0;showSel();drawPitch();return}
@@ -623,7 +704,7 @@ function multiEdit(items){if(!edit.on||!items.length)return;const ops=new Set(it
   if(ops.has("own"))prev.push(["clear",st.i,0]);
   if(ops.has("note")||ops.has("clear")||ops.has("own")){if(st.had)prev.push(["note",st.i,Math.round(st.cents)]);else if(!ops.has("own"))prev.push(["clear",st.i,0])}
   for(const op of ["vibrato","drift","gain","formant"])if(ops.has(op)||ops.has("clear"))prev.push([op,st.i,st[op]])}
- edit.undo.push({multi:prev});edit.pending=null;
+ (clearRedo(),edit.undo).push({multi:prev});edit.pending=null;
  if(items.length==1&&items[0][0]=="note"){const x=items[0];edit.undo.pop();pushUndo(x[1]);return sendEdit({cmd:"note",index:x[1],cents:x[2]})}
  return sendEdit({cmd:"multi",items:items})}
 // a stretch that came out wrong: back to the voice as sung (its own line, nothing from the reference), only its middle on
@@ -642,7 +723,8 @@ function editLoop(){if(edit.loop){edit.loop=null;$("b_loop").classList.remove("l
 function nextPlace(){const p=((report&&report.places_to_listen)||[]).map(x=>x.time).sort((a,b)=>a-b);if(!p.length)return;const cur=au().currentTime;let nx=p.find(x=>x>cur+0.8);if(nx==null)nx=p[0];
  pinR=1/3;pageT0=null;au().currentTime=Math.max(0,nx-1);upd();{const pk=((report&&report.places_to_listen)||[]).find(x=>x.time==nx);if(pk)setStat(mmss(nx)+" · "+t(pk.kind))}if(curves){const i=curves.notes.findIndex(n=>n[1]>=nx);if(i>=0){edit.multi.clear();edit.sel=i;showSel()}}drawPitch()}
 function setStat(x){$("e_stat").textContent=x||""}
-function pushUndo(i){edit.undo.push({i:i,had:!!edit.manual[i],cents:curves.notes[i][4]})}
+function clearRedo(){edit.redo=[]}
+function pushUndo(i){(clearRedo(),edit.undo).push({i:i,had:!!edit.manual[i],cents:curves.notes[i][4]})}
 async function editOpen(){if(edit.on||edit.opening||!job)return;edit.opening=true;setStat(t("editprep"));const id=job;
  try{const r=await fetch("/api/job/"+id+"/edit/open");const j=await r.json();if(id!=job)return;
   if(j&&j.ready){edit.on=true;if(j.notes&&curves)curves.notes=j.notes;setStat(t("edithint"));drawPitch()}else setStat((j&&j.error)||t("net"))}
@@ -666,7 +748,15 @@ async function sendEdit(o){if(!edit.on){edit.pending=null;return}
   else{edit.pending=null;setStat((j&&j.error)||t("net"))}}
  catch(_){edit.pending=null;setStat(t("net"))}finally{edit.busy=false;drawPitch()}}
 function editKeepToggle(){if(edit.sel<0)return;pushUndo(edit.sel);sendEdit({cmd:"toggle",index:edit.sel})}
-function editUndo(){const u=edit.undo.pop();if(!u)return;
+// Redo (QA 2026-12-14: an undone step could not be got back): undo keeps what it replaced, redo puts it back
+function editInverse(u){
+ if(u.multi)return{multi:u.multi.map(x=>edit.manual[x[1]]?["note",x[1],Math.round(noteC(x[1]))]:["clear",x[1],0])};
+ if(u.region)return{region:1,i:u.i,s0:u.s0,s1:u.s1,prev:edit.regionOff[rkey(u.i,u.s0,u.s1)]||0};
+ if(u.tool)return{tool:u.tool,i:u.i,prev:noteVal(curves.notes[u.i],u.tool)};
+ return{i:u.i,had:!!edit.manual[u.i],cents:noteC(u.i)}}
+function editRedo(){const r=(edit.redo||[]).pop();if(!r)return;edit.undo.push(editInverse(r));editApply(r)}
+function editUndo(){const u=edit.undo.pop();if(!u)return;(edit.redo=edit.redo||[]).push(editInverse(u));editApply(u)}
+function editApply(u){
  if(u.multi){edit.pending=null;return sendEdit({cmd:"multi",items:u.multi})}
  if(u.region){edit.regionOff[rkey(u.i,u.s0,u.s1)]=u.prev;sendEdit(u.prev==0?{cmd:"regionclear",t0:u.s0,t1:u.s1}:{cmd:"region",t0:u.s0,t1:u.s1,cents:u.prev})}
  else if(u.tool)sendEdit(paramCmd(u.tool,u.i,u.prev));
@@ -677,7 +767,8 @@ function fit(c){const r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHei
 function draw(){
  if($("s_res").classList.contains("hide"))return;
  const css=getComputedStyle(document.documentElement),col={before:css.getPropertyValue("--b").trim(),after:css.getPropertyValue("--a").trim()};
- const body={before:"#2f6fe8",after:"#0fb98a",minus:"#d63a77"},ink={before:"#dce8ff",after:"#dffff4",minus:"#ffe3ee"},nm={before:t("before"),after:t("after"),minus:t("minus")};
+ // v6: quiet clips - a dark body, the waveform in the accent; the one playing a little brighter (the eye stays on the pitch lane)
+ const body={before:place=="before"?"#1a2d55":"#131d33",after:place=="after"?"#0f3a2e":"#0d2219",minus:"#2a1422"},ink={before:"rgba(91,151,255,.6)",after:"rgba(25,224,168,.62)",minus:"rgba(255,91,151,.6)"},nm={before:t("before"),after:t("after"),minus:t("minus")};
  for(const k of["before","after","minus"]){if(k=="minus"&&!minusOn){fit($("c_minus"));continue}const[g,w,h]=fit($("c_"+k));const pk=peaks[k];
   // the clip: a rounded body in the track's colour, its name on it, the waveform a light tint of the colour
   const x0=2,y0=4,cw=(k=="minus"&&dur&&peaks.minusDur?Math.min(1,peaks.minusDur/dur):1)*(w-4),chh=h-8,rad=5;g.fillStyle=body[k];g.beginPath();g.roundRect?g.roundRect(x0,y0,cw,chh,rad):g.rect(x0,y0,cw,chh);g.fill();
@@ -699,7 +790,7 @@ $("tl").onclick=e=>{const a=au(),r=$("c_after").getBoundingClientRect(),d=a.dura
  const row=e.target.closest(".lanerow");if(e.target.closest(".mx"))return;if(row&&row.id!="r_minus"){const w=row.id=="r_before"?"before":"after";if(w!=place){const p=Math.max(0,(e.clientX-r.left)/r.width*d);ab(w);if(e.target.closest(".th"))return;au().addEventListener("loadedmetadata",()=>{pinR=1/3;pageT0=null;au().currentTime=p;upd()},{once:true});return}}
  if(e.target.closest(".th"))return;pinR=1/3;pageT0=null;a.currentTime=Math.max(0,(e.clientX-r.left)/r.width*d);upd()};
 window.addEventListener("resize",draw);
-async function again(){job=null;tuneOpened=null;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};memBuf={};PM=null;edit={on:false,opening:false,tool:edit.tool||"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:edit.strength||100,loop:null,mq:null};$("e_sel").textContent="";setStat("");clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
+async function again(){job=null;tuneOpened=null;vBad=false;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};memBuf={};PM=null;edit={on:false,opening:false,tool:edit.tool||"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:edit.strength||100,loop:null,mq:null};$("e_sel").textContent="";setStat("");clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
  for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t("drop");$("f_"+k).value=""}$("go").disabled=true;show("s_up")}
 /* ===================== v5: the shell - routes, projects, the three tools ===================== */
 Object.assign(T.uz,{nav_home:"Studiya",nav_proj:"Loyihalarim",
@@ -758,7 +849,7 @@ async function chainBar(elId,id,cur){const el=$(elId);if(!el)return;const list=[
  for(let i=0;i<4&&j;i++){try{const r=await fetch("/api/job/"+j);if(!r.ok)break;const s=await r.json();list.unshift(s);j=s.parent}catch(_){break}}
  const have={};for(const s of list)have[s.kind||"tune"]=s;const lb={tune:"c_tune",dyn:"c_dyn",double:"c_dbl"};
  let h=`<span>${t("c_raw")}</span>`;
- for(const k of["tune","dyn","double"]){h+="<s>→</s>";const s=have[k];
+ for(const k of(document.body.classList.contains("nodbl")?["tune","dyn"]:["tune","dyn","double"])){h+="<s>→</s>";const s=have[k];
   if(s&&s.id==id)h+=`<span class="cur">${t(lb[k])}</span>`;else if(s)h+=`<a href="#/${KINDS[k].hash}?job=${s.id}">${t(lb[k])}</a>`;else h+=`<span class="${k==cur?"cur":"future"}">${t(lb[k])}</span>`}
  el.innerHTML=h}
 // ---- small pictures: the demo on the home page, a card's mini waveform
@@ -797,7 +888,11 @@ async function tuneEnter(q){chainBar("tn_chain",job,"tune");const id=q.get("job"
 const TOOLS={dyn:{p:"dy"},double:{p:"db"}};
 const TS={dy:{},db:{}};const KIND_OF={dy:"dyn",db:"double"};
 function slider(id,lab,min,max,step,val,suf,desc,ch){return `<div class="sl"><span data-t="${lab}"></span><b id="${id}_v">${val}${suf}</b><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-suf="${suf}" oninput="$('${id}_v').textContent=this.value+this.dataset.suf" ${ch?`onchange="${ch}"`:""}>${desc?`<small data-t="${desc}"></small>`:""}</div>`}
-const DYSET=pre=>{const c=pre=="dy_r_"?"dyApply({})":"";return slider(pre+"amount","s_amount",0,100,5,60," %","s_amount_d",c)+slider(pre+"max","s_max",1,10,0.5,4," dB","",c)+slider(pre+"keep","s_keep",0,100,5,40," %","s_keep_d",c)};
+// v6 presets (customer tester: sliders in dB / % mean little to a singer): three named starting points
+const DYPRE={wed:[80,6,30],pop:[60,4,40],soft:[40,3,60]};
+function dyPreset(pre,k){const v=DYPRE[k];["amount","max","keep"].forEach((n,i)=>{const el=$(pre+n);if(el){el.value=v[i];el.oninput&&el.oninput();el.dispatchEvent(new Event("input"))}});
+ document.querySelectorAll("."+pre+"pre button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));if(pre=="dy_r_")dyApply({})}
+const DYSET=pre=>{const c=pre=="dy_r_"?"dyApply({})":"";return `<div class="pre6 ${pre}pre">${Object.keys(DYPRE).map(k=>`<button data-k="${k}" class="${k=="pop"?"on":""}" onclick="dyPreset('${pre}','${k}')" data-t="pre_${k}"></button>`).join("")}</div>`+slider(pre+"amount","s_amount",0,100,5,60," %","s_amount_d",c)+slider(pre+"max","s_max",1,10,0.5,4," dB","",c)+slider(pre+"keep","s_keep",0,100,5,40," %","s_keep_d",c)};
 const DBSET=`<div class="sl"><span data-t="d_copies"></span><b></b></div><div class="seg2" id="db_copies" style="--n:2;margin-top:-4px"><button class="on" data-v="2" onclick="dbCopies(2)">2</button><button data-v="3" onclick="dbCopies(3)">3</button></div>`
  +slider("db_timing","d_timing",0,30,1,16," ms","")+slider("db_pitch","d_pitch",0,20,1,8," c","")+slider("db_formant","d_formant",0,30,1,12," c","")+slider("db_level","d_level",0,3,0.5,1," dB","")
  +slider("db_width","d_width",0,100,5,80," %","")+slider("db_copylevel","d_copylevel",-12,0,1,-4," dB","");
@@ -812,7 +907,7 @@ function shell(p,cap,h1,sub,sets,res){return `<div class="cap" data-t="${cap}"><
 function buildShells(){
  $("v_dyn").innerHTML=shell("dy","t2_cap","t2_h1","t2_sub",DYSET("dy_s_"),
   `<canvas class="lane3 wvl" id="dy_wave"></canvas><canvas class="ovv" id="dy_ov"></canvas><div class="cards4" id="dy_cards"></div><div class="side2" style="border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${DYSET("dy_r_")}</div><div class="hintb" id="dy_hint" data-t="r_hint"></div>
-   <div class="nxt"><a class="btn3 pri" id="dy_dl" data-t="dl_dyn"></a><button class="btn3 vio" onclick="goNext('double','dynamic',TS.dy.job)" data-t="n_dbl"></button><button class="btn3" onclick="tsReset('dy')" data-t="again2"></button></div>`);
+   <div class="nxt"><a class="btn3 pri" id="dy_dl" data-t="dl_dyn"></a><button class="f-dbl btn3 vio" onclick="goNext('double','dynamic',TS.dy.job)" data-t="n_dbl"></button><button class="btn3" onclick="tsReset('dy')" data-t="again2"></button></div>`);
  $("v_dbl").innerHTML=shell("db","t3_cap","t3_h1","t3_sub",DBSET,
   `<div class="rowlab" data-t="d_main"></div><div class="wv" id="db_w0"><canvas class="pkc" id="db_c0"></canvas><i class="hd"></i></div><div class="rowlab">L</div><div class="wv" id="db_w1"><canvas class="pkc" id="db_c1"></canvas><i class="hd"></i></div><div class="rowlab">R</div><div class="wv" id="db_w2"><canvas class="pkc" id="db_c2"></canvas><i class="hd"></i></div>
    <div class="cards4" id="db_cards"></div><div class="nxt"><a class="btn3 pri" id="db_dl" data-t="dl_mix"></a><a class="btn3" id="db_dl2" data-t="dl_only"></a><button class="btn3 vio" onclick="dbVariant()" data-t="newvar"></button><button class="btn3" onclick="tsBack('db')" data-t="back"></button></div>`);
@@ -944,7 +1039,7 @@ async function dbLoad(){const s=TS.db,id=s.job;try{const r=await fetch(`/api/job
 function dbDraw(){const s=TS.db;if(!s.peaks||$("db_res").classList.contains("hide"))return;const rows=[["vocal","#3d8bff"],["doubleL","#7b5cff"],["doubleR","#7b5cff"]];
  rows.forEach(([k,col],i)=>{const[g,w,h]=fit($("db_c"+i)),pk=s.peaks[k];if(!pk)return;const n=pk.length/2;g.fillStyle=col;for(let x=0;x<w;x++){const c=Math.min(n-1,Math.floor(x/w*n)),lo=pk[c*2]/1000,hi=pk[c*2+1]/1000;g.fillRect(x,h/2-hi*h/2,1,Math.max(1,(hi-lo)*h/2))}
   const a=$("db_au"),d=a.duration||0,hd=$("db_w"+i).querySelector("i.hd");hd.style.left=(d?(a.currentTime/d*w):0)+"px"})}
-Object.assign(T.uz,{h_h1:"Vokalni tozalang, tekislang, double qiling"});Object.assign(T.ru,{h_h1:"Очистите, выровняйте и удвойте вокал"});
+Object.assign(T.uz,{h_h1:"Ovozingiz toza, original kabi"});Object.assign(T.ru,{h_h1:"Голос чистый, как в оригинале"});
 
 Object.assign(T.uz,{
  working:"Ishlanmoqda",st_converting:"Fayllar tayyorlanmoqda",st_analysing:"Ovozlar tahlil qilinmoqda",st_rendering:"Ovoz tuzatilmoqda",
@@ -952,7 +1047,7 @@ Object.assign(T.uz,{
  none:"Shubhali joy topilmadi.",sec:"s",drift:"Siljish",keep_toggle:"Asl holicha / Tortish",kept:"Asl holicha qoldi",sung:"O'zgartirilmadi",assung:"O'zgartirilmadi",
  robot:"o'tishni tinglab ko'ring",off_grid:"nota tizimdan chiqib ketgan",crackle:"chirsillash",pitch:"Pitch (nota chizig'i)",
  edithint:"Notani torting · bo'sh joyda sudrash — bir nechtasini tanlash · Shift+bosish — qo'shish · ↑↓ yarim ton (Shift — 10 sent) · ←→ nota · C — markazga · R — asl holiga qaytarib tozalash · S — kesish · L — takrorlash · N — keyingi joy · 2× — markazga · Delete — avtomatik",
- h_cap:"Ovozga ishlov berish · avtomatik va qo'lda",h_h1:"Vokalni tozalang, tekislang va dubl qiling",h_sub:"Vokalni tozalang, bo'laklar balandligini tekislang, dubl yarating. Har bir asbob alohida oynada ishlaydi, natija keyingisiga o'tadi.",
+ h_cap:"Ovozga ishlov berish · avtomatik va qo'lda",h_h1:"Ovozingiz toza, original kabi",h_sub:"Vokalingizni tashlang — 1 daqiqada notalar joyiga tushadi, keyin bo'laklar balandligini tekislang. Xohlagan notani o'zingiz tuzatasiz.",
  c2:"Chirsillash va robotlashish tekshiriladi",c3:"Fayllar 24 soatdan keyin o'chiriladi",
  tl1d:"Ovozni original yoki qo'shiq tonalligi bo'yicha tuzatadi. Istalgan notani qo'lda to'g'rilash mumkin.",
  tl2d:"Baland va past bo'laklarni bir-biriga biroz yaqinlashtiradi. Bu kompressor emas: qo'lda fader bilan tekislashning o'rnini bosadi.",
@@ -966,14 +1061,14 @@ Object.assign(T.uz,{
  k_double:"Dubl",p_wk:"ISHLANMOQDA",p_gone:"o'chirilgan",c_dbl:"Dubl",h_proj_s:"So'nggi ishlaringiz. Fayllar 24 soatdan keyin o'chiriladi.",home_proj:"So'nggi loyihalar"
 });
 Object.assign(T.ru,{t3_cap:"3 · Дабл",
- h_h1:"Очистите, выровняйте и удвойте вокал",h_sub:"Очистите вокал, выровняйте громкость фрагментов, сделайте дабл. Каждый инструмент работает в своём окне, результат переходит к следующему.",
+ h_h1:"Голос чистый, как в оригинале",h_sub:"Загрузите вокал — за минуту ноты встанут на место, затем выровняйте громкость фрагментов. Любую ноту можно поправить вручную.",
  tl2d:"Немного сближает громкие и тихие фрагменты. Это не компрессор: заменяет ручную подводку фейдера.",
  t2_h1:"Выравнивание громкости фрагментов",t2_sub:"Громкость каждого фрагмента немного приближается к целевой. Это не компрессор: быстрые пики и тембр не затрагиваются.",
  s_amount_d:"0 % — без изменений, 100 % — все фрагменты приводятся к цели",s_keep_d:"Чем выше, тем лучше сохраняются громкие и тихие части",
  r_spread:"Разброс фрагментов",r_moved:"Изменённые фрагменты",r_hint:"Тяните фиолетовый блок вверх или вниз: громкость фрагмента задаётся вручную. Двойной щелчок — вернуть автоматическое значение.",lane_note:"фрагмент"});
 
-T.en={h1:"Clean a voice against the original",sub:"Upload two separated vocals: yours and the original. Your voice is tuned to follow the original.",
- pitch:"Pitch (note lane)",voice:"Voice",minus:"Backing",minus_s:"for listening only",addminus:"+ Add backing track: listen together with the voice",strong:"Closer to the original",natural:"More natural",o_timing:"Fix the timing too (beta)",o_refkey:"Move to the original's key",noref:"The original is optional: the voice is cleaned to the song's key.",shift:"Key difference",semi:"semitones",mode:"Mode",m_noref:"no original",m_timing:"timing",m_learned:"fixed from what was learned",expired:"This job was not found or has expired (files are kept 24 hours). Please upload again.",learn_kept:"Your fix is kept as a lesson (%n in all). After 3 similar fixes the engine will do it itself.",tracks:"Tracks",drop:"Drop a file here or click",
+T.en={h1:"Clean a voice",sub:"Drop your vocal — in a minute the notes land where they belong. Add the original vocal if you like: your voice follows its notes.",
+ pitch:"Pitch (note lane)",voice:"Voice",minus:"Backing",minus_s:"for listening only",addminus:"+ Add backing track: listen together with the voice",strong:"Closer to the original",natural:"More natural",o_timing:"Fix the timing too (beta)",o_refkey:"Move to the original's key",noref:"The original is optional: the voice is cleaned to the song's key.",shift:"Key difference",semi:"semitones",mode:"Mode",m_noref:"no original",m_timing:"timing",m_learned:"fixed from what was learned",r_key:"notes put into the key · %s",cmp_studio:"At a studio",cmp_2d:"1–2 days",cmp_1m:"1 minute",som:"so'm",beta_free:"Beta: free",demo_b:"▶ 10-second sample: before / after",demo_after:"■ After — tap: before",demo_before:"■ Before — tap: after",edit_pc:"Hand-editing notes works best on a computer. On the phone, listen and download.",pre_wed:"Wedding — tight",pre_pop:"Pop — natural",pre_soft:"Gentle",sel_learned:"learned from your earlier fixes (change it: drag it or press R)",redo:"Redo",res_cap:"Result",r_was:"of the notes match the original (was %s %)",ch_kept:"as sung",ch_learned:"learned",details:"details",pl_done:"%a / %b checked",all:"✦ Do it all",all_s:"clean + dynamics",ws1:"Preparing the files",ws2:"Listening to the voice",ws3:"Finding the notes",ws4:"Cleaning",ws5:"Quality check",w_left:"about %s seconds left",w_close:"You can close this page — the result waits in «My projects»",md_solo:"Only my voice",md_solo_s:"cleaned to its key · recommended",md_ref:"With the original vocal",md_ref_s:"follows the original singer's notes",hv_t:"No acapella?",hv_s:"How to get the voice — 3 steps",hv1:"Ask the studio or arranger who recorded you for the vocal track alone (no music).",hv2:"If you only have the finished song, split it into vocal and backing with a separation program.",hv3:"Upload the vocal as WAV: no music, no reverb, 48 kHz if you can.",fc_ok:"fits",fc_short:"too short (3 seconds at least)",fc_long:"too long (up to 10 minutes)",fc_bad:"this file can't be read",expired:"This job was not found or has expired (files are kept 24 hours). Please upload again.",learn_kept:"Your fix is kept as a lesson (%n in all). After 3 similar fixes the engine will do it itself.",tracks:"Tracks",drop:"Drop a file here or click",
  mine:"My voice",mine_s:"separated vocal, no music",orig:"Original vocal",orig_s:"reference, separated vocal",go:"Start",
  limits:"wav, mp3, m4a, flac. Up to 10 minutes per file. Files are deleted after 24 hours.",
  working:"Working",st_converting:"Preparing the files",st_waiting:"Waiting in the queue",st_analysing:"Analysing the voices",st_rendering:"Tuning the voice",
@@ -983,7 +1078,7 @@ T.en={h1:"Clean a voice against the original",sub:"Upload two separated vocals: 
  off_grid:"note off the grid",crackle:"crackle",robot:"listen to the transition",none:"No doubtful places found.",took:"Time",sec:"s",
  upfail:"Upload error: ",net:"Connection error",t_pitch:"Pitch",drift:"Drift",rendering:"Rendering…",cuthint2:"Cut: drag the pieces separately",edit:"✎ Edit",keep_toggle:"As sung / Pull",undo:"Undo",resetall:"Reset",note_i:"Note",vibrato:"Vibrato",tembr:"Timbre",ovoz:"Level",cut:"Cut",clearnote:"Reset note",cutpick:"Select a note first.",cuthint:"Click the note where it should be cut.",editprep:"Preparing the editor… (one moment)",edithint:"Drag a note · drag on empty space — select several · Shift+click — add · ↑↓ semitone (Shift — 10 cents) · ←→ note · C — centre · R — as sung, but clean · S — cut · L — loop · N — next place · 2× — centre · Delete — automatic",centre:"Centre",own_tt:"Selected notes return to what was sung, only the middle goes to its own semitone (R)",own:"As sung",nota_s:"notes",fwopen:"Full window",fwback:"Result",dlshort:"↓ Download",strength:"Strength",loop:"Loop",nextplace:"Next place",nsel:" notes selected",selfirst:"Select notes first (Ctrl+A — all).",
  nav_home:"Studio",nav_proj:"My projects",
- h_cap:"Voice processing · automatic and by hand",h_h1:"Clean, level and double your vocal",h_sub:"Clean the vocal, even out the level of its segments, create a double. Each tool has its own window and passes its result on to the next.",
+ h_cap:"Voice processing · automatic and by hand",h_h1:"Your voice clean, like the original",h_sub:"Drop your vocal — in a minute the notes land where they belong, then even out the level of its segments. Fix any note by hand.",
  c1:"The voice timbre stays intact",c2:"Checked for crackle and robotic sound",c3:"Files are deleted after 24 hours",home_tools:"Tools",home_proj:"Recent projects",
  tl1:"Cleaning",tl1d:"Tunes the voice to the original or to the song's key. Any note can be corrected by hand.",
  tl2:"Dynamics",tl2d:"Brings loud and quiet segments slightly closer together. Not a compressor: it takes the place of riding the fader by hand.",
@@ -1003,6 +1098,12 @@ T.en={h1:"Clean a voice against the original",sub:"Upload two separated vocals: 
 // the Uzbek text follows the official Latin spelling: oʻ and gʻ (U+02BB)
 for(const k in T.uz)if(typeof T.uz[k]=="string")T.uz[k]=T.uz[k].replace(/([oOgG])'/g,"$1ʻ");
 buildShells();setLang(L);show("s_up");route();
+setMode(upMode);
+// v6 home: the price next to a studio's, and a 10 s before/after demo when the server has one
+let CFG={};fetch("/api/config").then(r=>r.json()).then(c=>{CFG=c;cfgShow()}).catch(()=>{});
+function cfgShow(){if(!$("c_price"))return;$("c_studio").textContent=(CFG.studio||"200 000")+" "+t("som");$("c_price").textContent=CFG.price?CFG.price+" "+t("som"):t("beta_free");$("b_demo").classList.toggle("hide",!CFG.demo)}
+let demoSide="after";function demoPlay(){const a=$("au_demo");if(!a.src||a.dataset.s!=demoSide){a.src="/demo/"+demoSide+".mp3";a.dataset.s=demoSide}
+ if(a.paused){a.play();$("b_demo").querySelector("span").textContent=t(demoSide=="after"?"demo_after":"demo_before")}else{const tt=a.currentTime;demoSide=demoSide=="after"?"before":"after";a.src="/demo/"+demoSide+".mp3";a.dataset.s=demoSide;a.currentTime=tt;a.play();$("b_demo").querySelector("span").textContent=t(demoSide=="after"?"demo_after":"demo_before")}}
 </script>
 </body>
 </html>

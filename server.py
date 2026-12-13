@@ -498,6 +498,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b)
             return
+        if path == "/api/config":         # v6: the price shown on the home page and whether a before/after demo is there
+            demo = all(os.path.isfile(os.path.join(ROOT, "demo", n)) for n in ("before.mp3", "after.mp3"))
+            return self.send_json({"price": os.environ.get("MM_PRICE", ""), "studio": os.environ.get("MM_STUDIO_PRICE", "200 000"), "demo": demo})
+        m = re.match(r"^/demo/(before|after)\.mp3$", path)
+        if m:
+            fp = os.path.join(ROOT, "demo", m.group(1) + ".mp3")
+            return self.send_file(fp, m.group(1) + ".mp3") if os.path.isfile(fp) else self.send_json({"error": "not found"}, 404)
         m = re.match(r"^/api/job/([0-9a-f]{32})$", path)
         if m:
             job = self.job_from_path(m.group(1))
@@ -545,7 +552,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def send_file(self, p, name, dl=None):
         size = os.path.getsize(p)
-        ctype = {"wav": "audio/wav", "json": "application/json"}.get(name.rsplit(".", 1)[-1], "application/octet-stream")
+        ctype = {"wav": "audio/wav", "json": "application/json", "mp3": "audio/mpeg"}.get(name.rsplit(".", 1)[-1], "application/octet-stream")
         start, end, code = 0, size - 1, 200
         rng = self.headers.get("Range")
         if rng:

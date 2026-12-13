@@ -19,7 +19,10 @@ try:
         pg.goto("http://127.0.0.1:%d/#/tune" % port); pg.wait_for_timeout(300)
         chk(pg.is_disabled('#go'), "start disabled before files")
         pg.screenshot(path='/tmp/mmshots/1_empty.png')
+        pg.click('#md_solo'); chk(not pg.is_visible('#d_reference'), "v6: 'only my voice' hides the reference row")
         pg.set_input_files('#f_vocal', V); chk(not pg.is_disabled('#go'), "the vocal alone is enough to start (no reference)")
+        pg.wait_for_selector('#n_vocal .fchk', timeout=10000); chk('fchk ok' in pg.inner_html('#n_vocal'), "v6: the file is checked before upload: " + pg.inner_text('#n_vocal')[:60])
+        pg.click('#md_ref'); chk(pg.is_visible('#d_reference'), "v6: 'with the original vocal' shows the reference row")
         pg.set_input_files('#f_reference', R); chk(not pg.is_disabled('#go'), "enabled with two files")
         pg.screenshot(path='/tmp/mmshots/2_ready.png')
         pg.click('#go'); pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/mmshots/3_working.png')
@@ -246,7 +249,11 @@ try:
         chk(not pg.evaluate("document.getElementById('s_up').classList.contains('hide')") and pg.is_disabled('#go'), "'another pair' resets the form")
         # error path in the UI: a text file renamed .wav
         open(data + '/bad.wav', 'wb').write(b'not audio' * 500)
-        pg.set_input_files('#f_vocal', data + '/bad.wav'); pg.set_input_files('#f_reference', R); pg.click('#go')
+        pg.set_input_files('#f_vocal', data + '/bad.wav'); pg.set_input_files('#f_reference', R)
+        try: pg.wait_for_selector('#n_vocal .fchk', timeout=10000)
+        except Exception: pass
+        chk(pg.is_disabled("#go") and "fchk bad" in pg.inner_html("#n_vocal"), "v6: an unreadable file is caught before upload: " + pg.inner_html("#n_vocal")[:120] + " go_disabled=" + str(pg.is_disabled("#go")))
+        pg.evaluate("$('go').disabled=false"); pg.click('#go')      # the server's own check stays too
         pg.wait_for_selector('#s_err:not(.hide)', timeout=60000); chk(len(pg.inner_text('#e_txt')) > 5, "bad file shows an error: " + pg.inner_text('#e_txt')[:80])
         pg.screenshot(path='/tmp/mmshots/6_error.png')
         pg.set_viewport_size({'width': 390, 'height': 800}); pg.click('#s_err .again'); pg.wait_for_timeout(400); pg.screenshot(path='/tmp/mmshots/7_phone.png', full_page=True)

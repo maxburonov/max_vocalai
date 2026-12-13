@@ -40,7 +40,7 @@ try:
         m=pg.evaluate("TS.dy.data.notes[%d][5]"%i); chk(m is not None,"manual gain set by drag (%s)"%m)
         pg.screenshot(path='/tmp/mmshots/v5_dyn_drag.png')
         chk(pg.evaluate("TS.dy.ver")>=1,"re-render happened")
-        pg.click('#v_dyn .nxt .vio'); pg.wait_for_timeout(500)
+        chk(not pg.is_visible('#v_dyn .nxt .vio'),"v6: Double is hidden for now"); pg.evaluate("document.body.classList.remove('nodbl')"); pg.click('#v_dyn .nxt .vio'); pg.wait_for_timeout(500)
         chk(pg.evaluate("location.hash").startswith("#/double?from="),"to double with from")
         chk(not pg.is_disabled('#db_go'),"double start enabled (from previous)")
         pg.screenshot(path='/tmp/mmshots/v5_dbl_up.png')
