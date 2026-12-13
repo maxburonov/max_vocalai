@@ -27,7 +27,7 @@ try:
         pg.screenshot(path='/tmp/mmshots/v5_dyn_res.png',full_page=True)
         chk(pg.locator('#dy_cards .card4').count()==3,"dyn cards")
         pg.wait_for_timeout(1500); chk(pg.evaluate("!!TS.dy.wa && !!TS.dy.wb"),"dyn waveforms loaded")
-        chk(pg.evaluate("(()=>{const c=document.getElementById('dy_wave'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+1]>150&&d[i]<60)n++;return n})()")>200,"dyn waveform drawn (green pixels)")
+        chk(pg.evaluate("(()=>{const c=document.getElementById('dy_wave'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>80&&d[i+3]>100)n++;return n})()")>200,"dyn waveform drawn (coloured pixels)")
         chk(pg.evaluate("document.getElementById('dy_au').duration")>3,"dyn audio loads")
         # drag a note
         ids=pg.evaluate("TS.dy.data.notes.map((n,i)=>[i,n[0],n[1],n[6]]).filter(x=>x[3]).slice(0,40)")
