@@ -500,7 +500,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         if path == "/api/config":         # v6: the price shown on the home page and whether a before/after demo is there
             demo = all(os.path.isfile(os.path.join(ROOT, "demo", n)) for n in ("before.mp3", "after.mp3"))
-            return self.send_json({"price": os.environ.get("MM_PRICE", ""), "studio": os.environ.get("MM_STUDIO_PRICE", "200 000"), "demo": demo})
+            return self.send_json({"price": os.environ.get("MM_PRICE", ""), "studio": os.environ.get("MM_STUDIO_PRICE", "200 000"), "demo": demo,
+                                   "song": os.environ.get("MM_SONG_PRICE", "50 000"), "plan_studio": os.environ.get("MM_PLAN_STUDIO", "750 000"),
+                                   "plan_premier": os.environ.get("MM_PLAN_PREMIER", "1 500 000"), "pay": False})
         m = re.match(r"^/demo/(before|after)\.mp3$", path)
         if m:
             fp = os.path.join(ROOT, "demo", m.group(1) + ".mp3")

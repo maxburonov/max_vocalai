@@ -206,13 +206,20 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 }
 .cmp6{display:flex;gap:12px;align-items:stretch;margin:6px 0 22px;flex-wrap:wrap}.cmp6>div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);min-width:190px}.cmp6 small{display:block;color:var(--dim);font-size:12px}.cmp6 b{display:block;font:800 22px -apple-system,Segoe UI,sans-serif}.cmp6 span{color:var(--dim);font-size:12px}.cmp6 .mm{border-color:var(--a)}.cmp6 .mm b{color:var(--a)}.cmp6 .btn3{align-self:center}
 .solo #d_reference,.solo .ref-only{display:none!important}
+.pr7row{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}.pr7{flex:1;min-width:250px;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column}
+.pr7 h3{font-size:13px;letter-spacing:.14em;color:var(--dim);margin:0}.pp{margin:8px 0 2px}.pp b{font:800 32px -apple-system,Segoe UI,sans-serif}.pp small{color:var(--dim);margin-left:6px}.pd{color:var(--dim);font-size:12.5px}
+.pr7 ul{list-style:none;padding:0;margin:14px 0 18px;flex:1}.pr7 li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.pr7 li:before{content:"✓";color:var(--a);font-weight:800;margin-right:9px}
+.pr7 .btn3{justify-content:center;text-decoration:none}.pr7 .btn3.vio{border-color:var(--v);color:var(--v2)}.pr7 .btn3:disabled{opacity:.55;cursor:default}
+.pr7.best{border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset,0 10px 40px rgba(0,224,164,.08)}.rib{position:absolute;top:-11px;left:18px;background:var(--a);color:#04120d;font-size:11px;font-weight:800;border-radius:6px;padding:3px 9px}
+.pr7.gift{flex-direction:row;align-items:center;gap:16px;margin:0 0 22px;border-color:rgba(0,224,164,.35)}.gift .g1{width:46px;height:46px;border-radius:12px;background:rgba(0,224,164,.12);color:var(--a);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}.gift b{display:block;font-size:16px}.gift span{color:var(--dim);font-size:13px}
+.prnote{color:var(--dim);font-size:12.5px;margin-top:12px}.prnote.beta{color:var(--a)}
 
 </style>
 </head>
 <body class="nodbl">
 <div class="top">
  <a class="logo" href="#/"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M3 16h4l2-7 3 14 3-18 3 16 2-8 2 3h7" stroke="#00e0a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span>MAX <i>MATCH</i></span></a>
- <div class="nav"><a href="#/" data-r="home" data-t="nav_home"></a><a href="#/projects" data-r="projects" data-t="nav_proj"></a></div>
+ <div class="nav"><a href="#/" data-r="home" data-t="nav_home"></a><a href="#/projects" data-r="projects" data-t="nav_proj"></a><a href="#/price" data-r="price" data-t="nav_price"></a></div>
  <div class="sp"></div>
  <div class="lang"><button id="l_uz" onclick="setLang('uz')">UZ</button><button id="l_ru" onclick="setLang('ru')">RU</button><button id="l_en" onclick="setLang('en')">EN</button></div>
 </div>
@@ -304,6 +311,13 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
 <div class="wrap view hide" id="v_dyn"></div>
 <div class="wrap view hide" id="v_dbl"></div>
 <div class="wrap view hide" id="v_proj"><h1 data-t="h_proj_t"></h1><p class="sub" data-t="h_proj_s"></p><div class="hist" id="p_list"></div></div>
+<div class="wrap view hide" id="v_price"><h1 data-t="pr_h1"></h1><p class="sub" data-t="pr_sub"></p>
+<div class="pr7 gift"><div class="g1">1×</div><div><b data-t="pr_gift"></b><span data-t="pr_gift_d"></span></div></div>
+<div class="pr7row">
+<div class="pr7"><h3 data-t="pr_song"></h3><div class="pp"><b id="pp_song"></b><small data-t="pr_per_song"></small></div><div class="pd" data-t="pr_song_d"></div><ul><li data-t="pr_s1"></li><li data-t="pr_s2"></li><li data-t="pr_s3"></li><li data-t="pr_s4"></li><li data-t="pr_s5"></li></ul><a class="btn3" href="#/tune" data-t="pr_upload"></a></div>
+<div class="pr7 best"><span class="rib" data-t="pr_best"></span><h3 data-t="pr_studio"></h3><div class="pp"><b id="pp_studio"></b><small data-t="pr_per_month"></small></div><div class="pd" data-t="pr_studio_d"></div><ul><li data-t="pr_t1"></li><li data-t="pr_t2"></li><li data-t="pr_t3"></li><li data-t="pr_t4"></li><li data-t="pr_t5"></li></ul><button class="btn3 go pay" data-plan="studio" onclick="payPlan('studio')"></button></div>
+<div class="pr7"><h3 data-t="pr_premier"></h3><div class="pp"><b id="pp_premier"></b><small data-t="pr_per_month"></small></div><div class="pd" data-t="pr_premier_d"></div><ul><li data-t="pr_p1"></li><li data-t="pr_p2"></li><li data-t="pr_p3"></li><li data-t="pr_p4"></li><li data-t="pr_p5"></li></ul><button class="btn3 pay vio" data-plan="premier" onclick="payPlan('premier')"></button></div>
+</div><p class="prnote" data-t="pr_note"></p><p class="prnote beta" id="pr_beta" data-t="pr_beta"></p></div>
 
 <div id="fw" class="hide">
  <div class="fwbar"><button class="bk" onclick="fwClose()">← <span data-t="fwback"></span> <kbd>Esc</kbd></button>
@@ -342,7 +356,7 @@ let L="uz";try{L=localStorage.getItem("mm_lang")||"uz"}catch(_){}   // (2026-12-
 let pinR=1/3,memPatched=0,memBuf={},heldPos=null,S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,opening:false,tool:"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:100,loop:null,mq:null};
 let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
-function setLang(l){L=l;setTimeout(()=>{try{cfgShow()}catch(_){}},0);try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
+function setLang(l){L=l;setTimeout(()=>{try{cfgShow();if(!$("v_price").classList.contains("hide"))priceInit()}catch(_){}},0);try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
  document.querySelectorAll("[data-t]").forEach(e=>{if(!(e.classList.contains("lane")&&e.parentNode.classList.contains("has")))e.textContent=t(e.dataset.t)});
  document.querySelectorAll("[data-tt]").forEach(e=>e.title=t(e.dataset.tt));
  $("l_uz").className=l=="uz"?"on":"";$("l_ru").className=l=="ru"?"on":"";$("l_en").className=l=="en"?"on":"";
@@ -835,12 +849,12 @@ const KINDS={tune:{c:"var(--a)",lab:"k_tune",hash:"tune"},dyn:{c:"var(--v)",lab:
 const projs=()=>{try{return JSON.parse(localStorage.getItem("mm_projects")||"[]")}catch(_){return[]}};
 function regProject(id){const l=projs().filter(x=>x!=id);l.unshift(id);try{localStorage.setItem("mm_projects",JSON.stringify(l.slice(0,40)))}catch(_){}}
 function unregProject(id){try{localStorage.setItem("mm_projects",JSON.stringify(projs().filter(x=>x!=id)))}catch(_){}}
-const VIEWS={home:"v_home",tune:"v_tune",dyn:"v_dyn",double:"v_dbl",projects:"v_proj"};
+const VIEWS={home:"v_home",tune:"v_tune",dyn:"v_dyn",double:"v_dbl",projects:"v_proj",price:"v_price"};
 function parseHash(){const h=location.hash.replace(/^#\/?/,""),i=h.indexOf("?");return{path:(i<0?h:h.slice(0,i))||"home",q:new URLSearchParams(i<0?"":h.slice(i+1))}}
 function route(){const{path,q}=parseHash(),v=VIEWS[path]?path:"home";
  for(const k in VIEWS)$(VIEWS[k]).classList.toggle("hide",k!=v);
- document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.r==(v=="projects"?"projects":"home")));
- if(v=="home")homeInit();else if(v=="projects")projInit();else if(v=="tune")tuneEnter(q);else toolEnter(v,q);
+ document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.r==(v=="projects"||v=="price"?v:"home")));
+ if(v=="home")homeInit();else if(v=="projects")projInit();else if(v=="price")priceInit();else if(v=="tune")tuneEnter(q);else toolEnter(v,q);
  window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
 const goNext=(kind,src,id)=>{location.hash="#/"+KINDS[kind].hash+"?from="+id+"&src="+src};
@@ -1095,12 +1109,35 @@ T.en={h1:"Clean a voice",sub:"Drop your vocal — in a minute the notes land whe
  n_dyn:"Dynamics →",n_dbl:"Double →",dl_dyn:"Download the levelled voice",dl_mix:"Download with double",dl_only:"Download double only",
  p_none:"No projects yet",p_new:"New cleaning",k_tune:"Cleaning",k_dyn:"Dynamics",k_double:"Double",p_done:"DONE",p_wk:"WORKING",p_er:"ERROR",p_gone:"deleted",p_del:"Delete?",
  c_raw:"Raw voice",c_tune:"Cleaned",c_dyn:"Levelled",c_dbl:"Double",h_proj_t:"My projects",h_proj_s:"Your latest work. Files are deleted after 24 hours."};
+
+Object.assign(T.uz,{nav_price:"Narxlar",pr_h1:"Narxlar",pr_sub:"Avval eshitasiz, keyin to'laysiz. To'lov Click orqali (Uzcard, Humo).",
+ pr_gift:"Birinchi qo'shiq — bepul",pr_gift_d:"Bitta qo'shiqni to'liq tozalang: muharrir, yuklab olish — hammasi ochiq. Karta so'ralmaydi.",
+ pr_song:"QO'SHIQ",pr_per_song:"so'm / 1 qo'shiq",pr_song_d:"Vaqti-vaqti bilan yozadiganlar uchun",pr_s1:"Avval eshitasiz, keyin to'laysiz",pr_s2:"To'lovdan keyin muharrir — 24 soat",pr_s3:"2 marta bepul qayta ishlash",pr_s4:"Toza WAV, 24-bit",pr_s5:"Dinamika",pr_upload:"Qo'shiq yuklash",
+ pr_best:"STUDIYALAR UCHUN",pr_studio:"STUDIYA",pr_per_month:"so'm / oy",pr_studio_d:"Oyiga 30 qo'shiq",pr_t1:"Muharrir darrov ochiq",pr_t2:"30 qo'shiq / oy",pr_t3:"Qo'shiq ichida qayta ishlash va tahrirlash cheklovsiz",pr_t4:"Loyihalar 7 kun saqlanadi",pr_t5:"1 o'rin (bir vaqtda 1 qurilma)",
+ pr_premier:"PREMIER",pr_premier_d:"Oyiga 100 qo'shiq",pr_p1:"Hammasi Studiyadagidek",pr_p2:"100 qo'shiq / oy",pr_p3:"Navbatsiz — birinchi bo'lib ishlanadi",pr_p4:"Loyihalar 30 kun saqlanadi",pr_p5:"3 o'rin (3 xodim)",
+ pr_pay:"Click orqali to'lash",pr_soon:"Tez orada",pr_note:"Oylik ta'rif 30 kun amal qiladi va kartadan avtomatik yechilmaydi: muddat tugashidan 3 kun oldin Telegramga eslatma keladi.",pr_beta:"Hozir beta: hamma narsa bepul. To'lov ulanganda shu yerda ochiladi."});
+Object.assign(T.ru,{nav_price:"Цены",pr_h1:"Цены",pr_sub:"Сначала слушаете, потом платите. Оплата через Click (Uzcard, Humo).",
+ pr_gift:"Первая песня — бесплатно",pr_gift_d:"Полностью очистите одну песню: редактор и скачивание открыты. Карта не нужна.",
+ pr_song:"ПЕСНЯ",pr_per_song:"сум / 1 песня",pr_song_d:"Для тех, кто пишет время от времени",pr_s1:"Сначала слушаете, потом платите",pr_s2:"После оплаты редактор — 24 часа",pr_s3:"2 бесплатные переобработки",pr_s4:"Чистый WAV, 24 бит",pr_s5:"Динамика",pr_upload:"Загрузить песню",
+ pr_best:"ДЛЯ СТУДИЙ",pr_studio:"СТУДИЯ",pr_per_month:"сум / мес",pr_studio_d:"30 песен в месяц",pr_t1:"Редактор открыт сразу",pr_t2:"30 песен / мес",pr_t3:"Переобработка и правка внутри песни без ограничений",pr_t4:"Проекты хранятся 7 дней",pr_t5:"1 место (1 устройство одновременно)",
+ pr_premier:"PREMIER",pr_premier_d:"100 песен в месяц",pr_p1:"Всё как в Студии",pr_p2:"100 песен / мес",pr_p3:"Без очереди — обрабатывается первым",pr_p4:"Проекты хранятся 30 дней",pr_p5:"3 места (3 сотрудника)",
+ pr_pay:"Оплатить через Click",pr_soon:"Скоро",pr_note:"Месячный тариф действует 30 дней и не списывается с карты автоматически: за 3 дня до конца придёт напоминание в Telegram.",pr_beta:"Сейчас бета: всё бесплатно. Оплата откроется здесь, когда будет подключена."});
+Object.assign(T.en,{nav_price:"Pricing",pr_h1:"Pricing",pr_sub:"Listen first, pay after. Payment via Click (Uzcard, Humo).",
+ pr_gift:"Your first song is free",pr_gift_d:"Clean one song fully: the editor and the download are open. No card needed.",
+ pr_song:"SONG",pr_per_song:"sum / 1 song",pr_song_d:"For those who record now and then",pr_s1:"Listen first, pay after",pr_s2:"Editor for 24 hours after payment",pr_s3:"2 free re-runs",pr_s4:"Clean WAV, 24-bit",pr_s5:"Dynamics",pr_upload:"Upload a song",
+ pr_best:"FOR STUDIOS",pr_studio:"STUDIO",pr_per_month:"sum / month",pr_studio_d:"30 songs a month",pr_t1:"Editor open right away",pr_t2:"30 songs / month",pr_t3:"Unlimited re-runs and edits within a song",pr_t4:"Projects kept 7 days",pr_t5:"1 seat (1 device at a time)",
+ pr_premier:"PREMIER",pr_premier_d:"100 songs a month",pr_p1:"Everything in Studio",pr_p2:"100 songs / month",pr_p3:"No queue — processed first",pr_p4:"Projects kept 30 days",pr_p5:"3 seats (3 staff)",
+ pr_pay:"Pay with Click",pr_soon:"Coming soon",pr_note:"A monthly plan runs 30 days and is never charged automatically: a Telegram reminder comes 3 days before it ends.",pr_beta:"Beta now: everything is free. Payment opens here once it is connected."});
+function priceInit(){const c=CFG||{};$("pp_song").textContent=c.song||"50 000";$("pp_studio").textContent=c.plan_studio||"750 000";$("pp_premier").textContent=c.plan_premier||"1 500 000";
+ document.querySelectorAll(".pr7 .pay").forEach(b=>{b.disabled=!c.pay;b.textContent=t(c.pay?"pr_pay":"pr_soon")});$("pr_beta").classList.toggle("hide",!!c.pay)}
+function payPlan(p){if(!(CFG&&CFG.pay))return;location.href="/api/pay?plan="+encodeURIComponent(p)}
 // the Uzbek text follows the official Latin spelling: oʻ and gʻ (U+02BB)
 for(const k in T.uz)if(typeof T.uz[k]=="string")T.uz[k]=T.uz[k].replace(/([oOgG])'/g,"$1ʻ");
+var CFG={};
 buildShells();setLang(L);show("s_up");route();
 setMode(upMode);
 // v6 home: the price next to a studio's, and a 10 s before/after demo when the server has one
-let CFG={};fetch("/api/config").then(r=>r.json()).then(c=>{CFG=c;cfgShow()}).catch(()=>{});
+fetch("/api/config").then(r=>r.json()).then(c=>{CFG=c;cfgShow();if(parseHash().path=="price")priceInit()}).catch(()=>{});
 function cfgShow(){if(!$("c_price"))return;$("c_studio").textContent=(CFG.studio||"200 000")+" "+t("som");$("c_price").textContent=CFG.price?CFG.price+" "+t("som"):t("beta_free");$("b_demo").classList.toggle("hide",!CFG.demo)}
 let demoSide="after";function demoPlay(){const a=$("au_demo");if(!a.src||a.dataset.s!=demoSide){a.src="/demo/"+demoSide+".mp3";a.dataset.s=demoSide}
  if(a.paused){a.play();$("b_demo").querySelector("span").textContent=t(demoSide=="after"?"demo_after":"demo_before")}else{const tt=a.currentTime;demoSide=demoSide=="after"?"before":"after";a.src="/demo/"+demoSide+".mp3";a.dataset.s=demoSide;a.currentTime=tt;a.play();$("b_demo").querySelector("span").textContent=t(demoSide=="after"?"demo_after":"demo_before")}}
