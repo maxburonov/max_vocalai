@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--bg:#0e0c16;--panel:#161325;--panel2:#1d1930;--line:#2b2640;--txt:#eeeaf6;--dim:#9a93b5;--faint:#5f5878;--ok:#10d98f;--grad:linear-gradient(90deg,#8b5cff,#ff3d8b);--a:#8b5cff;--b:#3d8bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 "Segoe UI",Roboto,Inter,sans-serif;padding:28px 0}
+.wrap{width:1100px;margin:0 auto}
+.k{font-size:11px;letter-spacing:.14em;color:var(--faint);font-weight:700}
+h1{font-size:28px;margin:6px 0 4px}.sub{color:var(--dim);margin:0 0 22px}
+.how{display:flex;gap:10px;margin-bottom:22px}
+.how div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--dim)}
+.how b{color:var(--txt);display:block;font-size:14px}
+.how i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel2);color:var(--a);font-weight:800;font-size:12px;margin-right:8px;border:1px solid var(--line)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px;display:flex;gap:18px;align-items:stretch}
+.step.on{border-color:#8b5cff;box-shadow:0 0 0 1px #8b5cff55,0 10px 40px #8b5cff22}
+.num{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;background:var(--grad);color:#fff}
+.num.off{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+.body{flex:1}.t{font-size:18px;font-weight:700;margin:4px 0 2px}.t small{font-size:12px;font-weight:600;color:var(--b);background:#3d8bff1f;border-radius:20px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.d{color:var(--dim);font-size:13.5px;margin-bottom:12px}
+.drop{border:2px dashed #8b5cff88;border-radius:14px;background:#8b5cff0d;padding:22px;display:flex;align-items:center;gap:18px}
+.drop.b{border-color:#3d8bff77;background:#3d8bff0b}
+.ic{width:52px;height:52px;border-radius:14px;background:#8b5cff22;display:grid;place-items:center}
+.drop.b .ic{background:#3d8bff22}
+.dt{font-weight:700;font-size:16px}.dd{color:var(--dim);font-size:13px}
+.btn{margin-left:auto;background:var(--grad);color:#fff;border-radius:10px;padding:11px 20px;font-weight:700}
+.btn.g{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+.help{margin-top:10px;font-size:13px;color:var(--dim)}.help a{color:#b49bff;text-decoration:underline}
+.opt{display:flex;gap:12px}
+.card{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 14px}
+.card.sel{border-color:#8b5cff;background:#8b5cff1a}
+.card b{display:block}.card span{font-size:12.5px;color:var(--dim)}
+.rad{float:right;width:16px;height:16px;border-radius:50%;border:2px solid var(--faint)}.card.sel .rad{border:5px solid #8b5cff}
+.go{display:flex;align-items:center;gap:16px;margin-top:14px}
+.big{background:#2a2540;color:#7d7599;border-radius:12px;padding:14px 34px;font-weight:800;font-size:17px}
+.note{color:var(--faint);font-size:13px}
+.foot{color:var(--faint);font-size:12.5px;margin-top:6px}
+.tag{position:absolute;background:#ff3d8b;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px}
+</style></head><body><div class="wrap">
+<div class="k">1 · TOZALASH</div>
+<h1>Ovozni tozalash</h1>
+<p class="sub">Yozib olgan vokalingizni yuklang — Max Match uni notalarga tushiradi. 3 ta oddiy qadam.</p>
+<div class="step on"><div class="num">1</div><div class="body">
+ <div class="t">Ovozingizni yuklang</div>
+ <div class="d">Faqat sizning ovozingiz, musiqasiz (akapella). wav, mp3, m4a, flac — 10 daqiqagacha.</div>
+ <div class="drop"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b49bff" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg></div>
+  <div><div class="dt">Faylni shu yerga tashlang</div><div class="dd">yoki tugmani bosib kompyuterdan tanlang</div></div>
+  <div class="btn">Fayl tanlash</div></div>
+ <div class="help">Vokalingiz musiqa bilan aralashganmi? <a>Ovozni ajratib olish — 3 qadam</a></div>
+</div></div>
+<div class="step"><div class="num off">2</div><div class="body">
+ <div class="t">Original qo‘shiqchining vokali <small>ixtiyoriy</small></div>
+ <div class="d">Bo‘lsa — ovozingiz uning notalari, bezaklari va vibratosiga moslanadi. Bo‘lmasa — qo‘shiq tonalligi bo‘yicha tozalanadi.</div>
+ <div class="drop b"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fb0ff" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+  <div><div class="dt">Original vokalni tashlang</div><div class="dd">xuddi shu qo‘shiq, xuddi shu boshlanish</div></div>
+  <div class="btn g">Fayl tanlash</div></div>
+</div></div>
+<div class="step"><div class="num off">3</div><div class="body">
+ <div class="t">Qanday tozalansin?</div>
+ <div class="opt">
+  <div class="card sel"><div class="rad"></div><b>Originalga yaqin</b><span>har bir nota originaldagidek — tavsiya</span></div>
+  <div class="card"><div class="rad"></div><b>Tabiiyroq</b><span>o‘z uslubingiz qoladi, faqat falsh tuzatiladi</span></div>
+ </div>
+ <div class="go"><div class="big">Boshlash</div><div class="note">Avval 1-qadamda ovozingizni yuklang</div></div>
+ <div class="foot">Fayllar 24 soatdan keyin o‘chiriladi. Natijani tinglab, yoqmagan joyni muharrirda qaytarasiz.</div>
+</div></div>
+</div></body></html>
