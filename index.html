@@ -766,7 +766,7 @@ async function editOpen(){if(edit.on||edit.opening||!job)return;edit.opening=tru
  catch(_){setStat(t("net"))}finally{edit.opening=false}}
 // after an edit only the stretch the engine rendered again is fetched (an HTTP Range of the file) and laid into the copy
 // in memory - not the whole song again (a 3-minute 24-bit stereo take is ~50 MB); the whole file only as a fallback
-async function reloadAfter(t0,t1){const id=job,B=memBuf.after;
+async function reloadAfter(t0,t1){const id=job,B=memBuf.after;if(t0!=null&&t1!=null){t0=Math.max(0,t0-0.05);t1=t1+0.05}   // (2026-12-14: t0/t1 come rounded to 1 ms - the last samples of a span could stay old; 50 ms more each side, the same bytes as the file)
  if(B&&t0!=null&&t1>t0&&B.length>44&&String.fromCharCode(...B.slice(36,40))=="data"){
   try{const dv=new DataView(B.buffer,B.byteOffset),sr=dv.getUint32(24,true),ba=dv.getUint16(32,true),a=44+Math.max(0,Math.floor(t0*sr))*ba,b=Math.min(B.length,44+Math.ceil(t1*sr)*ba)-1;
    if(b>a){const r=await fetch("/api/job/"+id+"/raw/tuned",{cache:"no-store",headers:{Range:"bytes="+a+"-"+b}});
