@@ -361,7 +361,7 @@ namespace maxdsp::vocal
             const double half = 0.5 / hop, W = 0.35 / hop;
             size_t near = 0; for (double d : dev) if (std::abs (d - off) <= half) ++near;
             if ((double) near < 0.7 * (double) dev.size()) return;                    // not one timeline: as aligned
-            a.sharedTimeline = true;
+            a.sharedTimeline = true; a.sharedOffsetFrames = off;
             auto pc = [] (double d) { d = std::fmod (d, 1200.0); if (d > 600.0) d -= 1200.0; if (d < -600.0) d += 1200.0; return std::abs (d); };
             std::vector<char> bad ((size_t) n, 0);
             for (long k = 0; k < n; ++k) bad[(size_t) k] = std::abs (a.refFrameOfUser[(size_t) k] - (double) k - off) > W ? 1 : 0;
@@ -403,6 +403,30 @@ namespace maxdsp::vocal
                 k = e0 + 1;
             }
             a.realignedSeconds = realigned * hop; a.unsureSeconds = unsure * hop;
+            // (19:24, the user: "1:51 dan keyin ham juda falsh": at 110.9-111.6 s the singer holds one note where the
+            // reference sings a fast run; with nothing in the voice to hold it, the frame-by-frame alignment wandered
+            // 0.1-0.2 s inside the note and the run was laid on out of step.) On one timeline the two takes drift apart
+            // only slowly (a phrase early or late): the alignment's distance from the clock is smoothed - its running
+            // median over 0.6 s, then a 0.2 s average - and the pitch refinement after this lines up the fine detail.
+            {
+                std::vector<double> d ((size_t) n), m ((size_t) n);
+                for (long q = 0; q < n; ++q) d[(size_t) q] = a.refFrameOfUser[(size_t) q] - (double) q;
+                const long hm = (long) std::lround (0.3 / hop), hb = (long) std::lround (0.1 / hop);
+                std::vector<double> win;
+                for (long q = 0; q < n; ++q)
+                {
+                    win.assign (d.begin() + std::max (0L, q - hm), d.begin() + std::min (n, q + hm + 1));
+                    std::nth_element (win.begin(), win.begin() + (long) win.size() / 2, win.end());
+                    m[(size_t) q] = win[win.size() / 2];
+                }
+                std::vector<double> cum ((size_t) n + 1, 0.0);
+                for (long q = 0; q < n; ++q) cum[(size_t) q + 1] = cum[(size_t) q] + m[(size_t) q];
+                for (long q = 0; q < n; ++q)
+                {
+                    const long q0 = std::max (0L, q - hb), q1 = std::min (n - 1, q + hb);
+                    a.refFrameOfUser[(size_t) q] = (double) q + (cum[(size_t) q1 + 1] - cum[(size_t) q0]) / (double) (q1 - q0 + 1);
+                }
+            }
         }
 
         // the nearest degree of the song's scale (cents): the learned degrees, else the key's notes on the tuning
@@ -1354,6 +1378,38 @@ namespace maxdsp::vocal
 
         if (! researchEnv ("VM_NOREFINE")) refineByPitch (a);   // (research switch)
         if (! researchEnv ("VM_NO_RUNLAG")) refineRuns (a);      // (research switch)
+        // (19:24, 1:51 of the user's song) inside a note the singer HOLDS (its line within 40 c) the pitch refinement has
+        // nothing to hold on to and lays the reference's run over it a frame or twenty out of step; on one timeline the
+        // smoothed clock alignment is used there instead - the run comes as the reference sings it, in time
+        if (a.sharedTimeline)
+        {
+            const long n = (long) a.refFrameOfUser.size();
+            const double hop = a.user.hopSeconds;
+            std::vector<double> d ((size_t) n), m ((size_t) n), cum ((size_t) n + 1, 0.0), win;
+            for (long q = 0; q < n; ++q) d[(size_t) q] = a.refFrameOfUser[(size_t) q] - (double) q;
+            const long hm = (long) std::lround (0.3 / hop), hb = (long) std::lround (0.1 / hop);
+            for (long q = 0; q < n; ++q)
+            {
+                win.assign (d.begin() + std::max (0L, q - hm), d.begin() + std::min (n, q + hm + 1));
+                std::nth_element (win.begin(), win.begin() + (long) win.size() / 2, win.end());
+                m[(size_t) q] = win[win.size() / 2];
+            }
+            for (long q = 0; q < n; ++q) cum[(size_t) q + 1] = cum[(size_t) q] + m[(size_t) q];
+            for (const auto& nt : splitNotes (a.user))
+            {
+                if (nt.end - nt.start < 0.3) continue;
+                std::vector<double> v;
+                for (int q = nt.firstFrame; q <= nt.lastFrame && q < n; ++q) if (a.user.frames[(size_t) q].voiced) v.push_back (a.user.frames[(size_t) q].cents);
+                if (v.size() < 10) continue;
+                std::sort (v.begin(), v.end());
+                if (v[v.size() * 9 / 10] - v[v.size() / 10] > 40.0) continue;          // not held: the refinement stays
+                for (long q = std::max (0, nt.firstFrame); q <= std::min ((long) nt.lastFrame, n - 1); ++q)
+                {
+                    const long q0 = std::max (0L, q - hb), q1 = std::min (n - 1, q + hb);
+                    a.refFrameOfUser[(size_t) q] = (double) q + (cum[(size_t) q1 + 1] - cum[(size_t) q0]) / (double) (q1 - q0 + 1);
+                }
+            }
+        }
 
         // the notes and what the reference sings over each one
         const auto refNotes = splitNotes (a.ref);
@@ -1600,7 +1656,11 @@ namespace maxdsp::vocal
                     m.decision = std::abs (m.refCents - m.userCents) < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
                 // (19:06, the user: "ba'zi xato tonlar ketyapti" - on his song two long notes were sung 4.2 semitones under the
                 // reference and stayed: up to a fifth now)
-                if (s.exact && m.refVoiced >= 0.5 && std::abs (m.refCents - m.userCents) <= 700.0)
+                // (19:16, the user: "3-4-5 sekundlarda falsh ko'p": a 0.18 s note at 3.8 s, sung where the reference rests,
+                // was read against the reference's next note and moved 600 c. A move over 250 c only for a held note (0.3 s
+                // and more) over which the reference sings (70 % of the lined-up time).)
+                const double far = std::abs (m.refCents - m.userCents);
+                if (s.exact && m.refVoiced >= 0.5 && far <= 700.0 && (far <= 250.0 || (m.refVoiced >= 0.7 && m.note.end - m.note.start >= 0.3)))
                     m.decision = std::abs (m.refCents - m.userCents) < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
             }
             setTarget (m, s, a.placeShiftCents);
@@ -2134,6 +2194,16 @@ namespace maxdsp::vocal
             for (long k = 0; k < (long) n; ++k)
             {
                 if (! can[(size_t) k] || apart[(size_t) k] || us[(size_t) k] <= 0 || rs[(size_t) k] <= 0) continue;
+                // (19:16: at 3.9 s of the user's song the singer sings where the reference rests, the alignment reached
+                // 0.3 s on to its next note and Follow bent the voice 400 c - falsh.) Takes on one timeline: Follow only
+                // where the reference itself sings within 0.1 s of the same moment.
+                if (a.sharedTimeline)
+                {
+                    const long c0 = std::lround ((double) k + a.sharedOffsetFrames), wv = std::lround (0.1 / hop);
+                    bool sings = false;
+                    for (long q = std::max (0L, c0 - wv); q <= std::min ((long) a.ref.frames.size() - 1, c0 + wv) && ! sings; ++q) sings = a.ref.frames[(size_t) q].voiced;
+                    if (! sings) continue;
+                }
                 const bool inOrn = k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k]);
                 const double o = inOrn ? 0.0 : off[(size_t) k];
                 const double d = us[(size_t) k] + e.shiftCents[(size_t) k] - (rs[(size_t) k] + o);
@@ -2250,7 +2320,11 @@ namespace maxdsp::vocal
                     if ((size_t) k < beforeMelody.size()) e.shiftCents[(size_t) k] = beforeMelody[(size_t) k];
         // where the alignment could not be trusted even after realignment (realignSharedTimeline) the voice stays as sung
         // (a note set by hand still goes where the user put it); the slew limit below eases it in and out
-        if (! a.alignUnsure.empty())
+        // (exact, 2026-12-14 19:24, "1:51 dan keyin ham juda falsh": the 4 s of the user's song marked unsure were all
+        // places the singer was out of tune - the clock-time reference there did not fit his line because his line was
+        // wrong, and leaving it as sung left the falsh. Exact matching keeps the clock-time reference there: the takes
+        // share one timeline, and a place he wants as sung goes back by hand in the editor.)
+        if (! a.alignUnsure.empty() && ! (s.exact && a.sharedTimeline))
         {
             std::vector<char> byHand (n, 0);
             for (const auto& m : a.notes)
