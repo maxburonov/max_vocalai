@@ -42,11 +42,11 @@ namespace
 
 int main (int argc, char** argv)
 {
-    if (argc < 4) { std::fprintf (stderr, "usage: maxmatch_job <vocal.wav> <reference.wav> <outdir> [--timing] [--natural] [--refkey]   (reference - = none)\n"); return 2; }
+    if (argc < 4) { std::fprintf (stderr, "usage: maxmatch_job <vocal.wav> <reference.wav> <outdir> [--timing] [--natural] [--refkey] [--exact]   (reference - = none)\n"); return 2; }
     const std::string vocalPath = argv[1], refPath = argv[2], dir = argv[3];
-    bool timing = false, natural = false, refKey = false;   // --refkey: a vocal sung in another key is moved into the reference's
+    bool timing = false, natural = false, refKey = false, exact = false;   // --refkey: a vocal sung in another key is moved into the reference's
     const bool noRef = refPath == "-";                       // reference "-": none - the vocal is cleaned by its own key       // --natural: without Follow (the singer's own way stays where it differs)
-    for (int i = 4; i < argc; ++i) { const std::string x = argv[i]; if (x == "--timing") timing = true; else if (x == "--natural") natural = true; else if (x == "--refkey") refKey = true; }
+    for (int i = 4; i < argc; ++i) { const std::string x = argv[i]; if (x == "--timing") timing = true; else if (x == "--natural") natural = true; else if (x == "--refkey") refKey = true; else if (x == "--exact") exact = true; }
     const auto t0 = std::chrono::steady_clock::now();
     { std::error_code ec; std::filesystem::create_directories (dir, ec); }      // (QA 2026-12-12: a missing folder failed only after the whole job)
 
@@ -91,6 +91,9 @@ int main (int argc, char** argv)
     s.expression = 0.0;            // the level of every note stays the singer's own (the DAW's Expression laid the reference's dynamics
     s.expressionPitch = 0.3;       // over it: on the user's third song 4 % of the 100 ms blocks moved over 3 dB); the pitch part stays
     s.leaveCents = 12.0;
+    // (2026-12-14 18:41, the user: "100% moslashtirish kerak referensga" - a place he does not like he puts back to the
+    // original in the editor.) Exact is the standard now; --natural keeps the singer's own way as before.
+    if (exact || ! natural) { s.exact = true; s.leaveCents = 0.0; }
     s.centreNotes = true;
     // (no-reference strength: the MatchSettings defaults, picked on the user's Melodyne songs)
     s.engine = 0;   // PSOLA (user 2026-12-11: "do not damage the voice"): on his three songs it kept the voice nearer the untouched one than his own Melodyne did and than the harmonic engine (softened pulses 1-3 % vs 3 % vs 7 %; timbre 0.7-0.9 dB vs 0.9-1.0 vs 1.2-1.4)

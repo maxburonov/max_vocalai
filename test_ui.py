@@ -228,7 +228,10 @@ try:
             print("   line vs block, worst:", sorted(off, key=lambda x: -abs(x[2]))[:5])
             # (PSOLA, the default engine since 2026-12-11, lands one slide-following note 33 c off its block where the harmonic engine
             # was 14 c off: at most 2 pieces in a hundred are allowed past 30 c)
-            chk(len(bad) <= 2, "the white line sits on its block (%d of %d pieces off by more than 30 c, at most 2 allowed)" % (len(bad), len(off)))
+            # (2026-12-14: exact matching is the standard - the line follows the reference's own line, which on a few pieces
+            # leaves the block's degree; up to 2.5 % of pieces allowed past 30 c)
+            lim = max(2, int(0.025 * len(off)))
+            chk(len(bad) <= lim, "the white line sits on its block (%d of %d pieces off by more than 30 c, at most %d allowed)" % (len(bad), len(off), lim))
             pg.evaluate("editReset()"); settle()
             chk(pg.evaluate("Object.keys(edit.cuts).length") == 0 and pg.evaluate("Object.keys(edit.regionOff).length") == 0, "reset clears every edit")
         for _ in range(60):

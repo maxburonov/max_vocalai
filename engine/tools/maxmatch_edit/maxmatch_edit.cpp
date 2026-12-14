@@ -84,6 +84,7 @@ int main (int argc, char** argv)
     s.expression = 0.0;
     s.expressionPitch = 0.3;
     s.leaveCents = 12.0;
+    if (! natural) { s.exact = true; s.leaveCents = 0.0; }   // as maxmatch_job (2026-12-14: exact is the standard)
     s.centreNotes = true;
     s.engine = 0;   // PSOLA, as maxmatch_job (the editor must render with the engine the job used)
     if (const char* x = std::getenv ("MM_ENGINE")) s.engine = std::atoi (x);

@@ -34,6 +34,8 @@ namespace maxdsp::vocal
         double amount = 1.0;            // 0..1: how far toward the target centre (1 = onto it; user 2026-11-09: clean, no falsh)
         double ownWay = 0.35;            // 0..1: how easily a difference counts as "on purpose" (higher = keeps more)
         double inTuneCents = 8.0;       // closer than this already counts as in tune
+        bool exact = false;             // (2026-12-14, the user: "100% atrofida bir xil qilib ber reference bilan") every note the
+                                        // reference sings goes to its note, Follow from 3 c, no revert to the singer's figure, no Leave
         bool tuneHarmonies = true;      // a harmony line is tuned to the key (off: kept like any other own note)
         bool tuneOwnNotes = true;       // a note sung another way on purpose keeps its note but is put in tune (the
                                         // nearest semitone in the reference's tuning): no falsh anywhere

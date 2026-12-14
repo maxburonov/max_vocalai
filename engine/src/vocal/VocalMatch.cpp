@@ -1598,6 +1598,8 @@ namespace maxdsp::vocal
                     && std::abs (m.refCents - m.userCents) <= 250.0     // a figure a third or more away stays the singer's (2026-12-10)
                     && ! (m.prob[1] >= 0.9 && std::abs (m.ownCents - m.userCents) <= 10.0 && std::abs (m.refDegreeCents - m.ownCents) > 50.0))
                     m.decision = std::abs (m.refCents - m.userCents) < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
+                if (s.exact && m.refVoiced >= 0.5 && std::abs (m.refCents - m.userCents) <= 400.0)
+                    m.decision = std::abs (m.refCents - m.userCents) < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
             }
             setTarget (m, s, a.placeShiftCents);
         }
@@ -1965,7 +1967,7 @@ namespace maxdsp::vocal
                             const double ud = uc[(size_t) k] - us[(size_t) k];
                             const double w = std::min ({ 1.0, (k - (k0 + held) + 1) / (double) ramp, ((k1 - held) - k + 1) / (double) ramp });
                             // (07:37, the user on B: "oxirida sal oshirib yuborilgan" - the reference's wiggle in full was too much: 70 %)
-                            e.shiftCents[(size_t) k] += std::clamp (w * (std::clamp (0.7 * rd, -80.0, 80.0) - ud), -150.0, 150.0);
+                            e.shiftCents[(size_t) k] += std::clamp (w * (std::clamp ((s.exact ? 1.0 : 0.7) * rd, -80.0, 80.0) - ud), -150.0, 150.0);
                         }
                         continue;       // the note's way in and out: the path below
                     }
@@ -2061,6 +2063,8 @@ namespace maxdsp::vocal
             {
                 if (m.userChoice && m.decision == MatchDecision::kept) continue;
                 if (m.decision == MatchDecision::harmony || m.decision == MatchDecision::noReference) continue;
+                if (! std::isnan (m.manualCents)) continue;     // a note set by hand is never pulled back (2026-12-14: with exact
+                                                                // Follow it went back to the reference after every drag)
                 const int k0 = m.note.firstFrame, k1 = std::min (m.note.lastFrame, (int) n - 1);
                 const bool same = m.decision == MatchDecision::tuned || m.decision == MatchDecision::inTune;
                 if (m.decision == MatchDecision::kept && m.note.end - m.note.start >= 0.2)
@@ -2118,7 +2122,7 @@ namespace maxdsp::vocal
             const int w = std::max (1, (int) std::lround (0.05 / hop));
             // dev: how far the render's line is from the line it should be on; lo / hi: from where it starts to move and
             // from where the whole difference goes
-            std::vector<double> dev (n, 0.0), lo (n, 12.0), hi (n, 30.0);
+            std::vector<double> dev (n, 0.0), lo (n, s.exact ? 3.0 : 12.0), hi (n, s.exact ? 10.0 : 30.0);
             if (s.followLineOut != nullptr) s.followLineOut->assign (n, 0.0);
             // first the plain difference of the two 12 ms lines, and where the singer holds a note
             std::vector<double> raw (n, 0.0);
@@ -2164,7 +2168,7 @@ namespace maxdsp::vocal
                 {
                     const bool inOrn = k < (long) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k]);
                     d = usl[(size_t) k] + shs[(size_t) k] - (rsl[(size_t) k] + (inOrn ? 0.0 : off[(size_t) k]));
-                    lo[(size_t) k] = 60.0; hi[(size_t) k] = 85.0;
+                    lo[(size_t) k] = s.exact ? 3.0 : 60.0; hi[(size_t) k] = s.exact ? 10.0 : 85.0;
                 }
                 dev[(size_t) k] = d;
             }
@@ -2201,7 +2205,7 @@ namespace maxdsp::vocal
         // with shifts of 220-390 c - a voice bent that far for a moment is no longer his. So: where the ornament and
         // Follow ask for more than 150 c on top of the note-by-note tuning for 40 ms or more, the whole place - out to
         // where they ask for under 30 c - goes back to the note-by-note tuning: his own figure, each note of it in tune.
-        if (s.follow > 0.0 && n > 40)
+        if (s.follow > 0.0 && n > 40 && ! s.exact)
         {
             const int need = std::max (1, (int) std::lround (0.04 / e.hopSeconds));
             // (there the tuning itself is taken as its 120 ms average: a slide of 60 ms counted as a "note" of its own had
@@ -2234,6 +2238,12 @@ namespace maxdsp::vocal
                 k = q + 1;
             }
         }
+        // a note set by hand gets the note-by-note tuning the user gave it - no ornament, Follow or reference wiggle laid
+        // over it (2026-12-14: with exact matching, a dragged note was pulled back toward the reference's line)
+        for (const auto& m : a.notes)
+            if (! std::isnan (m.manualCents))
+                for (int k = std::max (0, m.note.firstFrame); k <= std::min (m.note.lastFrame, (int) n - 1); ++k)
+                    if ((size_t) k < beforeMelody.size()) e.shiftCents[(size_t) k] = beforeMelody[(size_t) k];
         // where the alignment could not be trusted even after realignment (realignSharedTimeline) the voice stays as sung
         // (a note set by hand still goes where the user put it); the slew limit below eases it in and out
         if (! a.alignUnsure.empty())
