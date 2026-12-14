@@ -1815,8 +1815,84 @@ namespace maxdsp::vocal
             const int h = std::max (1, (int) std::lround (0.075 / e.hopSeconds));
             const auto us = boxSmooth (uc, h), rs = boxSmooth (rc, h);
             const int ramp = std::max (1, (int) std::lround (0.03 / e.hopSeconds));
+            // Reference vibrato (2026-12-14, the user: "vibratolarni ham reference dek qilish kerak, hozir qaltirashlar ko'p";
+            // "professional aytilgandek"): on a note the reference holds, the singer's own wiggle is taken out IN FULL and
+            // the reference's put in its place - not a 30 % blend of the two (two vibratos of different speed and phase
+            // added together wobble: the "qaltirash"). The reference is read along a straight line from the note's lined-up
+            // start to its end (the frame-by-frame alignment jitters by a frame or two, and a jittered vibrato is shaky -
+            // what the full Expression of 2026-11-10 sounded like). Where the reference holds the note steady, the
+            // singer's wobble simply goes. (VM_REFVIB=0: the blend as before - for A/B)
+            static const bool refVib = ! (researchEnv ("VM_REFVIB") && std::atoi (researchEnv ("VM_REFVIB")) == 0);
+            std::vector<double> rcR, rsR, rateR;
+            if (refVib)
+            {
+                rcR.assign (a.ref.frames.size(), 0.0);
+                for (size_t k = 0; k < rcR.size(); ++k) if (a.ref.frames[k].voiced) rcR[k] = a.ref.frames[k].cents + a.octaveCents;
+                rsR = boxSmooth (rcR, h);
+                // how fast the reference's wiggle goes, around each frame (sign changes of its detail over 300 ms):
+                // (08:17, the user on C: "20-sekunddan keyin tez o'ynayapti juda, shunaqa tez vibratolarni olmasin") -
+                // a singer's vibrato is 5-7 a second; a faster shake is not taken (from 7 a second it fades out, gone at 8)
+                rateR.assign (rcR.size(), 0.0);
+                const int hw = std::max (2, (int) std::lround (0.15 / e.hopSeconds));
+                std::vector<int> sgn (rcR.size(), 0);
+                for (size_t k = 0; k < rcR.size(); ++k) if (rcR[k] > 0 && rsR[k] > 0) { const double d = rcR[k] - rsR[k]; sgn[k] = d > 2.0 ? 1 : d < -2.0 ? -1 : 0; }
+                for (int k = 0; k < (int) rcR.size(); ++k)
+                {
+                    int changes = 0, prev = 0, frames = 0;
+                    for (int q = std::max (0, k - hw); q <= std::min ((int) rcR.size() - 1, k + hw); ++q)
+                    {
+                        ++frames;
+                        if (sgn[(size_t) q] == 0) continue;
+                        if (prev != 0 && sgn[(size_t) q] != prev) ++changes;
+                        prev = sgn[(size_t) q];
+                    }
+                    rateR[(size_t) k] = 0.5 * changes / std::max (1e-9, frames * e.hopSeconds);
+                }
+            }
+            auto refDetail = [&] (double rf) -> double      // the reference's detail at a fractional ref frame (NaN = none)
+            {
+                const long r0 = (long) std::floor (rf), r1 = r0 + 1;
+                if (r0 < 0 || r1 >= (long) rcR.size() || rcR[(size_t) r0] <= 0 || rcR[(size_t) r1] <= 0 || rsR[(size_t) r0] <= 0 || rsR[(size_t) r1] <= 0)
+                    return std::numeric_limits<double>::quiet_NaN();
+                const double f = rf - (double) r0;
+                return (1.0 - f) * (rcR[(size_t) r0] - rsR[(size_t) r0]) + f * (rcR[(size_t) r1] - rsR[(size_t) r1]);
+            };
+            const int held = std::max (1, (int) std::lround (0.06 / e.hopSeconds));
             for (auto& m : a.notes)
             {
+                if (refVib && (m.decision == MatchDecision::tuned || m.decision == MatchDecision::inTune)
+                    && m.vibrato >= 0.999 && std::isnan (m.manualCents)
+                    && m.note.lastFrame - m.note.firstFrame >= 4 * held && m.refVoiced > 0.7)
+                {
+                    const int k0 = m.note.firstFrame, k1 = std::min (m.note.lastFrame, (int) n - 1);
+                    const double rA = refFrameAt (a, k0 + held), rB = refFrameAt (a, k1 - held);
+                    // the reference is read at its own speed, never faster: a longer reference note squeezed into a
+                    // shorter sung one made its vibrato quicker (the second half of C). Slower by at most 20 %; where the
+                    // reference note ends before ours, its wiggle fades out over 80 ms and the note is held steady.
+                    const double span = std::max (1, (k1 - held) - (k0 + held));
+                    const double speed = std::clamp ((rB - rA) / span, 0.8, 1.0);
+                    const double rEnd = std::max (rA, rB);
+                    const int fadeOut = std::max (1, (int) std::lround (0.08 / e.hopSeconds));
+                    if (rB > rA)
+                    {
+                        for (int k = k0 + held; k <= k1 - held; ++k)
+                        {
+                            if (k < (int) a.ornament.size() && ! std::isnan (a.ornament[(size_t) k])) continue;
+                            if (uc[(size_t) k] <= 0 || us[(size_t) k] <= 0) continue;
+                            const double rf = rA + speed * (double) (k - (k0 + held));
+                            double rd = refDetail (std::min (rf, rEnd));
+                            if (std::isnan (rd)) rd = 0.0;                          // the reference silent there: held steady
+                            if (rf > rEnd) rd *= std::max (0.0, 1.0 - (rf - rEnd) / fadeOut);
+                            const long rr = std::clamp ((long) std::lround (std::min (rf, rEnd)), 0L, (long) rateR.size() - 1);
+                            if (! rateR.empty()) rd *= std::clamp (8.0 - rateR[(size_t) rr], 0.0, 1.0);   // 7/s full, 8/s none
+                            const double ud = uc[(size_t) k] - us[(size_t) k];
+                            const double w = std::min ({ 1.0, (k - (k0 + held) + 1) / (double) ramp, ((k1 - held) - k + 1) / (double) ramp });
+                            // (07:37, the user on B: "oxirida sal oshirib yuborilgan" - the reference's wiggle in full was too much: 70 %)
+                            e.shiftCents[(size_t) k] += std::clamp (w * (std::clamp (0.7 * rd, -80.0, 80.0) - ud), -150.0, 150.0);
+                        }
+                        continue;       // the note's way in and out: the path below
+                    }
+                }
                 // (also the notes kept as sung: they keep their note, and take the reference's way of singing it -
                 // the user, 2026-11-10: "boshqacha aytilgan joylarni ham ozgina yaqinlashtir"; not the ones kept by hand)
                 const bool keptAuto = m.decision == MatchDecision::kept && ! m.userChoice;
