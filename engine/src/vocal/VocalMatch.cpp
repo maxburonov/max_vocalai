@@ -361,6 +361,7 @@ namespace maxdsp::vocal
             const double half = 0.5 / hop, W = 0.35 / hop;
             size_t near = 0; for (double d : dev) if (std::abs (d - off) <= half) ++near;
             if ((double) near < 0.7 * (double) dev.size()) return;                    // not one timeline: as aligned
+            a.sharedTimeline = true;
             auto pc = [] (double d) { d = std::fmod (d, 1200.0); if (d > 600.0) d -= 1200.0; if (d < -600.0) d += 1200.0; return std::abs (d); };
             std::vector<char> bad ((size_t) n, 0);
             for (long k = 0; k < n; ++k) bad[(size_t) k] = std::abs (a.refFrameOfUser[(size_t) k] - (double) k - off) > W ? 1 : 0;
@@ -1584,7 +1585,19 @@ namespace maxdsp::vocal
                     const bool ownDegree = m.prob[1] >= 0.9 && m.note.end - m.note.start >= 0.18 && std::abs (m.ownCents - m.userCents) <= 10.0 && std::abs (m.refDegreeCents - m.ownCents) > 50.0;
                     m.decision = (off < 150.0 && ! held && ! ownDegree && slipLimitOk && ! (m.note.end - m.note.start < 0.08 && off > 100.0))
                                ? (off < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned) : MatchDecision::kept;
+                    // (2026-12-14 17:50, the user: "falsh notalar bor baribir. Reference toza" - on his song the notes left
+                    // off a clean, steady reference note were kept / harmony ones, 98-400 c off.) Takes on one timeline (the
+                    // same song): where the reference sings ONE note over the whole lined-up time and the note is not a
+                    // blip, the reference's note is taken - except the singer's own degree (ownDegree, the user's rule of
+                    // 2026-12-12).
+                    if (a.sharedTimeline && m.refNotes == 1 && m.refVoiced >= 0.8 && m.note.end - m.note.start >= 0.12 && ! ownDegree && off <= 250.0)
+                        m.decision = off < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
                 }
+                if (a.sharedTimeline && (m.decision == MatchDecision::kept || m.decision == MatchDecision::harmony)
+                    && m.refNotes == 1 && m.refVoiced >= 0.8 && m.note.end - m.note.start >= 0.12
+                    && std::abs (m.refCents - m.userCents) <= 250.0     // a figure a third or more away stays the singer's (2026-12-10)
+                    && ! (m.prob[1] >= 0.9 && std::abs (m.ownCents - m.userCents) <= 10.0 && std::abs (m.refDegreeCents - m.ownCents) > 50.0))
+                    m.decision = std::abs (m.refCents - m.userCents) < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
             }
             setTarget (m, s, a.placeShiftCents);
         }
@@ -2360,8 +2373,14 @@ namespace maxdsp::vocal
                 // block and the engine agree on its middle (with every frame they were up to 19 c apart)
                 for (int k = c0 + (c0 & 1); k <= c1; k += 2) if (a.user.frames[(size_t) k].voiced) v.push_back (a.user.frames[(size_t) k].cents + e.shiftCents[(size_t) k]);
                 if (v.size() < 2) continue;
-                std::nth_element (v.begin(), v.begin() + (long) v.size() / 2, v.end());
-                const double d = std::clamp (m.targetCents - v[v.size() / 2], -100.0, 100.0);
+                // (2026-12-14 17:50, the user: "falsh notalar bor baribir"; at 55.45 s of his song a run sung within 30 c of
+                // the reference was pushed 100 c sharp to its median here.) A note the engine decided is centred only when it
+                // holds one pitch (10-90 % of its line within 60 c), and by 25 c at most; a note set by hand as before.
+                const bool byHand = ! std::isnan (m.manualCents);
+                std::sort (v.begin(), v.end());
+                if (! byHand && v[v.size() * 9 / 10] - v[v.size() / 10] > 60.0) continue;
+                const double lim = byHand ? 100.0 : 25.0;
+                const double d = std::clamp (m.targetCents - v[v.size() / 2], -lim, lim);
                 if (std::abs (d) < 0.5) continue;
                 for (int k = k0; k <= k1; ++k)
                 {
