@@ -341,6 +341,69 @@ namespace maxdsp::vocal
             return a.refFrameOfUser[(size_t) std::clamp (k, 0, (int) a.refFrameOfUser.size() - 1)];
         }
 
+        // Realignment (2026-12-14, the user: "qayta moslanadi"; on his song the alignment read the reference 1.4 s away at
+        // 108 s and 4.7 s away at 204 s - other notes of the song were put on the voice). When the two takes share one
+        // timeline (the same song over the same backing: most of the alignment within 0.5 s of one constant offset), a
+        // stretch that strays more than 0.35 s from that offset is lined up again: the best constant lag within
+        // +-0.35 s of the offset by the two pitch lines (octave folded). If even that leaves them over 60 c apart, the
+        // stretch is not trusted: alignUnsure, and the render leaves it as sung.
+        void realignSharedTimeline (MatchAnalysis& a)
+        {
+            const long n = (long) a.refFrameOfUser.size(), nr = (long) a.ref.frames.size();
+            a.alignUnsure.assign ((size_t) n, 0);
+            if (n < 200 || nr < 200) return;
+            const double hop = a.user.hopSeconds;
+            std::vector<double> dev;
+            for (long k = 0; k < n; ++k) if (a.user.frames[(size_t) k].voiced) dev.push_back (a.refFrameOfUser[(size_t) k] - (double) k);
+            if (dev.size() < 200) return;
+            std::vector<double> sd = dev; std::nth_element (sd.begin(), sd.begin() + (long) sd.size() / 2, sd.end());
+            const double off = sd[sd.size() / 2];
+            const double half = 0.5 / hop, W = 0.35 / hop;
+            size_t near = 0; for (double d : dev) if (std::abs (d - off) <= half) ++near;
+            if ((double) near < 0.7 * (double) dev.size()) return;                    // not one timeline: as aligned
+            auto pc = [] (double d) { d = std::fmod (d, 1200.0); if (d > 600.0) d -= 1200.0; if (d < -600.0) d += 1200.0; return std::abs (d); };
+            std::vector<char> bad ((size_t) n, 0);
+            for (long k = 0; k < n; ++k) bad[(size_t) k] = std::abs (a.refFrameOfUser[(size_t) k] - (double) k - off) > W ? 1 : 0;
+            const long grow = (long) std::lround (0.2 / hop), edge = (long) std::lround (0.1 / hop);
+            long k = 0; int realigned = 0, unsure = 0;
+            while (k < n)
+            {
+                if (! bad[(size_t) k]) { ++k; continue; }
+                long e = k; while (e + 1 < n && bad[(size_t) (e + 1)]) ++e;
+                const long s0 = std::max (0L, k - grow), e0 = std::min (n - 1, e + grow);
+                double best = 1e18, bestLag = off; int bestN = 0, voiced = 0;
+                for (long q = s0; q <= e0; ++q) if (a.user.frames[(size_t) q].voiced) ++voiced;
+                std::vector<double> ds;
+                for (long L = (long) std::lround (off - W); L <= (long) std::lround (off + W); L += 2)
+                {
+                    ds.clear();
+                    for (long q = s0; q <= e0; ++q)
+                    {
+                        if (! a.user.frames[(size_t) q].voiced) continue;
+                        const long r = q + L;
+                        if (r < 0 || r >= nr || ! a.ref.frames[(size_t) r].voiced) continue;
+                        ds.push_back (pc (a.user.frames[(size_t) q].cents - a.ref.frames[(size_t) r].cents));
+                    }
+                    if ((int) ds.size() < std::max (8, voiced / 3)) continue;
+                    std::nth_element (ds.begin(), ds.begin() + (long) ds.size() / 2, ds.end());
+                    const double c = ds[ds.size() / 2] + 0.01 * std::abs ((double) L - off);     // ties: nearer the offset
+                    if (c < best) { best = c; bestLag = (double) L; bestN = (int) ds.size(); }
+                }
+                const bool ok = bestN > 0 && best <= 60.0;
+                for (long q = s0; q <= e0; ++q)
+                {
+                    const double target = (double) q + (ok ? bestLag : off);
+                    // blended in over 100 ms at the stretch's ends (inside the grown margin)
+                    const double w = std::min ({ 1.0, (double) (q - s0 + 1) / edge, (double) (e0 - q + 1) / edge });
+                    a.refFrameOfUser[(size_t) q] = (1.0 - w) * a.refFrameOfUser[(size_t) q] + w * target;
+                    if (! ok && q >= k && q <= e) a.alignUnsure[(size_t) q] = 1;
+                }
+                if (ok) realigned += (int) (e0 - s0 + 1); else unsure += (int) (e - k + 1);
+                k = e0 + 1;
+            }
+            a.realignedSeconds = realigned * hop; a.unsureSeconds = unsure * hop;
+        }
+
         // the nearest degree of the song's scale (cents): the learned degrees, else the key's notes on the tuning
         double nearestScaleCents (const MatchAnalysis& a, double cents)
         {
@@ -1070,6 +1133,7 @@ namespace maxdsp::vocal
         if (! report (0.70)) return a;
         a.refFrameOfUser = alignTakes (vocal, a.user, reference, a.ref, &a.alignCost, extras.vocalContent, extras.referenceContent);
         if (! report (0.95)) return a;
+        realignSharedTimeline (a);
 
         // the octave between the singers, the reference's tuning and key
         auto refAt = [&] (double rf) -> const F0Frame* {
@@ -2156,6 +2220,16 @@ namespace maxdsp::vocal
                 }
                 k = q + 1;
             }
+        }
+        // where the alignment could not be trusted even after realignment (realignSharedTimeline) the voice stays as sung
+        // (a note set by hand still goes where the user put it); the slew limit below eases it in and out
+        if (! a.alignUnsure.empty())
+        {
+            std::vector<char> byHand (n, 0);
+            for (const auto& m : a.notes)
+                if (! std::isnan (m.manualCents) || m.userChoice)
+                    for (int k = std::max (0, m.note.firstFrame); k <= std::min (m.note.lastFrame, (int) n - 1); ++k) byHand[(size_t) k] = 1;
+            for (size_t k = 0; k < n && k < a.alignUnsure.size(); ++k) if (a.alignUnsure[k] && ! byHand[k]) e.shiftCents[k] = 0.0;
         }
         // the shift never changes faster than 15 c per 5 ms (300 c in 100 ms - faster than any sung turn's correction):
         // a step in the shift is heard as a click

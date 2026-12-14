@@ -295,7 +295,7 @@ int main (int argc, char** argv)
     j << "{\n  \"ok\": true, \"strength\": \"" << (natural ? "natural" : "strong") << "\",\n  \"seconds_vocal\": " << v.durationSeconds() << ", \"seconds_reference\": " << (noRef ? 0.0 : r.durationSeconds())
       << ",\n  \"seconds_taken\": " << secs << ",\n  \"key\": \"" << esc (a.keyName()) << "\", \"tuning_cents\": " << a.tuningCents
       << ", \"octave_cents\": " << a.octaveCents << ", \"key_shift_cents\": " << a.keyShiftCents
-      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"pitch_tracker\": \"" << (usedRmvpe ? "rmvpe" : "own") << "\"" << ", \"learned_notes\": " << learnedNotes.size() << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost
+      << ", \"to_reference_key\": " << (refKey ? "true" : "false") << ", \"pitch_tracker\": \"" << (usedRmvpe ? "rmvpe" : "own") << "\"" << ", \"learned_notes\": " << learnedNotes.size() << ", \"timing\": " << (timingOn ? "true" : "false") << ", \"no_reference\": " << (noRef ? "true" : "false") << ", \"align_cost\": " << a.alignCost << ", \"realigned_seconds\": " << a.realignedSeconds << ", \"unsure_seconds\": " << a.unsureSeconds
       << ",\n  \"notes\": { \"total\": " << a.notes.size();
     for (auto& kv : count) j << ", \"" << esc (kv.first) << "\": " << kv.second;
     j << " },\n  \"check\": { \"steady_stretches\": " << ck.steadyStretches << ", \"off_grid_stretches\": " << ck.falshStretches << ", \"off_grid_share\": " << ck.falshShare

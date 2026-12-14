@@ -137,6 +137,10 @@ namespace maxdsp::vocal
     {
         F0Track user, ref;
         std::vector<double> refFrameOfUser;   // per user frame: the lined-up reference frame (fractional)
+        // (2026-12-14, the user's spec: "if alignment confidence is low, attempt realignment; preserve the original if it
+        // stays insufficient") per user frame: 1 = the reference could not be lined up there with confidence - not moved
+        std::vector<char> alignUnsure;
+        double realignedSeconds = 0.0, unsureSeconds = 0.0;
         std::vector<MatchNote> notes;
         struct ManualRegion { double t0 = 0.0, t1 = 0.0, cents = 0.0; };  // the editor: a part moved by hand (a piece of a
         std::vector<ManualRegion> manualRegions;                          // note cut out and nudged), cents on top of the shift
