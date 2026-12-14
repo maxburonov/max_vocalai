@@ -3,7 +3,7 @@ Max Match (local)  -  ovozni original (reference) bo'yicha tozalash, brauzerda. 
 Ishga tushirish:
   Windows: "Run Max Match.bat" ustiga ikki marta bosing.
   Mac:     "Run Max Match.command" ustiga ikki marta bosing.
-  Brauzer ochiladi: http://127.0.0.1:8765/
+  Brauzer ochiladi: http://127.0.0.1:8790/
   Keyin: "Mening ovozim" va "Original vokal" ga ikkita ajratilgan vokal tashlang, "Boshlash".
   3.5 daqiqalik qo'shiq ~2 daqiqada tayyor. "Oldin / Keyin" bilan solishtiring, "Tinglab ko'rish kerak joylar" dan bosing.
 

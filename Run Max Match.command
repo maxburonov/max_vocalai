@@ -26,7 +26,13 @@ if [ -f "$HERE/rmvpe.onnx" ] && ! python3 -c "import rmvpe_onnx" 2>/dev/null; th
   echo "== RMVPE paketi o'rnatilyapti (bir marta, 1-3 daqiqa) =="
   python3 -m pip install --user --quiet rmvpe-onnx || echo "RMVPE o'rnatilmadi: dvijok o'z tracker'i bilan ishlaydi"
 fi
-export MM_PORT="${MM_PORT:-8765}"
+# (2026-12-14 09:09: Max Release also listens on 8765 - the browser opened Max Release. Max Match's own port is 8790,
+# and if that one is taken too, the next free one)
+if [ -z "$MM_PORT" ]; then
+  MM_PORT=8790
+  while lsof -nP -iTCP:"$MM_PORT" -sTCP:LISTEN >/dev/null 2>&1; do MM_PORT=$((MM_PORT+1)); done
+fi
+export MM_PORT
 ( sleep 2; open "http://127.0.0.1:$MM_PORT/" ) &
 echo "== Max Match: http://127.0.0.1:$MM_PORT/   (to'xtatish: Ctrl+C) =="
 exec python3 server.py

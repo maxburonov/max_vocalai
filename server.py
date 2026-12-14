@@ -5,7 +5,7 @@ The customer uploads two separated vocals (their own voice + the reference vocal
 worker (maxmatch_job, our engine engine/) tunes the voice toward the reference, the page plays before / after and
 offers the tuned file + the places to listen to.   Standard library only.   Run:  python3 server.py   (then open the address it prints)
 
-Settings by environment:  MM_PORT (8765)  MM_HOST (127.0.0.1)  MM_DATA (./data)  MM_WORKER (path of maxmatch_job)
+Settings by environment:  MM_PORT (8790)  MM_HOST (127.0.0.1)  MM_DATA (./data)  MM_WORKER (path of maxmatch_job)
                           MM_MAX_MB (300 per file)  MM_MAX_SECONDS (600 per file)  MM_KEEP_HOURS (24: jobs and files are deleted after that)
 """
 from urllib.parse import quote
@@ -14,7 +14,7 @@ import http.server, json, os, queue, re, shutil, socketserver, subprocess, sys, 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.abspath(os.environ.get("MM_DATA", os.path.join(ROOT, "data")))
 HOST = os.environ.get("MM_HOST", "127.0.0.1")
-PORT = int(os.environ.get("MM_PORT", "8765"))
+PORT = int(os.environ.get("MM_PORT", "8790"))   # (8765 is Max Release's, 2026-12-14)
 MAX_MB = int(os.environ.get("MM_MAX_MB", "300"))
 MAX_SECONDS = int(os.environ.get("MM_MAX_SECONDS", "600"))
 KEEP_HOURS = float(os.environ.get("MM_KEEP_HOURS", "24"))

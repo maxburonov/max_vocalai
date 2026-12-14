@@ -1,9 +1,9 @@
 @echo off
-rem Max Match (local), Windows. Double-click. Opens http://127.0.0.1:8765/ in the browser.
+rem Max Match (local), Windows. Double-click. Opens http://127.0.0.1:8790/ in the browser (8765 is Max Release's).
 rem In the downloaded folder it uses its own python\ and bin\maxmatch_job.exe. In the source tree it uses Python from the system.
 setlocal
 cd /d "%~dp0"
-if not defined MM_PORT set MM_PORT=8765
+if not defined MM_PORT set MM_PORT=8790
 set PY=
 if exist "python\python.exe" set PY=python\python.exe
 if not defined PY where python >nul 2>nul && set PY=python
