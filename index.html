@@ -779,7 +779,7 @@ async function sendEdit(o){if(!edit.on){edit.pending=null;return}
  try{const r=await fetch("/api/job/"+job+"/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});const j=await r.json();
   if(j&&j.ok){if(o.cmd=="note"||o.cmd=="toggle")edit.manual[o.index]=true;if(o.cmd=="clear")delete edit.manual[o.index];
    if(o.cmd=="multi")for(const x of o.items){if(x[0]=="note"||x[0]=="own")edit.manual[x[1]]=true;if(x[0]=="clear")delete edit.manual[x[1]]}
-   if(j.reset){const nn=j.notes;await loadCurves();if(nn&&curves)curves.notes=nn}else applyTuned(j);edit.pending=null;showSel();drawPitch();setStat(j.learn_cases!=null?t("learn_kept").replace("%n",j.learn_cases):t("edithint"));await reloadAfter(j.reset?null:j.t0,j.reset?null:j.t1)}
+   if(j.reset){const nn=j.notes;await loadCurves();if(nn&&curves)curves.notes=nn}else applyTuned(j);edit.pending=null;showSel();drawPitch();setStat(j.learn_cases!=null?t("learn_kept").replace("%n",j.learn_cases):t("edithint"));await reloadAfter(j.reset?null:(j.a0!=null?j.a0:j.t0),j.reset?null:(j.a1!=null?j.a1:j.t1))}
   else{edit.pending=null;setStat((j&&j.error)||t("net"))}}
  catch(_){edit.pending=null;setStat(t("net"))}finally{edit.busy=false;drawPitch()}}
 function editKeepToggle(){if(edit.sel<0)return;pushUndo(edit.sel);sendEdit({cmd:"toggle",index:edit.sel})}

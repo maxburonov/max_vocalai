@@ -101,9 +101,11 @@ int main (int argc, char** argv)
     // of rendering the song again (user 2026-12-11 "make editing faster": the editor opened in 25 s on a 63 s excerpt,
     // 11.5 s of it this render). With Timing the file is moved in time, so the pitch render is made here as before.
     std::vector<Signal> cur;
+    bool timed = false;
     {
         std::ifstream rep (dir + "/report.json");
         const std::string rj ((std::istreambuf_iterator<char> (rep)), std::istreambuf_iterator<char>());
+        timed = rj.find ("\"timing\": true") != std::string::npos && ! noRef;
         if (rj.find ("\"timing\": false") != std::string::npos)
         {
             const int nc = wavChannelCount (dir + "/tuned.wav");
@@ -119,9 +121,43 @@ int main (int argc, char** argv)
     if (cur.empty()) cur = renderMatchChannels (v, chans, a, s);
     if (std::getenv ("MM_PROFILE")) std::fprintf (stderr, "baseline %.2f s\n", since());
     if (cur.empty()) { fail ("the render failed"); return 1; }
-    // an edit rewrites only its own stretch of the file (the whole file only if it is not ours)
-    auto writeSpan = [&] (size_t s0, size_t s1) { if (! patchWavChannels (dir + "/tuned.wav", cur, s0, s1)) writeWavChannels (dir + "/tuned.wav", cur, 24); };
-    auto writeOut = [&] { writeWavChannels (dir + "/tuned.wav", cur, 24); };
+    // Timing (2026-12-14, the user: "tonlar qo'lda o'zgartirilsa so'zlar uzilib qolyapti", in the editor and in the
+    // downloaded file): a job with Timing has its tuned.wav moved in time (up to 75 ms per note start), and an edit used
+    // to paste a stretch of the UNMOVED pitch render into it - at both ends of the stretch the words jumped back or
+    // forward. Now the same note-start anchors as the job's are laid over the whole pitch render after every edit, and
+    // the file stays moved in time as the user had it.
+    std::vector<TimingAnchor> anchors;
+    if (timed)
+    {
+        auto st = s; st.timing = 1; st.timingLocal = true;          // as maxmatch_job
+        anchors = keepConsonants (a, matchTiming (a, st, v.durationSeconds()));
+        if (anchors.empty()) timed = false;
+    }
+    auto monoOf = [] (const std::vector<Signal>& o)
+    {
+        Signal m = o[0];
+        if (o.size() > 1) for (size_t i = 0; i < m.samples.size(); ++i) { float x = 0; for (auto& c : o) x += c.samples[i]; m.samples[i] = x / (float) o.size(); }
+        return m;
+    };
+    // vocal time -> time in the moved file (linear between the anchors, as timeWarp lays them)
+    auto movedTime = [&] (double t)
+    {
+        if (! timed) return t;
+        std::vector<std::pair<double, double>> pts { { 0.0, 0.0 } };
+        for (auto& an : anchors) pts.push_back ({ an.from, an.to });
+        pts.push_back ({ v.durationSeconds(), v.durationSeconds() });
+        std::sort (pts.begin(), pts.end());
+        for (size_t i = 1; i < pts.size(); ++i)
+            if (t <= pts[i].first)
+            {
+                const double d = pts[i].first - pts[i - 1].first;
+                return d <= 0 ? pts[i].second : pts[i - 1].second + (pts[i].second - pts[i - 1].second) * (t - pts[i - 1].first) / d;
+            }
+        return t;
+    };
+    auto writeOut = [&] { writeWavChannels (dir + "/tuned.wav", timed ? timeWarp (monoOf (cur), cur, anchors, &a.user) : cur, 24); };
+    // an edit rewrites only its own stretch of the file (the whole file only if it is not ours, or moved in time)
+    auto writeSpan = [&] (size_t s0, size_t s1) { if (timed || ! patchWavChannels (dir + "/tuned.wav", cur, s0, s1)) writeOut(); };
     // (opening the editor does not touch tuned.wav: the user's result - with Timing, if it had it - stays as it is
     // until the first edit; the editor works on the pitch render from then on)
 
@@ -177,7 +213,9 @@ int main (int argc, char** argv)
         // j0: where "tuned" starts in curves.json's every-2nd-frame line (the page placed it from t0 rounded, one point
         // off on some edits - a gliding note's block then read its middle 10 ms late)
         const long kf = (long) std::max (0.0, std::floor (from / hop)), j0 = (kf - kf % 2) / 2;
-        std::printf ("{\"ok\":true,\"index\":%d,\"t0\":%.3f,\"t1\":%.3f,\"j0\":%ld,\"notes\":%s,\"tuned\":%s}\n", index, from, t1, j0, nn.c_str(), tn.c_str());
+        // a0 / a1: where the change is in the file (moved in time with Timing; 0.15 s more each side for the warp's reach)
+        const double a0m = timed ? std::max (0.0, movedTime (from) - 0.15) : from, a1m = timed ? std::min (v.durationSeconds(), movedTime (t1) + 0.15) : t1;
+        std::printf ("{\"ok\":true,\"index\":%d,\"t0\":%.3f,\"t1\":%.3f,\"a0\":%.3f,\"a1\":%.3f,\"j0\":%ld,\"notes\":%s,\"tuned\":%s}\n", index, from, t1, a0m, a1m, j0, nn.c_str(), tn.c_str());
         std::fflush (stdout);
     };
     auto rerender = [&] (int index)
