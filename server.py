@@ -245,6 +245,7 @@ def learn_write(job):
 
 
 RMVPE_SCRIPT = os.path.join(ROOT, "rmvpe_hz.py")
+RMVPE_PY = os.environ.get("MM_RMVPE_PY") or sys.executable     # the launcher's own environment (Run Max Match.command)
 _RMVPE_OK = None
 
 
@@ -255,10 +256,14 @@ def rmvpe_ready():
     if _RMVPE_OK is None:
         model = os.environ.get("MM_RMVPE_MODEL") or os.path.join(ROOT, "rmvpe.onnx")
         ok = os.path.isfile(RMVPE_SCRIPT) and os.path.isfile(model) and not os.environ.get("MM_NO_RMVPE")
+        why = "" if ok else ("no rmvpe.onnx" if not os.path.isfile(model) else "switched off")
         if ok:
-            r = subprocess.run([sys.executable, "-c", "import rmvpe_onnx"], capture_output=True, **NOWIN)
+            r = subprocess.run([RMVPE_PY, "-c", "import rmvpe_onnx"], capture_output=True, **NOWIN)
             ok = r.returncode == 0
+            if not ok: why = "the rmvpe-onnx package is not installed for " + RMVPE_PY
         _RMVPE_OK = ok
+        # (2026-12-14: on the user's Mac RMVPE was off and nobody saw it - "the voice does not feel cleaned")
+        print("== RMVPE: " + ("ON" if ok else "OFF (" + why + ")"), flush=True)
     return _RMVPE_OK
 
 
@@ -266,7 +271,8 @@ def rmvpe_hz(d, kind):
     """<kind>_hz.f32 next to <kind>.wav in the job folder; False when it could not be made"""
     out = os.path.join(d, kind + "_hz.f32")
     try:
-        r = subprocess.run([sys.executable, RMVPE_SCRIPT, os.path.join(d, kind + ".wav"), out], capture_output=True, timeout=900, **NOWIN)
+        r = subprocess.run([RMVPE_PY, RMVPE_SCRIPT, os.path.join(d, kind + ".wav"), out], capture_output=True, timeout=900, **NOWIN)
+        if r.returncode != 0: print("RMVPE failed on %s: %s" % (kind, (r.stderr or b"")[-400:].decode("utf-8", "replace")), flush=True)
         return r.returncode == 0 and os.path.isfile(out)
     except Exception:
         return False

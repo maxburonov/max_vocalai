@@ -22,9 +22,16 @@ if [ "$need" = 1 ]; then
 fi
 # RMVPE (user 2026-12-12: "RMVPE tabiiy ancha"): with rmvpe.onnx in this folder the voices are heard by RMVPE; its Python
 # package (rmvpe-onnx, MIT; numpy, onnxruntime MIT, librosa ISC, scipy BSD) is installed once. Without it: the engine's own tracker.
-if [ -f "$HERE/rmvpe.onnx" ] && ! python3 -c "import rmvpe_onnx" 2>/dev/null; then
-  echo "== RMVPE paketi o'rnatilyapti (bir marta, 1-3 daqiqa) =="
-  python3 -m pip install --user --quiet rmvpe-onnx || echo "RMVPE o'rnatilmadi: dvijok o'z tracker'i bilan ishlaydi"
+# (2026-12-14: "pip install --user" is refused by Homebrew's Python (PEP 668), so RMVPE was silently off on the Mac.
+# Now its own environment in the home folder - not on T9: exFAT keeps no symlinks.)
+VENV="$HOME/.maxmatch-venv"
+if [ -f "$HERE/rmvpe.onnx" ]; then
+  if ! "$VENV/bin/python3" -c "import rmvpe_onnx" 2>/dev/null; then
+    echo "== RMVPE o'rnatilyapti (bir marta, 1-3 daqiqa) =="
+    python3 -m venv "$VENV" && "$VENV/bin/python3" -m pip install --quiet --upgrade pip && "$VENV/bin/python3" -m pip install --quiet rmvpe-onnx \
+      || echo "!! RMVPE o'rnatilmadi (internetni tekshiring): dvijok o'z tracker'i bilan ishlaydi"
+  fi
+  "$VENV/bin/python3" -c "import rmvpe_onnx" 2>/dev/null && export MM_RMVPE_PY="$VENV/bin/python3"
 fi
 # (2026-12-14 09:09: Max Release also listens on 8765 - the browser opened Max Release. Max Match's own port is 8790,
 # and if that one is taken too, the next free one)
