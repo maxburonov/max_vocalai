@@ -477,6 +477,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *a):
         if os.environ.get("MM_QUIET") != "1":
             sys.stderr.write("%s %s\n" % (self.address_string(), fmt % a))
+        # (2026-12-14 20:26: a download kept failing in the user's Chrome with no way to see why) - every file request
+        # and every error goes to data/requests.log too, with the browser / helper that asked
+        try:
+            line = fmt % a
+            if "/file/" in line or "/raw/" in line or ('" 4' in line or '" 5' in line):
+                with open(os.path.join(DATA, "requests.log"), "a", encoding="utf-8") as f:
+                    f.write("%s %s %s | %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), self.command, line, self.headers.get("User-Agent", "")[:120]))
+        except Exception:
+            pass
 
     def send_json(self, obj, code=200):
         b = json.dumps(obj).encode()
@@ -486,7 +495,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(b)
+        if self.command != "HEAD":
+            self.wfile.write(b)
 
     def job_from_path(self, jid):
         if not ID_RE.match(jid):
@@ -594,6 +604,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # second Content-Disposition, and Chrome refuses a response with two different ones)
             self.send_header("Content-Disposition", 'attachment; filename="%s"' % name)
         self.end_headers()
+        if self.command == "HEAD":         # (a download helper asks with HEAD first; there was no HEAD at all - 501)
+            return
         with open(p, "rb") as f:
             f.seek(start)
             left = end - start + 1
@@ -606,6 +618,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 except OSError:            # the browser dropped the request (a seek, a new source); on Windows ConnectionAbortedError
                     return
                 left -= len(b)
+
+    def do_HEAD(self):
+        self.do_GET()
 
     def do_POST(self):
         path = self.path.split("?")[0]
