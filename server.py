@@ -589,7 +589,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(end - start + 1))
         if code == 206:
             self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
-        if name.endswith(".wav") and self.path.endswith("?dl=1"):
+        if name.endswith(".wav") and self.path.endswith("?dl=1") and not dl:
+            # (2026-12-14 20:20, the user's Chrome: "Файл недоступен на сайте" - with the song's name added above this sent a
+            # second Content-Disposition, and Chrome refuses a response with two different ones)
             self.send_header("Content-Disposition", 'attachment; filename="%s"' % name)
         self.end_headers()
         with open(p, "rb") as f:
