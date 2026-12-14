@@ -181,7 +181,47 @@ namespace maxdsp::vocal
                         hi = (long) std::ceil (pred + p.searchShare * T);
                     }
                     hi = std::min (hi, seg[(size_t) si].second);
-                    if (lo <= hi)
+                    bool byShape = false;
+                    if (lo <= hi && lastV && p.followShape)
+                    {   // 2026-12-14 (user: "piq piq piq" everywhere on a voice with two similar peaks per period): the
+                        // loudest peak can jump between the two, a grain then sits half a period off and the new period
+                        // breaks. The next mark is where the waveform best repeats the last period (normalised
+                        // correlation of one period around each), so every mark keeps the same point of the cycle.
+                        const long W = std::max (8L, (long) std::lround (0.5 * T));
+                        if (last - W >= 0 && hi + W < n)
+                        {
+                            double aa = 0;
+                            for (long j = -W; j < W; j += 2) aa += (double) y[(size_t) (last + j)] * y[(size_t) (last + j)];
+                            double best = -2.0; std::vector<double> cs ((size_t) (hi - lo + 1), -2.0);
+                            for (long i = lo; i <= hi; ++i)
+                            {
+                                double ab = 0, bb = 0;
+                                for (long j = -W; j < W; j += 2)
+                                {
+                                    const double u = y[(size_t) (last + j)], v = y[(size_t) (i + j)];
+                                    ab += u * v; bb += v * v;
+                                }
+                                const double c = ab / std::sqrt (aa * bb + 1e-20);
+                                cs[(size_t) (i - lo)] = c;
+                                if (c > best) { best = c; mark = i; }
+                            }
+                            if (best > p.shapeMinCorr)
+                            {
+                                byShape = true;
+                                double frac = 0.0;
+                                const long k = mark - lo;
+                                if (k > 0 && k + 1 < (long) cs.size())
+                                {
+                                    const double cm = cs[(size_t) k - 1], c0 = cs[(size_t) k], cp = cs[(size_t) k + 1], den = cm - 2.0 * c0 + cp;
+                                    if (den < -1e-12) frac = std::clamp (0.5 * (cm - cp) / den, -0.5, 0.5);
+                                }
+                                const double lastFrac = m.pos.back() - (double) last;     // keep the previous mark's sub-sample part
+                                m.pos.push_back ((double) mark + frac + lastFrac); m.voiced.push_back (true); last = mark; lastV = true; continue;
+                            }
+                            mark = -1;
+                        }
+                    }
+                    if (lo <= hi && ! byShape)
                     {
                         double best = -1e30;
                         for (long i = lo; i <= hi; ++i) if (sgn * y[(size_t) i] > best) { best = sgn * y[(size_t) i]; mark = i; }

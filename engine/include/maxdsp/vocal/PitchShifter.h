@@ -82,6 +82,8 @@ namespace maxdsp::vocal
             double lowerWiden = 1.0;        // a lower pitch spaces the grains apart: grains up to this x longer (measured: 1 is best)
             double lowerShrinkPower = 0.5;  // ... and shorter, x ratio^this: a long grain carries the old period along (measured)
             double edgeFadeSeconds = 0.006; // where moved grains meet unchanged ones: a crossfade to the input itself (no edge click)
+            bool followShape = true;        // 2026-12-14: a mark follows the last period's shape (not the loudest peak)
+            double shapeMinCorr = 0.6;      // ... when the periods are this alike; below it the peak search as before
         };
         PsolaShifter() = default;
         explicit PsolaShifter (Params p) : params (p) {}
