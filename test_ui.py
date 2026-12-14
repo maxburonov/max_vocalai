@@ -47,7 +47,8 @@ try:
         pg.evaluate("document.getElementById('c_pitch').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
         cv = pg.locator('#c_pitch').bounding_box(); pg.evaluate("au().pause()"); pg.wait_for_timeout(200); w_0 = pg.evaluate("pitchWin()"); ct_0 = pg.evaluate("au().currentTime")
         # (QA 2026-12-12: y+50 can land on a note there, which selects it instead of seeking - click an empty height)
-        cx_ = cv['x'] + 44 + (cv['width'] - 44) * 0.75
+        # (2026-12-14: x at 0.75 can be where the playhead already is - pick a place at least 1 s away from it)
+        cx_ = next((cv['x'] + 44 + (cv['width'] - 44) * f for f in (0.75, 0.3, 0.5, 0.9) if abs(pg.evaluate("(x)=>tAt(x)", cv['x'] + 44 + (cv['width'] - 44) * f) - ct_0) > 1.0), cv['x'] + 44 + (cv['width'] - 44) * 0.3)
         cy_ = next((cv['y'] + yy for yy in range(20, int(cv['height']) - 10, 6) if pg.evaluate("(a)=>hitSeg(a[0],a[1])===null", [cx_, cv['y'] + yy])), cv['y'] + 50)
         pg.mouse.click(cx_, cy_); pg.wait_for_timeout(300)
         chk(abs(pg.evaluate("au().currentTime") - ct_0) > 0.05, "a click in the pitch lane seeks")
@@ -69,7 +70,7 @@ try:
             chk(pg.evaluate("!!edit.loop"), "Shift+N jumps to the next place and loops it")
             pg.evaluate("edit.loop=null;au().pause()")
         chk(pg.evaluate("$('dl').getAttribute('download')").endswith("_tuned.wav") and pg.evaluate("$('dl').getAttribute('download')") != "_tuned.wav", "the download is named after the song (%s)" % pg.evaluate("$('dl').getAttribute('download')"))
-        chk(abs(px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)) < 2, "the playhead lands exactly under the click (%.1f px off)" % (px_ - (cv['x'] + 44 + (cv['width'] - 44) * 0.75)))
+        chk(abs(px_ - cx_) < 2, "the playhead lands exactly under the click (%.1f px off)" % (px_ - cx_))
 
         # --- the hand editor: open it (analyses once, ~a minute), drag a note, undo ---
         pg.evaluate("au().pause(); au().currentTime=0; drawPitch()"); pg.wait_for_timeout(200)
@@ -119,6 +120,15 @@ try:
             chk(pg.evaluate("curves.notes[%d][7]" % sel) > 40, "tool 5: dragging up moves the timbre (" + live + ")")
             pg.keyboard.press("Control+z"); pg.wait_for_timeout(150); settle()
             chk(abs(pg.evaluate("curves.notes[%d][7]" % sel)) < 1, "Ctrl+Z undoes the last edit")
+            # fast Ctrl+Z x3 then Shift+Ctrl+Z x3 (user 2026-12-14: undo/redo unreliable): the same state comes back
+            S = pg.evaluate("(i)=>{const n=curves.notes[i];return [n[4],n[6],n[8],n[9]]}", sel)
+            for _ in range(3): pg.keyboard.press("Control+z")
+            pg.evaluate("async()=>{await undoChain}"); settle()
+            U = pg.evaluate("(i)=>{const n=curves.notes[i];return [n[4],n[6],n[8],n[9]]}", sel)
+            for _ in range(3): pg.keyboard.press("Control+Shift+z")
+            pg.evaluate("async()=>{await undoChain}"); settle()
+            RR = pg.evaluate("(i)=>{const n=curves.notes[i];return [n[4],n[6],n[8],n[9]]}", sel)
+            chk(any(abs(x - y) > 0.05 for x, y in zip(S, U)) and all(abs(x - y) < 0.05 + 0.02 * abs(x) for x, y in zip(S, RR)), "3 fast undos then 3 redos give the same note back (%s / %s / %s)" % (S, U, RR))
             pg.keyboard.press("1")
             pg.evaluate("(i)=>sendEdit({cmd:'note',index:i,cents:Math.round(noteC(i)+37)})", sel); settle()
             nt5 = pg.evaluate("curves.notes[%d]" % sel); q = px(pg.evaluate("noteC(%d)" % sel), (nt5[0] + nt5[1]) / 2)

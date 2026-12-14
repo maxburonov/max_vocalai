@@ -785,18 +785,23 @@ async function sendEdit(o){if(!edit.on){edit.pending=null;return}
 function editKeepToggle(){if(edit.sel<0)return;pushUndo(edit.sel);sendEdit({cmd:"toggle",index:edit.sel})}
 // Redo (QA 2026-12-14: an undone step could not be got back): undo keeps what it replaced, redo puts it back
 function editInverse(u){
- if(u.multi)return{multi:u.multi.map(x=>edit.manual[x[1]]?["note",x[1],Math.round(noteC(x[1]))]:["clear",x[1],0])};
+ if(u.multi){const ix=[...new Set(u.multi.map(x=>x[1]))],ops=new Set(u.multi.map(x=>x[0])),out=[];   // (user 2026-12-14: undo/redo unreliable) the whole state back, tools too
+  for(const i of ix){const st=noteState(i);out.push(st.had?["note",i,Math.round(st.cents)]:["clear",i,0]);for(const op of ["vibrato","drift","gain","formant"])if(ops.has(op))out.push([op,i,st[op]])}
+  return{multi:out}}
  if(u.region)return{region:1,i:u.i,s0:u.s0,s1:u.s1,prev:edit.regionOff[rkey(u.i,u.s0,u.s1)]||0};
  if(u.tool)return{tool:u.tool,i:u.i,prev:noteVal(curves.notes[u.i],u.tool)};
  return{i:u.i,had:!!edit.manual[u.i],cents:noteC(u.i)}}
-function editRedo(){const r=(edit.redo||[]).pop();if(!r)return;edit.undo.push(editInverse(r));editApply(r)}
-function editUndo(){const u=edit.undo.pop();if(!u)return;(edit.redo=edit.redo||[]).push(editInverse(u));editApply(u)}
+// one step at a time: the next undo/redo waits for the last one's render, so its "what was there" is read after it
+let undoChain=Promise.resolve();
+const idle=async()=>{while(edit.busy)await new Promise(r=>setTimeout(r,40))};
+function editRedo(){undoChain=undoChain.then(async()=>{await idle();const r=(edit.redo||[]).pop();if(!r)return;edit.undo.push(editInverse(r));await editApply(r)}).catch(()=>{})}
+function editUndo(){undoChain=undoChain.then(async()=>{await idle();const u=edit.undo.pop();if(!u)return;(edit.redo=edit.redo||[]).push(editInverse(u));await editApply(u)}).catch(()=>{})}
 function editApply(u){
  if(u.multi){edit.pending=null;return sendEdit({cmd:"multi",items:u.multi})}
- if(u.region){edit.regionOff[rkey(u.i,u.s0,u.s1)]=u.prev;sendEdit(u.prev==0?{cmd:"regionclear",t0:u.s0,t1:u.s1}:{cmd:"region",t0:u.s0,t1:u.s1,cents:u.prev})}
- else if(u.tool)sendEdit(paramCmd(u.tool,u.i,u.prev));
- else if(u.had)sendEdit({cmd:"note",index:u.i,cents:Math.round(u.cents)});else sendEdit({cmd:"clear",index:u.i})}
-function editReset(){edit.undo=[];edit.manual={};edit.cuts={};edit.regionOff={};edit.sel=-1;edit.selSeg=null;showSel();sendEdit({cmd:"reset"})}
+ if(u.region){edit.regionOff[rkey(u.i,u.s0,u.s1)]=u.prev;return sendEdit(u.prev==0?{cmd:"regionclear",t0:u.s0,t1:u.s1}:{cmd:"region",t0:u.s0,t1:u.s1,cents:u.prev})}
+ else if(u.tool)return sendEdit(paramCmd(u.tool,u.i,u.prev));
+ else if(u.had)return sendEdit({cmd:"note",index:u.i,cents:Math.round(u.cents)});else return sendEdit({cmd:"clear",index:u.i})}
+function editReset(){edit.undo=[];edit.redo=[];edit.manual={};edit.cuts={};edit.regionOff={};edit.sel=-1;edit.selSeg=null;showSel();sendEdit({cmd:"reset"})}
 function editClearSel(){if(edit.sel<0)return;const i=edit.sel;if(edit.cuts[i]){const z=segBounds(i);for(let si=0;si<z.length-1;si++){const k=rkey(i,z[si],z[si+1]);if(edit.regionOff[k]){delete edit.regionOff[k];fetch("/api/job/"+job+"/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmd:"regionclear",t0:z[si],t1:z[si+1]})})}}delete edit.cuts[i]}pushUndo(i);sendEdit({cmd:"clear",index:i})}
 function fit(c){const r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=w*r||c.height!=h*r){c.width=w*r;c.height=h*r}const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
 function draw(){
