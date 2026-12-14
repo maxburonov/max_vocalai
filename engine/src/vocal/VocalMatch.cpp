@@ -1598,7 +1598,9 @@ namespace maxdsp::vocal
                     && std::abs (m.refCents - m.userCents) <= 250.0     // a figure a third or more away stays the singer's (2026-12-10)
                     && ! (m.prob[1] >= 0.9 && std::abs (m.ownCents - m.userCents) <= 10.0 && std::abs (m.refDegreeCents - m.ownCents) > 50.0))
                     m.decision = std::abs (m.refCents - m.userCents) < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
-                if (s.exact && m.refVoiced >= 0.5 && std::abs (m.refCents - m.userCents) <= 400.0)
+                // (19:06, the user: "ba'zi xato tonlar ketyapti" - on his song two long notes were sung 4.2 semitones under the
+                // reference and stayed: up to a fifth now)
+                if (s.exact && m.refVoiced >= 0.5 && std::abs (m.refCents - m.userCents) <= 700.0)
                     m.decision = std::abs (m.refCents - m.userCents) < s.inTuneCents ? MatchDecision::inTune : MatchDecision::tuned;
             }
             setTarget (m, s, a.placeShiftCents);
@@ -2109,7 +2111,9 @@ namespace maxdsp::vocal
                 {
                     const bool b = us[k] > 0 && rs[k] > 0;
                     both[k + 1] = both[k] + (b ? 1 : 0);
-                    close[k + 1] = close[k] + (b && std::abs (us[k] - rs[k]) <= 100.0 ? 1 : 0);
+                    // (exact, 19:06: where the singer sings other notes around, Follow was off and notes kept a target 100-250 c
+                    // off the reference's line - with exact matching "close" is within 300 c)
+                    close[k + 1] = close[k] + (b && std::abs (us[k] - rs[k]) <= (s.exact ? 300.0 : 100.0) ? 1 : 0);
                 }
                 const int need = std::max (1, (int) std::lround (0.2 / hop));
                 for (long k = 0; k < (long) n; ++k)
