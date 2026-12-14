@@ -215,8 +215,12 @@ namespace maxdsp::vocal
                                     const double cm = cs[(size_t) k - 1], c0 = cs[(size_t) k], cp = cs[(size_t) k + 1], den = cm - 2.0 * c0 + cp;
                                     if (den < -1e-12) frac = std::clamp (0.5 * (cm - cp) / den, -0.5, 0.5);
                                 }
-                                const double lastFrac = m.pos.back() - (double) last;     // keep the previous mark's sub-sample part
-                                m.pos.push_back ((double) mark + frac + lastFrac); m.voiced.push_back (true); last = mark; lastV = true; continue;
+                                // the lag (mark - last + frac) is between the two windows' centres; the new mark is the
+                                // last one (with its fraction) plus that lag, and the next search starts from it rounded -
+                                // (2026-12-14 06:2x: the first version added the fractions up from mark to mark; over a
+                                // long note they drifted hundreds of samples off the pulses and the voice became a buzz)
+                                const double np = m.pos.back() + (double) (mark - last) + frac;
+                                m.pos.push_back (np); m.voiced.push_back (true); last = std::max (last + 1, (long) std::lround (np)); lastV = true; continue;
                             }
                             mark = -1;
                         }
