@@ -205,7 +205,7 @@ a.dl{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--a
  .big6 b{font-size:46px}.modes{flex-direction:column}
 }
 .cmp6{display:flex;gap:12px;align-items:stretch;margin:6px 0 22px;flex-wrap:wrap}.cmp6>div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);min-width:190px}.cmp6 small{display:block;color:var(--dim);font-size:12px}.cmp6 b{display:block;font:800 22px -apple-system,Segoe UI,sans-serif}.cmp6 span{color:var(--dim);font-size:12px}.cmp6 .mm{border-color:var(--a)}.cmp6 .mm b{color:var(--a)}.cmp6 .btn3{align-self:center}
-.solo #d_reference,.solo .ref-only{display:none!important}
+.solo .ref-only{display:none!important}
 .pr7row{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}.pr7{flex:1;min-width:250px;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column}
 .pr7 h3{font-size:13px;letter-spacing:.14em;color:var(--dim);margin:0}.pp{margin:8px 0 2px}.pp b{font:800 32px -apple-system,Segoe UI,sans-serif}.pp small{color:var(--dim);margin-left:6px}.pd{color:var(--dim);font-size:12.5px}
 .pr7 ul{list-style:none;padding:0;margin:14px 0 18px;flex:1}.pr7 li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.pr7 li:before{content:"✓";color:var(--a);font-weight:800;margin-right:9px}
@@ -235,6 +235,36 @@ button.main:active,a.dl:active{transform:scale(.98)}
 .steps div{transition:color .3s}.steps .cur i{animation:mmPulse 1.2s ease-in-out infinite}@keyframes mmPulse{0%,100%{box-shadow:0 0 0 0 rgba(139,92,255,.55)}50%{box-shadow:0 0 0 6px rgba(139,92,255,0)}}
 .steps .dn i{animation:mmPop .3s ease}@keyframes mmPop{from{transform:scale(.6)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.up7{display:flex;flex-direction:column;gap:14px}
+.st7{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;gap:18px;transition:border-color .2s,box-shadow .2s}
+.st7.on{border-color:#8b5cff;box-shadow:0 0 0 1px rgba(139,92,255,.35),0 10px 40px rgba(139,92,255,.13)}
+.n7{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+.st7.on .n7,.st7.dn7 .n7{background:var(--grad);color:#fff;border-color:transparent}
+.b7{flex:1;min-width:0}.t7{font-size:18px;font-weight:700;margin:4px 0 2px}.d7{color:var(--dim);font-size:13.5px;margin-bottom:12px}
+.op7{font-size:12px;font-weight:600;color:var(--b);background:rgba(61,139,255,.12);border-radius:20px;padding:2px 9px;vertical-align:middle}
+.dz7{border:2px dashed rgba(139,92,255,.55);border-radius:14px;background:rgba(139,92,255,.05);padding:18px 20px;display:flex;align-items:center;gap:18px;cursor:pointer;position:relative;transition:background .15s,border-color .15s}
+.dz7.b{border-color:rgba(61,139,255,.45);background:rgba(61,139,255,.04)}
+.dz7:hover,.dz7.over{background:rgba(139,92,255,.12)}.dz7.b:hover,.dz7.b.over{background:rgba(61,139,255,.10)}
+.dz7.has{border-style:solid}
+.ic7{flex:0 0 52px;height:52px;border-radius:14px;background:rgba(139,92,255,.16);display:grid;place-items:center}.dz7.b .ic7{background:rgba(61,139,255,.16)}
+.tx7{flex:1;min-width:0}.dt7{font-weight:700;font-size:16px}.dz7.has .dt7{display:none}
+.dz7 .lane{color:var(--dim);font-size:13px;word-break:normal;text-align:left;justify-content:flex-start;min-height:0;padding:0;background:none}.dz7.has .lane{word-break:break-all}.dz7.has .lane{color:var(--txt);font:600 14px var(--mono)}
+.bt7{flex:none;background:var(--grad);color:#fff;border-radius:10px;padding:11px 20px;font-weight:700}.bt7.g{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+.x7{display:none;position:absolute;top:6px;right:10px;color:var(--dim);font-size:20px;line-height:1;padding:2px 6px}.dz7.has .x7{display:block}.dz7.has .bt7{display:none}
+.st7 .helpv{margin:10px 0 0}
+.op7r{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.op7r button{flex:1;min-width:220px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 14px;color:var(--txt);cursor:pointer;position:relative;font:inherit}
+.op7r button b{display:block;font-size:15px}.op7r button small{font-size:12.5px;color:var(--dim)}
+.op7r button i{position:absolute;right:14px;top:14px;width:16px;height:16px;border-radius:50%;border:2px solid var(--faint)}
+.op7r button.on{border-color:#8b5cff;background:rgba(139,92,255,.10)}.op7r button.on i{border:5px solid #8b5cff}
+.st7 label.opt{margin-top:10px;display:inline-flex}
+.go7{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}.gh7{color:var(--faint);font-size:13px}
+#go:not(:disabled)+.gh7{display:none}
+.ft7{color:var(--faint);font-size:12.5px;margin-top:10px}
+#str.op7r button.on{background:rgba(139,92,255,.10)!important;color:var(--txt)!important;border-color:#8b5cff!important}
+#str.op7r button.on small{color:var(--dim)}
+.go7 #go:disabled{background:#2a2540!important;color:#7d7599!important;box-shadow:none!important;cursor:not-allowed;opacity:1}
+@media (max-width:640px){.st7{padding:14px;gap:12px}.n7{flex-basis:30px;height:30px;font-size:14px}.dz7{flex-wrap:wrap;padding:14px}.bt7{width:100%;text-align:center}}
 </style>
 </head>
 <body class="nodbl">
@@ -250,18 +280,29 @@ button.main:active,a.dl:active{transform:scale(.98)}
 <p class="sub" data-t="sub"></p>
 <div class="chain" id="tn_chain"></div>
 
-<div id="s_up" class="panel">
-  <div class="ph"><span data-t="tracks"></span><span>48 kHz</span></div>
-  <div class="modes"><button id="md_solo" onclick="setMode('solo')"><span data-t="md_solo"></span><small data-t="md_solo_s"></small></button><button id="md_ref" onclick="setMode('ref')"><span data-t="md_ref"></span><small data-t="md_ref_s"></small></button></div>
-  <div class="trk" id="d_vocal" style="--c:var(--b)" onclick="pick('vocal')"><div class="hd"><b data-t="mine"></b><small data-t="mine_s"></small></div><div class="lane" id="n_vocal" data-t="drop"></div></div>
-  <div class="helpv" onclick="this.classList.toggle('open');$('hv_steps').classList.toggle('hide')"><b data-t="hv_t"></b> <span data-t="hv_s"></span><ol id="hv_steps" class="hide"><li data-t="hv1"></li><li data-t="hv2"></li><li data-t="hv3"></li></ol></div>
-  <div class="trk" id="d_reference" style="--c:var(--a)" onclick="pick('reference')"><div class="hd"><b data-t="orig"></b><small data-t="orig_s"></small></div><div class="lane" id="n_reference" data-t="drop"></div></div>
+<div id="s_up" class="up7">
+  <div class="st7 on" id="st7_1"><div class="n7">1</div><div class="b7">
+   <div class="t7" data-t="s1_t"></div><div class="d7" data-t="s1_d"></div>
+   <div class="dz7" id="d_vocal" onclick="pick('vocal')"><div class="ic7"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b49bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg></div>
+    <div class="tx7"><div class="dt7" data-t="s1_drop"></div><div class="lane" id="n_vocal" data-t="drop2"></div></div><span class="bt7" data-t="pickf"></span></div>
+   <div class="helpv" onclick="this.classList.toggle('open');$('hv_steps').classList.toggle('hide')"><b data-t="hv_t"></b> <span data-t="hv_s"></span><ol id="hv_steps" class="hide"><li data-t="hv1"></li><li data-t="hv2"></li><li data-t="hv3"></li></ol></div>
+  </div></div>
+  <div class="st7" id="st7_2"><div class="n7">2</div><div class="b7">
+   <div class="t7"><span data-t="s2_t"></span> <small class="op7" data-t="opt7"></small></div><div class="d7" data-t="s2_d"></div>
+   <div class="dz7 b" id="d_reference" onclick="pick('reference')"><div class="ic7"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fb0ff" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+    <div class="tx7"><div class="dt7" data-t="s2_drop"></div><div class="lane" id="n_reference" data-t="s2_drop2"></div></div><span class="bt7 g" data-t="pickf"></span><span class="x7" title="×" onclick="event.stopPropagation();setMode('solo')">×</span></div>
+  </div></div>
+  <div class="st7" id="st7_3"><div class="n7">3</div><div class="b7">
+   <div class="t7" data-t="s3_t"></div>
+   <div class="op7r" id="str"><button id="st_strong" class="on" onclick="setStr('strong')"><i></i><b data-t="strong"></b><small data-t="strong_s"></small></button><button id="st_natural" onclick="setStr('natural')"><i></i><b data-t="natural"></b><small data-t="natural_s"></small></button></div>
+   <label class="opt ref-only"><input type="checkbox" id="o_refkey"><span data-t="o_refkey"></span></label>
+   <label class="opt hide"><input type="checkbox" id="o_timing"><span data-t="o_timing"></span></label>
+   <div class="go7"><button class="main" id="go" onclick="start()" data-t="go" disabled></button><span class="gh7" id="go_hint" data-t="go_hint"></span></div>
+   <div class="ft7" data-t="foot7"></div>
+  </div></div>
+  <div class="modes hide"><button id="md_solo"></button><button id="md_ref"></button></div>
   <input type="file" id="f_vocal" class="hide" accept=".wav,.mp3,.m4a,.aac,.flac,.aif,.aiff,.ogg,audio/*">
   <input type="file" id="f_reference" class="hide" accept=".wav,.mp3,.m4a,.aac,.flac,.aif,.aiff,.ogg,audio/*">
-  <div class="go"><button class="main" id="go" onclick="start()" data-t="go" disabled></button>
-   <div class="ab" style="margin-left:0" id="str"><button id="st_strong" class="on" onclick="setStr('strong')" data-t="strong"></button><button id="st_natural" onclick="setStr('natural')" data-t="natural"></button></div><label class="opt"><input type="checkbox" id="o_timing"><span data-t="o_timing"></span></label>
-   <label class="opt ref-only"><input type="checkbox" id="o_refkey"><span data-t="o_refkey"></span></label></div>
-  <div class="pb note" style="border-top:1px solid var(--line);padding:10px 14px"><span data-t="limits"></span> <span data-t="noref"></span></div>
 </div>
 
 <div id="s_work" class="panel hide"><div class="ph"><span id="w_title"></span></div><div class="pb">
@@ -375,7 +416,7 @@ ru:{h1:"Очистка голоса",sub:"Загрузите вокал — за
  upfail:"Ошибка загрузки: ",net:"Ошибка связи",t_pitch:"Питч",drift:"Дрейф",rendering:"Обработка…",cuthint2:"Разрезано: тяните части отдельно",edit:"✎ Правка",keep_toggle:"Оставить / Подтянуть",undo:"Отменить",resetall:"Сброс",note_i:"Нота",vibrato:"Вибрато",tembr:"Тембр",ovoz:"Громк.",cut:"Разрез",clearnote:"Сброс ноты",cutpick:"Сначала выберите ноту.",cuthint:"Нажмите на ноту в месте разреза.",editprep:"Редактор готовится… (подождите)",edithint:"Тяните ноту · протяжка по пустому месту — выбрать несколько · Shift+клик — добавить · ↑↓ полутон (Shift 10 c) · ←→ нота · C в центр · R как спето, но чисто · S разрез · L петля · N след. место · 2× в центр · Delete авто",centre:"В центр",own_tt:"Выбранные ноты как спето, только середина на свой полутон (R)",own:"Как спето",nota_s:"нот",fwopen:"На весь экран",fwback:"Результат",dlshort:"↓ Скачать",strength:"Сила",loop:"Петля",nextplace:"След. место",nsel:" нот выбрано",selfirst:"Сначала выберите ноты (Ctrl+A — все)."}};
 let L="uz";try{L=localStorage.getItem("mm_lang")||"uz"}catch(_){}   // (2026-12-14: Uzbek first for the .uz market; a chosen language is kept)
 let pinR=1/3,memPatched=0,memBuf={},heldPos=null,S=null,files={},job=null,poll=null,place="after",report=null,peaks={},waveErr={},dur=0,curves=null,yr=null,mem={},PM=null,edit={on:false,opening:false,tool:"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:100,loop:null,mq:null};
-let strength="strong";function setStr(v){strength=v;$("st_strong").className=v=="strong"?"on":"";$("st_natural").className=v=="natural"?"on":""}
+let strength="strong";function setStr(v){strength=v;$("st_strong").classList.toggle("on",v=="strong");$("st_natural").classList.toggle("on",v=="natural")}
 const $=i=>document.getElementById(i),t=k=>(T[L][k]??k);
 function setLang(l){L=l;setTimeout(()=>{try{cfgShow();if(!$("v_price").classList.contains("hide"))priceInit()}catch(_){}},0);try{localStorage.setItem("mm_lang",l)}catch(_){}document.documentElement.lang=l;
  document.querySelectorAll("[data-t]").forEach(e=>{if(!(e.classList.contains("lane")&&e.parentNode.classList.contains("has")))e.textContent=t(e.dataset.t)});
@@ -391,11 +432,11 @@ for(const k of["vocal","reference"]){
 // v6 (user 2026-12-14 "Tasdiqlayman"): "only my voice" (tuned to its key) is the main way, the original vocal is a choice
 let upMode="solo";try{upMode=localStorage.getItem("mm_mode")||"solo"}catch(_){}
 function setMode(m){upMode=m;try{localStorage.setItem("mm_mode",m)}catch(_){}$("s_up").classList.toggle("solo",m=="solo");$("md_solo").classList.toggle("on",m=="solo");$("md_ref").classList.toggle("on",m=="ref");
- if(m=="solo"&&files.reference){delete files.reference;$("d_reference").classList.remove("has");$("n_reference").textContent=t("drop")}}
+ if(m=="solo"&&files.reference){delete files.reference;$("d_reference").classList.remove("has");$("n_reference").textContent=t("s2_drop2");$("f_reference").value=""}}
 // the file is checked before anything is sent: length and type, read by the browser
 const MAXSEC=600;
-let vBad=false;const goState=()=>{$("go").disabled=!files.vocal||vBad};
-function take(k,f){if(!f)return;files[k]=f;$("d_"+k).classList.add("has");$("n_"+k).textContent=f.name;if(k=="vocal")vBad=false;goState();
+let vBad=false;const goState=()=>{$("go").disabled=!files.vocal||vBad;const v=!!files.vocal&&!vBad;$("st7_1").classList.toggle("on",!v);$("st7_1").classList.toggle("dn7",v);$("st7_3").classList.toggle("on",v);$("go_hint").textContent=t(vBad?"go_hint_bad":"go_hint")};
+function take(k,f){if(!f)return;if(k=="reference")setMode("ref");files[k]=f;$("d_"+k).classList.add("has");$("n_"+k).textContent=f.name;if(k=="vocal")vBad=false;goState();
  const u=URL.createObjectURL(f),a=new Audio();a.preload="metadata";const sh=(ok,txt)=>{const el=document.createElement("span");el.className="fchk "+(ok?"ok":"bad");el.textContent=txt;$("n_"+k).appendChild(el)};
  a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(u);if(!isFinite(d))return;const mb=(f.size/1048576).toFixed(1)+" MB";
   if(d<3){sh(false,"✗ "+mmss(d)+" — "+t("fc_short"));if(k=="vocal"){vBad=true;goState()}}else if(d>MAXSEC){sh(false,"✗ "+mmss(d)+" — "+t("fc_long"));if(k=="vocal"){vBad=true;goState()}}else sh(true,"✓ "+mmss(d)+" · "+mb+" — "+t("fc_ok"))};
@@ -831,7 +872,7 @@ $("tl").onclick=e=>{const a=au(),r=$("c_after").getBoundingClientRect(),d=a.dura
  if(e.target.closest(".th"))return;pinR=1/3;pageT0=null;a.currentTime=Math.max(0,(e.clientX-r.left)/r.width*d);upd()};
 window.addEventListener("resize",draw);
 async function again(){job=null;tuneOpened=null;vBad=false;S=null;report=null;files={};peaks={};waveErr={};curves=null;for(const k in mem)URL.revokeObjectURL(mem[k]);mem={};memBuf={};PM=null;edit={on:false,opening:false,tool:edit.tool||"pitch",drag:null,pending:null,sel:-1,selSeg:null,manual:{},undo:[],busy:false,cuts:{},regionOff:{},multi:new Set(),strength:edit.strength||100,loop:null,mq:null};$("e_sel").textContent="";setStat("");clearInterval(poll);au().pause();au2().pause();au2().removeAttribute("src");minusOn=false;$("addm").classList.remove("hide");$("f_minus").value="";$("pp").innerHTML="&#9654;";
- for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t("drop");$("f_"+k).value=""}$("go").disabled=true;show("s_up")}
+ for(const k of["vocal","reference"]){$("d_"+k).classList.remove("has");$("n_"+k).textContent=t(k=="vocal"?"drop2":"s2_drop2");$("f_"+k).value=""}setMode("solo");goState();show("s_up")}
 /* ===================== v5: the shell - routes, projects, the three tools ===================== */
 Object.assign(T.uz,{nav_home:"Studiya",nav_proj:"Loyihalarim",
  h_cap:"Ovoz ishlov berish · avtomatik + qo'lda",h_sub:"Vokalni tozalang, bo'laklar balandligini tekislang, double yasang. Har asbob alohida oynada, natija keyingisiga o'tadi.",
@@ -885,7 +926,7 @@ function route(){const{path,q}=parseHash(),v=VIEWS[path]?path:"home";
 window.addEventListener("hashchange",route);
 const goNext=(kind,src,id)=>{location.hash="#/"+KINDS[kind].hash+"?from="+id+"&src="+src};
 // ---- the chain of versions: raw -> cleaned -> levelled -> double
-async function chainBar(elId,id,cur){const el=$(elId);if(!el)return;const list=[];let j=id;
+async function chainBar(elId,id,cur){const el=$(elId);if(!el)return;if(!id){el.innerHTML="";return}const list=[];let j=id;
  for(let i=0;i<4&&j;i++){try{const r=await fetch("/api/job/"+j);if(!r.ok)break;const s=await r.json();list.unshift(s);j=s.parent}catch(_){break}}
  const have={};for(const s of list)have[s.kind||"tune"]=s;const lb={tune:"c_tune",dyn:"c_dyn",double:"c_dbl"};
  let h=`<span>${t("c_raw")}</span>`;
@@ -1168,8 +1209,19 @@ function payPlan(p){if(!(CFG&&CFG.pay))return;location.href="/api/pay?plan="+enc
 // the Uzbek text follows the official Latin spelling: oʻ and gʻ (U+02BB)
 for(const k in T.uz)if(typeof T.uz[k]=="string")T.uz[k]=T.uz[k].replace(/([oOgG])'/g,"$1ʻ");
 var CFG={};
+Object.assign(T.uz,{s1_t:"Ovozingizni yuklang",s1_d:"Faqat sizning ovozingiz, musiqasiz (akapella). wav, mp3, m4a, flac — 10 daqiqagacha.",s1_drop:"Faylni shu yerga tashlang",drop2:"yoki tugmani bosib kompyuterdan tanlang",pickf:"Fayl tanlash",
+  s2_t:"Original qo'shiqchining vokali",opt7:"ixtiyoriy",s2_d:"Bo'lsa — ovozingiz uning notalari, bezaklari va vibratosiga moslanadi. Bo'lmasa — qo'shiq tonalligi bo'yicha tozalanadi.",s2_drop:"Original vokalni tashlang",s2_drop2:"xuddi shu qo'shiq, xuddi shu boshlanish",
+  s3_t:"Qanday tozalansin?",strong_s:"har bir nota originaldagidek — tavsiya",natural_s:"o'z uslubingiz qoladi, faqat falsh tuzatiladi",go_hint:"Avval 1-qadamda ovozingizni yuklang",go_hint_bad:"Bu fayl mos emas — 1-qadamda boshqasini tanlang",foot7:"Fayllar 24 soatdan keyin o'chiriladi. Natijani tinglab, yoqmagan joyni muharrirda qaytarasiz.",
+  sub:"Yozib olgan vokalingizni yuklang — Max Match uni notalarga tushiradi. 3 ta oddiy qadam."});Object.assign(T.ru,{s1_t:"Загрузите свой голос",s1_d:"Только ваш голос, без музыки (акапелла). wav, mp3, m4a, flac — до 10 минут.",s1_drop:"Перетащите файл сюда",drop2:"или нажмите кнопку и выберите на компьютере",pickf:"Выбрать файл",
+  s2_t:"Вокал оригинального исполнителя",opt7:"необязательно",s2_d:"Если есть — голос подстроится под его ноты, украшения и вибрато. Если нет — очистится по тональности песни.",s2_drop:"Перетащите оригинальный вокал",s2_drop2:"та же песня, то же начало",
+  s3_t:"Как очищать?",strong_s:"каждая нота как в оригинале — рекомендуем",natural_s:"ваша манера остаётся, исправляется только фальшь",go_hint:"Сначала загрузите голос в шаге 1",go_hint_bad:"Этот файл не подходит — выберите другой в шаге 1",foot7:"Файлы удаляются через 24 часа. Прослушайте результат и верните в редакторе места, которые не понравились.",
+  sub:"Загрузите записанный вокал — Max Match поставит его на ноты. 3 простых шага."});Object.assign(T.en,{s1_t:"Upload your voice",s1_d:"Your voice only, no music (acapella). wav, mp3, m4a, flac — up to 10 minutes.",s1_drop:"Drop the file here",drop2:"or press the button and pick it on your computer",pickf:"Choose file",
+  s2_t:"The original singer's vocal",opt7:"optional",s2_d:"With it, your voice follows its notes, ornaments and vibrato. Without it, the voice is cleaned to the song's key.",s2_drop:"Drop the original vocal",s2_drop2:"the same song, the same start",
+  s3_t:"How should it be cleaned?",strong_s:"every note as in the original — recommended",natural_s:"your own way stays, only off-pitch notes are fixed",go_hint:"Upload your voice in step 1 first",go_hint_bad:"This file won't work — choose another in step 1",foot7:"Files are deleted after 24 hours. Listen to the result and put back any place you don't like in the editor.",
+  sub:"Upload your recorded vocal — Max Match puts it on the notes. 3 simple steps."});
+for(const k of ["s1_t","s1_d","s1_drop","drop2","s2_t","s2_d","s2_drop","s2_drop2","s3_t","strong_s","natural_s","go_hint","go_hint_bad","foot7","sub"])T.uz[k]=T.uz[k].replace(/([oOgG])'/g,"$1ʻ");
 buildShells();setLang(L);show("s_up");route();
-setMode(upMode);
+setMode("solo");goState();
 // v6 home: the price next to a studio's, and a 10 s before/after demo when the server has one
 fetch("/api/config").then(r=>r.json()).then(c=>{CFG=c;cfgShow();if(parseHash().path=="price")priceInit()}).catch(()=>{});
 function cfgShow(){if(!$("c_price"))return;$("c_studio").textContent=(CFG.studio||"200 000")+" "+t("som");$("c_price").textContent=CFG.price?CFG.price+" "+t("som"):t("beta_free");$("b_demo").classList.toggle("hide",!CFG.demo)}
